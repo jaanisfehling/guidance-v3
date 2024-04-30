@@ -86,7 +86,7 @@ function App() {
       console.log(json)
       if (json.api !== "v2") {
         console.log("received v1 update " + json.type + ". ignoring!");
-        return;
+        return
       }
       switch (json.type) {
         case "init": {

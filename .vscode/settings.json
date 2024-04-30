@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "*.lucius": "css",
+        "*.julius": "javascript",
+        "array": "cpp",
+        "iomanip": "cpp"
+    }
+}
