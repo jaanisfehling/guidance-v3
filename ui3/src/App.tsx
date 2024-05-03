@@ -1,9 +1,8 @@
-import React, {useEffect} from 'react';
 import './App.css';
 import useWebSocket from "react-use-websocket";
 import Update from './models/Update';
 import { Outlet } from "react-router-dom";
-import {initialState, useTracked} from './state';
+import {useTracked} from './state';
 import {Col, Menu, Row} from 'antd';
 import { useNavigate } from "react-router-dom";
 import GraphPoint from "./models/GraphPoint";
@@ -16,7 +15,6 @@ import BackendError from "./models/BackendError";
 const GOOD_DEVIATION_THRESHOLD = 10
 
 function App() {
-
   const [state, setState] = useTracked();
   const navigate = useNavigate();
 
@@ -82,12 +80,7 @@ function App() {
     shouldReconnect: (closeEvent) => true,
     onMessage: (event: WebSocketEventMap['message']) =>  {
       const json: Update = JSON.parse(event.data);
-      state.sendJson({abc: "aaa"})
       console.log(json)
-      if (json.api !== "v2") {
-        console.log("received v1 update " + json.type + ". ignoring!");
-        return
-      }
       switch (json.type) {
         case "init": {
           const data = json.data as Init;

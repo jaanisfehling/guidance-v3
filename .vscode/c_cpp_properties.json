@@ -5,7 +5,8 @@
             "includePath": [
                 "${workspaceFolder}/**",
                 "/usr/local/include",
-                "/opt/homebrew/Cellar/boost/1.84.0_1/include"
+                "/opt/homebrew/Cellar/boost/1.84.0_1/include",
+                "server/include"
             ],
             "defines": [],
             "macFrameworkPath": [
