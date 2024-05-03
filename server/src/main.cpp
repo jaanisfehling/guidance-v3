@@ -25,7 +25,7 @@ int main(int argc, char** argv)
 {
     // Websocket Server
 
-    auto const address = net::ip::make_address("localhost");
+    auto const address = net::ip::make_address("0.0.0.0");
     auto const port = 9000;
     auto const threads = 1;
 
@@ -68,69 +68,69 @@ int main(int argc, char** argv)
     
     // IMU TCP Client
 
-    boost::asio::io_service io;
-    tcp::resolver resolver(io);
-    tcp::resolver::query query(tcp::v4(), "192.168.36.160", "8111");
-    tcp::resolver::iterator iterator = resolver.resolve(query);
-    std::cout << "Connecting to TCP server " << argv[1] << " on port " << argv[2] << '\n';
-    tcp::socket socket{io};
-    try
-    {
-        boost::asio::connect(socket, iterator);
-    }
-    catch(const boost::system::system_error& e)
-    {
-        std::cerr << "Failed to connect to the socket: " << e.what();
-        return 1;
-    }
+    // boost::asio::io_service io;
+    // tcp::resolver resolver(io);
+    // tcp::resolver::query query(tcp::v4(), "192.168.36.160", "8111");
+    // tcp::resolver::iterator iterator = resolver.resolve(query);
+    // std::cout << "Connecting to TCP server " << argv[1] << " on port " << argv[2] << '\n';
+    // tcp::socket socket{io};
+    // try
+    // {
+    //     boost::asio::connect(socket, iterator);
+    // }
+    // catch(const boost::system::system_error& e)
+    // {
+    //     std::cerr << "Failed to connect to the socket: " << e.what();
+    //     return 1;
+    // }
 
-    std::array<uint8_t, 9000> recvBuffer;
-    ixblue_stdbin_decoder::StdBinDecoder decoder;
-    auto lastPrint = std::chrono::steady_clock::now();
-    try
-    {
-        while(true)
-        {
-            const auto bytesRead = socket.read_some(boost::asio::buffer(recvBuffer));
+    // std::array<uint8_t, 9000> recvBuffer;
+    // ixblue_stdbin_decoder::StdBinDecoder decoder;
+    // auto lastPrint = std::chrono::steady_clock::now();
+    // try
+    // {
+    //     while(true)
+    //     {
+    //         const auto bytesRead = socket.read_some(boost::asio::buffer(recvBuffer));
 
-            decoder.addNewData(recvBuffer.data(), bytesRead);
-            while(decoder.parseNextFrame())
-            {
-                if((std::chrono::steady_clock::now() - lastPrint) >
-                   std::chrono::seconds{1})
-                {
-                    const auto nav = decoder.getLastNavData();
-                    if(nav.position.is_initialized())
-                    {
-                        double lat = nav.position->latitude_deg;
-                        double lon = nav.position->longitude_deg;
-                        double alt = nav.position->altitude_m;
+    //         decoder.addNewData(recvBuffer.data(), bytesRead);
+    //         while(decoder.parseNextFrame())
+    //         {
+    //             if((std::chrono::steady_clock::now() - lastPrint) >
+    //                std::chrono::seconds{1})
+    //             {
+    //                 const auto nav = decoder.getLastNavData();
+    //                 if(nav.position.is_initialized())
+    //                 {
+    //                     double lat = nav.position->latitude_deg;
+    //                     double lon = nav.position->longitude_deg;
+    //                     double alt = nav.position->altitude_m;
 
-                        // Create a JSON object
-                        boost::json::object json;
-                        json["latitude"] = lat;
-                        json["longitude"] = lon;
-                        json["altitude"] = alt;
+    //                     // Create a JSON object
+    //                     boost::json::object json;
+    //                     json["latitude"] = lat;
+    //                     json["longitude"] = lon;
+    //                     json["altitude"] = alt;
 
-                        // Convert the JSON object to a string
-                        std::string jsonStr = boost::json::serialize(json);
+    //                     // Convert the JSON object to a string
+    //                     std::string jsonStr = boost::json::serialize(json);
 
-                        // Send the JSON string to the WebSocket client
+    //                     // Send the JSON string to the WebSocket client
 
 
-                        lastPrint = std::chrono::steady_clock::now();
-                    }
-                    else
-                    {
-                        std::cout << "Last nav frame received does not contain position\n";
-                    }
-                }
-            }
-        }
-    }
-    catch (const std::runtime_error& e)
-    {
-        std::cerr << "Parser error: " << e.what() << '\n';
-        return 1;
-    }
+    //                     lastPrint = std::chrono::steady_clock::now();
+    //                 }
+    //                 else
+    //                 {
+    //                     std::cout << "Last nav frame received does not contain position\n";
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+    // catch (const std::runtime_error& e)
+    // {
+    //     std::cerr << "Parser error: " << e.what() << '\n';
+    //     return 1;
+    // }
 }
