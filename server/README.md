@@ -2,7 +2,6 @@
 
 Build:
     mkdir bin
-    make
 
-Run:
+Build and run:
     ./run
