@@ -56,8 +56,8 @@ on_read(beast::error_code ec, std::size_t)
     if(ec)
         return fail(ec, "read");
 
-    // Send to all connections
-    state_->send(beast::buffers_to_string(buffer_.data()));
+    std::cout << "Received: " << beast::buffers_to_string(buffer_.data()) + "\n";
+    std::cout.flush();
 
     // Clear the buffer
     buffer_.consume(buffer_.size());
