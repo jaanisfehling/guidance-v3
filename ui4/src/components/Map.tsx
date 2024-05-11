@@ -1,13 +1,25 @@
-import { MapContainer, TileLayer, useMap, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { StateContext } from '../state-provider';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet/dist/leaflet';
 
 export default function Map() {
     const state = useContext(StateContext);
-    const pos: any = [state?.currentState?.lat || 0, state?.currentState?.long || 0];
+    const [pos, setPos] = useState<[number, number]>([0, 0]);
+    const [lastUpdate, setLastUpdate] = useState(Date.now());
+
+    // Only update the map every 5 seconds
+    useEffect(() => {
+        if (Date.now() - lastUpdate > 5000) {
+            setPos([state?.currentState?.lat || 0, state?.currentState?.long || 0]);
+            setLastUpdate(Date.now());
+            console.log("Map updated");
+        }
+    }, [state?.currentState]);
 
     return (
-        <MapContainer center={pos} zoom={13} scrollWheelZoom={false}>
+        <MapContainer className="h-full" center={pos} zoom={10} scrollWheelZoom={false}>
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

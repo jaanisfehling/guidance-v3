@@ -57,6 +57,7 @@ export default function App() {
                                 layouts={layouts}
                                 isBounded={false}
                                 isDraggable={!window.matchMedia("(max-width: 768px)").matches}
+                                draggableHandle=".drag-handle"
                                 onLayoutChange={(_: any, layouts: any) => {setLayouts(layouts); localStorage.setItem("rgl_layouts", JSON.stringify(layouts));}}>
             <div key="a">
                 Component A

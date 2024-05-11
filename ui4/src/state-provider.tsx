@@ -20,10 +20,6 @@ export default function StateProvider({children}: {children?: ReactNode}) {
         retryOnError: true
     });
 
-    useEffect(() => {
-        console.log(currentState);
-    }, [currentState]);
-
     return (
         <StateContext.Provider value={{currentState}}>
             {children}
