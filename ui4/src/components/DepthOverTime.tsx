@@ -1,0 +1,23 @@
+import { useContext } from 'react';
+import Plot from 'react-plotly.js';
+import { StateContext } from '../state-provider';
+
+export default function DepthOverTime() {
+    const state = useContext(StateContext);
+
+    return (
+        <Plot data={[{
+                x: state?.history.map(s => s.time) || [],
+                y: state?.history.map(s => s.alt) || [],
+                type: 'scatter',
+            }]}
+            layout={{margin: {
+                l: 0,
+                r: 0,
+                b: 0,
+                t: 0
+            }}}
+            responsive={true}
+        />
+    )
+}

@@ -3,6 +3,7 @@ import "react-resizable/css/styles.css";
 import {Responsive, WidthProvider} from "react-grid-layout";
 import {useLayoutEffect, useState} from "react";
 import Map from "./components/Map";
+import DepthOverTime from "./components/DepthOverTime";
 
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
@@ -63,7 +64,7 @@ export default function App() {
                 Component A
             </div>
             <div key="b">
-                Component B
+                <DepthOverTime/>
             </div>
             <div key="c">
                 Component C

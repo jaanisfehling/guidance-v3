@@ -1,4 +1,4 @@
-import {createContext, ReactNode, useEffect} from "react";
+import {createContext, ReactNode, useEffect, useState} from "react";
 import useWebSocket from "react-use-websocket";
 
 export type State = {
@@ -9,19 +9,30 @@ export type State = {
     roll: number,
     pitch: number,
     speed: number,
+    time: number
 }
-export type StateContextType = {currentState: State | undefined} | null
+
+export type StateContextType = {currentState: State | undefined, history: State[]} | null
  
 export const StateContext = createContext<StateContextType>(null);
  
 export default function StateProvider({children}: {children?: ReactNode}) {
-    const {lastJsonMessage: currentState} = useWebSocket<State>("ws://localhost:9000", {
+    const {lastJsonMessage} = useWebSocket<State>("ws://localhost:9000", {
         shouldReconnect: () => true,
         retryOnError: true
     });
+    const [currentState, setCurrentState] = useState<State>(); 
+    const [history, setHistory] = useState<State[]>([]);
+
+    useEffect(() => {
+        if (lastJsonMessage) {
+            setCurrentState({...lastJsonMessage, time: Date.now()});
+            setHistory(prev => [...prev, lastJsonMessage]);
+        }
+    }, [lastJsonMessage]);
 
     return (
-        <StateContext.Provider value={{currentState}}>
+        <StateContext.Provider value={{currentState, history}}>
             {children}
         </StateContext.Provider>
     )
