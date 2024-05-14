@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import Plot from 'react-plotly.js';
 import { StateContext } from '../state-provider';
 
-export default function DepthOverTime() {
+export default function DepthOverDistance() {
     const state = useContext(StateContext);
 
     return (

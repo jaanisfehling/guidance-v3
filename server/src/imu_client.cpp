@@ -1,10 +1,12 @@
 #include "imu_client.hpp"
+#include "state.hpp"
 #include <array>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <string>
+#include <list>
 #include <boost/asio.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
 #include <boost/json.hpp>
@@ -14,7 +16,11 @@ using boost::asio::ip::tcp;
 using namespace boost::json;
 
 
-void imu_client(boost::shared_ptr<shared_state> const& ws_state) {
+void imu_client(boost::shared_ptr<shared_state> const& state) {
+    State start;
+    State target;
+    std::list<State> history;
+
     auto const address = "192.168.36.160";
     auto const port = "8111";
 
@@ -48,17 +54,18 @@ void imu_client(boost::shared_ptr<shared_state> const& ws_state) {
                 const auto nav = decoder.getLastNavData();
                 if(nav.position.is_initialized())
                 {
-                    boost::json::object json;
-                    json["lat"] = nav.position->latitude_deg;
-                    json["long"] = nav.position->longitude_deg;
-                    json["alt"] = nav.position->altitude_m;
-                    json["heading"] = nav.attitudeHeading->heading_deg;
-                    json["roll"] = nav.attitudeHeading->roll_deg;
-                    json["pitch"] = nav.attitudeHeading->pitch_deg;
-                    json["speed"] = nav.courseSpeedoverGround->speed_over_ground;
+                    State current;
+                    current.lat = nav.position->latitude_deg;
+                    current.lon = nav.position->longitude_deg;
+                    current.alt = nav.position->altitude_m;
+                    current.heading = nav.attitudeHeading->heading_deg;
+                    current.roll = nav.attitudeHeading->roll_deg;
+                    current.pitch = nav.attitudeHeading->pitch_deg;
+                    current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
-                    std::string jsonStr = boost::json::serialize(json);
-                    ws_state->send(jsonStr);
+                    history.push_back(current);
+
+                    state->send(current.toJSON());
                 }
                 else
                 {

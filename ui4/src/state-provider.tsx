@@ -8,8 +8,7 @@ export type State = {
     heading: number,
     roll: number,
     pitch: number,
-    speed: number,
-    time: number
+    speed: number
 }
 
 export type StateContextType = {currentState: State | undefined, history: State[]} | null
@@ -26,7 +25,7 @@ export default function StateProvider({children}: {children?: ReactNode}) {
 
     useEffect(() => {
         if (lastJsonMessage) {
-            setCurrentState({...lastJsonMessage, time: Date.now()});
+            setCurrentState(lastJsonMessage);
             setHistory(prev => [...prev, lastJsonMessage]);
         }
     }, [lastJsonMessage]);
