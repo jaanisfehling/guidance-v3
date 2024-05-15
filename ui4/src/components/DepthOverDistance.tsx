@@ -7,7 +7,7 @@ export default function DepthOverDistance() {
 
     return (
         <Plot data={[{
-                x: state?.history.map(s => s.time) || [],
+                x: state?.history.map(s => s.distance) || [],
                 y: state?.history.map(s => s.alt) || [],
                 type: 'scatter',
             }]}
