@@ -8,7 +8,9 @@ export type State = {
     heading: number,
     roll: number,
     pitch: number,
-    speed: number
+    speed: number,
+    distance: number,
+    distance_remaining: number
 }
 
 export type StateContextType = {currentState: State | undefined, history: State[]} | null

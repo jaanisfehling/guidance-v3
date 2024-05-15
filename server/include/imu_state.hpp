@@ -1,5 +1,5 @@
-#ifndef STATE_HPP
-#define STATE_HPP
+#ifndef IMU_STATE_HPP
+#define IMU_STATE_HPP
 
 #include <string>
 
@@ -12,9 +12,11 @@ class State {
         float roll;
         float pitch;
         float speed;
+        float distance;
+        float distance_remaining;
 
-        void Init(double lat, double lon, float alt, float heading, float roll, float pitch, float speed);
         std::string toJSON();
+        bool isNull();
 };
 
 #endif

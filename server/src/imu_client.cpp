@@ -1,5 +1,5 @@
 #include "imu_client.hpp"
-#include "state.hpp"
+#include "imu_state.hpp"
 #include <array>
 #include <chrono>
 #include <iomanip>
@@ -9,11 +9,10 @@
 #include <list>
 #include <boost/asio.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
-#include <boost/json.hpp>
-#include <boost/json/src.hpp>
+#include <GeographicLib/Geodesic.hpp>
 
 using boost::asio::ip::tcp;
-using namespace boost::json;
+using namespace GeographicLib;
 
 
 void imu_client(boost::shared_ptr<shared_state> const& state) {
@@ -64,6 +63,33 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                     current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
                     history.push_back(current);
+                    if (start.isNull())
+                    {
+                        std::cout << "Setting start position\n";
+                        current.distance = 0;
+                        current.distance_remaining = 0;
+                        start = current;
+                    }
+                    else
+                    {
+                        double distance;
+                        double azi1;
+                        double azi2;
+                        Geodesic::WGS84().Inverse(start.lat, start.lon, current.lat, current.lon, distance, azi1, azi2);
+                        current.distance = distance;
+                        if (!target.isNull())
+                        {
+                            double distance_remaining;
+                            double azi1_end;
+                            double azi2_end;
+                            Geodesic::WGS84().Inverse(current.lat, current.lon, target.lat, target.lon, distance_remaining, azi1_end, azi2_end);
+                            current.distance_remaining = distance_remaining;
+                        }
+                        else
+                        {
+                            current.distance_remaining = -1;
+                        }
+                    }
 
                     state->send(current.toJSON());
                 }
