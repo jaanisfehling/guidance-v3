@@ -1,8 +1,9 @@
 #include "imu_state.hpp"
-#include "json.hpp"
+#include <boost/json.hpp>
 #include <GeographicLib/Geodesic.hpp>
 
 using namespace GeographicLib;
+using namespace boost::json;
 
 std::string IMUState::toJSON() 
 {

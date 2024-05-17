@@ -1,7 +1,9 @@
 #include "websocket_session.hpp"
 #include "imu_state.hpp"
-#include "json.hpp"
+#include <boost/json.hpp>
 #include <iostream>
+
+using namespace boost::json;
 
 websocket_session::
 websocket_session(

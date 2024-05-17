@@ -5,6 +5,9 @@
 #include <iostream>
 #include <thread>
 
+// Include this only once globally
+#include <boost/json/src.hpp>
+
 int main(int argc, char** argv)
 {
     // Websocket Server
