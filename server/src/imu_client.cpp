@@ -16,10 +16,6 @@ using namespace GeographicLib;
 
 
 void imu_client(boost::shared_ptr<shared_state> const& state) {
-    State start;
-    State target;
-    std::list<State> history;
-
     auto const address = "192.168.36.160";
     auto const port = "8111";
 
@@ -53,7 +49,7 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                 const auto nav = decoder.getLastNavData();
                 if(nav.position.is_initialized())
                 {
-                    State current;
+                    IMUState current;
                     current.lat = nav.position->latitude_deg;
                     current.lon = nav.position->longitude_deg;
                     current.alt = nav.position->altitude_m;
@@ -62,27 +58,27 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                     current.pitch = nav.attitudeHeading->pitch_deg;
                     current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
-                    history.push_back(current);
-                    if (start.isNull())
+                    state->history.push_back(current);
+                    if (state->start.isNull())
                     {
                         std::cout << "Setting start position\n";
                         current.distance = 0;
                         current.distance_remaining = 0;
-                        start = current;
+                        state->start = current;
                     }
                     else
                     {
                         double distance;
                         double azi1;
                         double azi2;
-                        Geodesic::WGS84().Inverse(start.lat, start.lon, current.lat, current.lon, distance, azi1, azi2);
+                        Geodesic::WGS84().Inverse(state->start.lat, state->start.lon, current.lat, current.lon, distance, azi1, azi2);
                         current.distance = distance;
-                        if (!target.isNull())
+                        if (!state->target.isNull())
                         {
                             double distance_remaining;
                             double azi1_end;
                             double azi2_end;
-                            Geodesic::WGS84().Inverse(current.lat, current.lon, target.lat, target.lon, distance_remaining, azi1_end, azi2_end);
+                            Geodesic::WGS84().Inverse(current.lat, current.lon, state->target.lat, state->target.lon, distance_remaining, azi1_end, azi2_end);
                             current.distance_remaining = distance_remaining;
                         }
                         else

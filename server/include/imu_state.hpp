@@ -3,7 +3,7 @@
 
 #include <string>
 
-class State {
+class IMUState {
     public:
         double lat;
         double lon;

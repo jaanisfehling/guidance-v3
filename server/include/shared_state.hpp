@@ -1,11 +1,13 @@
 #ifndef SHARED_STATE_HPP
 #define SHARED_STATE_HPP
 
+#include "imu_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_set>
+#include <list>
 
 // Forward declaration
 class websocket_session;
@@ -20,6 +22,10 @@ class shared_state
     std::unordered_set<websocket_session*> sessions_;
 
 public:
+    IMUState start;
+    IMUState target;
+    std::list<IMUState> history;
+
     explicit
     shared_state();
 

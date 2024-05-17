@@ -2,7 +2,7 @@
 #include <boost/json.hpp>
 #include <boost/json/src.hpp>
 
-std::string State::toJSON() 
+std::string IMUState::toJSON() 
 {
     boost::json::object json;
     json["lat"] = lat;
@@ -19,7 +19,7 @@ std::string State::toJSON()
     return jsonStr;
 }
 
-bool State::isNull()
+bool IMUState::isNull()
 {
     return lat == 0.0
         && lon == 0.0

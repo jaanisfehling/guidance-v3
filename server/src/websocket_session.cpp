@@ -56,8 +56,19 @@ on_read(beast::error_code ec, std::size_t)
     if(ec)
         return fail(ec, "read");
 
-    std::cout << "Received: " << beast::buffers_to_string(buffer_.data()) + "\n";
+    std::string msg = beast::buffers_to_string(buffer_.data());
+    std::cout << "Received: " + msg + "\n";
     std::cout.flush();
+
+    if (msg == "set start") {
+        state_->start = state_->history.back();
+        std::cout << "Start set to: " + state_->start.toJSON() + "\n";
+        std::cout.flush();
+    } else if (msg == "set target") {
+        state_->target = state_->history.back();
+        std::cout << "Target set to: " + state_->target.toJSON() + "\n";
+        std::cout.flush();
+    }
 
     // Clear the buffer
     buffer_.consume(buffer_.size());

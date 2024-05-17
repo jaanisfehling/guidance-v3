@@ -1,9 +1,13 @@
 #include "shared_state.hpp"
 #include "websocket_session.hpp"
+#include <list>
 
 shared_state::
 shared_state()
 {
+    IMUState start;
+    IMUState target;
+    std::list<IMUState> history;
 }
 
 void
