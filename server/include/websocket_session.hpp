@@ -4,7 +4,6 @@
 #include "net.hpp"
 #include "beast.hpp"
 #include "shared_state.hpp"
-
 #include <cstdlib>
 #include <memory>
 #include <string>

@@ -9,11 +9,8 @@
 #include <list>
 #include <boost/asio.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
-#include <GeographicLib/Geodesic.hpp>
 
 using boost::asio::ip::tcp;
-using namespace GeographicLib;
-
 
 void imu_client(boost::shared_ptr<shared_state> const& state) {
     auto const address = "192.168.36.160";
@@ -68,18 +65,10 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                     }
                     else
                     {
-                        double distance;
-                        double azi1;
-                        double azi2;
-                        Geodesic::WGS84().Inverse(state->start.lat, state->start.lon, current.lat, current.lon, distance, azi1, azi2);
-                        current.distance = distance;
+                        current.setTunneledDistance(state->start);
                         if (!state->target.isNull())
                         {
-                            double distance_remaining;
-                            double azi1_end;
-                            double azi2_end;
-                            Geodesic::WGS84().Inverse(current.lat, current.lon, state->target.lat, state->target.lon, distance_remaining, azi1_end, azi2_end);
-                            current.distance_remaining = distance_remaining;
+                            current.setRemainingDistance(state->target);
                         }
                         else
                         {

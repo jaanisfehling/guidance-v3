@@ -11,13 +11,15 @@ export default function DepthOverDistance() {
                 y: state?.history.map(s => s.alt) || [],
                 type: 'scatter',
             }]}
-            layout={{margin: {
-                l: 0,
-                r: 0,
-                b: 0,
-                t: 0
-            }}}
-            responsive={true}
+            layout={{
+                autosize: true,
+                margin: {
+                    l: 0,
+                    r: 0,
+                    b: 0,
+                    t: 0
+                }
+            }}
         />
     )
 }

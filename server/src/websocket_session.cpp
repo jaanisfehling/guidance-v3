@@ -1,4 +1,6 @@
 #include "websocket_session.hpp"
+#include "imu_state.hpp"
+#include "json.hpp"
 #include <iostream>
 
 websocket_session::
@@ -60,12 +62,25 @@ on_read(beast::error_code ec, std::size_t)
     std::cout << "Received: " + msg + "\n";
     std::cout.flush();
 
-    if (msg == "set start") {
+    value jv = parse(msg);
+
+    if (jv.at("action").as_string() == "set_start") {
         state_->start = state_->history.back();
         std::cout << "Start set to: " + state_->start.toJSON() + "\n";
         std::cout.flush();
-    } else if (msg == "set target") {
-        state_->target = state_->history.back();
+    } else if (jv.at("action").as_string() == "set_target") {
+        IMUState target;
+        target.lat = jv.at("lat").as_double();
+        target.lon = jv.at("lon").as_double();
+        target.alt = jv.at("alt").as_double();
+        target.heading = 0.0;
+        target.roll = 0.0;
+        target.pitch = 0.0;
+        target.speed = 0.0;
+        target.setTunneledDistance(state_->start);
+        target.distance_remaining = 0.0;
+
+        state_->target = target;
         std::cout << "Target set to: " + state_->target.toJSON() + "\n";
         std::cout.flush();
     }

@@ -1,10 +1,13 @@
 #include "imu_state.hpp"
-#include <boost/json.hpp>
-#include <boost/json/src.hpp>
+#include "json.hpp"
+#include <GeographicLib/Geodesic.hpp>
+
+using namespace GeographicLib;
 
 std::string IMUState::toJSON() 
 {
-    boost::json::object json;
+     
+    object json;
     json["lat"] = lat;
     json["lon"] = lon;
     json["alt"] = alt;
@@ -15,7 +18,7 @@ std::string IMUState::toJSON()
     json["distance"] = distance;
     json["distance_remaining"] = distance_remaining;
 
-    std::string jsonStr = boost::json::serialize(json);
+    std::string jsonStr = serialize(json);
     return jsonStr;
 }
 
@@ -30,4 +33,16 @@ bool IMUState::isNull()
         && speed == 0.0
         && distance == 0.0
         && distance_remaining == 0.0;
+}
+
+void IMUState::setTunneledDistance(IMUState start) {
+    double azi1;
+    double azi2;
+    Geodesic::WGS84().Inverse(start.lat, start.lon, lat, lon, distance, azi1, azi2);
+}
+
+void IMUState::setRemainingDistance(IMUState target) {
+    double azi1;
+    double azi2;
+    Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, distance_remaining, azi1, azi2);
 }

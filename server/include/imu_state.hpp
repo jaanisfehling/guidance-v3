@@ -12,11 +12,13 @@ class IMUState {
         float roll;
         float pitch;
         float speed;
-        float distance;
-        float distance_remaining;
+        double distance;
+        double distance_remaining;
 
         std::string toJSON();
         bool isNull();
+        void setTunneledDistance(IMUState start);
+        void setRemainingDistance(IMUState target);
 };
 
 #endif
