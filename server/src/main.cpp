@@ -10,6 +10,14 @@
 
 int main(int argc, char** argv)
 {
+    if(argc < 2)
+    {
+        std::cerr << "Required positional args: <IMU host> <IMU port>\n";
+        return 1;
+    }
+    char* imu_host = argv[1];
+    char* imu_port = argv[2];
+
     // Websocket Server
     auto const address = net::ip::make_address("0.0.0.0");
     auto const port = 9000;
@@ -22,7 +30,7 @@ int main(int argc, char** argv)
     boost::shared_ptr<shared_state> const& ws_state = boost::make_shared<shared_state>();
 
     // Connect to the IMU
-    std::thread imu_thread(imu_client, ws_state);
+    std::thread imu_thread(imu_client, imu_host, imu_port, ws_state);
 
     // Create and launch a listening port
     boost::make_shared<listener>(

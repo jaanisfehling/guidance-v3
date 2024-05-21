@@ -3,6 +3,6 @@
 
 #include "shared_state.hpp"
 
-void imu_client(boost::shared_ptr<shared_state> const& ws_state);
+void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& ws_state);
 
 #endif

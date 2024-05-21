@@ -12,15 +12,12 @@
 
 using boost::asio::ip::tcp;
 
-void imu_client(boost::shared_ptr<shared_state> const& state) {
-    auto const address = "192.168.36.160";
-    auto const port = "8111";
-
+void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& state) {
     boost::asio::io_service io;
     tcp::resolver resolver(io);
-    tcp::resolver::query query(tcp::v4(), address, port);
+    tcp::resolver::query query(tcp::v4(), host, port);
     tcp::resolver::iterator iterator = resolver.resolve(query);
-    std::cout << "Connecting to TCP server " << address << " on port " << port << '\n';
+    std::cout << "Connecting to TCP server " << host << " on port " << port << '\n';
     tcp::socket socket{io};
     try
     {
