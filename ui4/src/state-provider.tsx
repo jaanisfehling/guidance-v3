@@ -10,7 +10,8 @@ export type State = {
     pitch: number,
     speed: number,
     distance: number,
-    distance_remaining: number
+    distance_remaining: number,
+    h_dev: number,
 }
 
 export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void} | null

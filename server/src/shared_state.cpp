@@ -8,6 +8,7 @@ shared_state()
     IMUState start;
     IMUState target;
     std::list<IMUState> history;
+    double target_tunnel_heading;
 }
 
 void

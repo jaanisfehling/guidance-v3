@@ -68,23 +68,18 @@ on_read(beast::error_code ec, std::size_t)
 
     if (jv.at("action").as_string() == "set_start") {
         state_->start = state_->history.back();
-        std::cout << "Start set to: " + state_->start.toJSON() + "\n";
+        std::cout << "Start set to: " + state_->start.to_json() + "\n";
         std::cout.flush();
-    } else if (jv.at("action").as_string() == "set_target") {
-        IMUState target;
-        target.lat = jv.at("lat").as_double();
-        target.lon = jv.at("lon").as_double();
-        target.alt = jv.at("alt").as_double();
-        target.heading = 0.0;
-        target.roll = 0.0;
-        target.pitch = 0.0;
-        target.speed = 0.0;
-        target.setTunneledDistance(state_->start);
-        target.distance_remaining = 0.0;
 
-        state_->target = target;
-        std::cout << "Target set to: " + state_->target.toJSON() + "\n";
+        if (!state_->target.is_null())
+            state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
+
+    } else if (jv.at("action").as_string() == "set_target") {
+        state_->target = IMUState(state_->start, jv.at("distance").as_double(), jv.at("azimuth").as_double(), jv.at("depth").as_double());
+        std::cout << "Target set to: " + state_->target.to_json() + "\n";
         std::cout.flush();
+
+        state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
     }
 
     // Clear the buffer

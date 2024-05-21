@@ -12,13 +12,26 @@ export default function DepthOverDistance() {
                 type: 'scatter',
             }]}
             layout={{
-                autosize: true,
                 margin: {
                     l: 0,
                     r: 0,
                     b: 0,
                     t: 0
-                }
+                },
+                xaxis: {
+                    title: "Distance (m)",
+                    autorange: true,
+                    autorangeoptions: {
+                        include: 5
+                    }
+                },
+                yaxis: {
+                    title: "Altitude (m)",
+                    autorange: true,
+                    autorangeoptions: {
+                        include: -5
+                    }
+                },
             }}
         />
     )
