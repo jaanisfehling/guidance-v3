@@ -1,4 +1,4 @@
 #!/bin/sh
 make
 export DYLD_LIBRARY_PATH=/usr/local/lib
-./bin/server.o localhost 8111
+./bin/server.o 192.168.36.160 8111
