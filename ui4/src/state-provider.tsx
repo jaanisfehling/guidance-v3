@@ -14,12 +14,12 @@ export type State = {
     h_dev: number,
 }
 
-export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void} | null
+export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void, readyState: number} | null
  
 export const StateContext = createContext<StateContextType>(null);
  
 export default function StateProvider({children}: {children?: ReactNode}) {
-    const {lastJsonMessage, sendJsonMessage} = useWebSocket<State>("ws://localhost:9000", {
+    const {lastJsonMessage, sendJsonMessage, readyState} = useWebSocket<State>("ws://localhost:9000", {
         shouldReconnect: () => true,
         retryOnError: true
     });
@@ -34,7 +34,7 @@ export default function StateProvider({children}: {children?: ReactNode}) {
     }, [lastJsonMessage]);
 
     return (
-        <StateContext.Provider value={{currentState, history, sendJsonMessage}}>
+        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState}}>
             {children}
         </StateContext.Provider>
     )
