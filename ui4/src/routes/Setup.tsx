@@ -6,13 +6,13 @@ export default function Setup() {
 
     function handleSubmit(e: any) {
         event?.preventDefault();
-        console.log(e.target.distance.value, e.target.azimuth.value);
         state?.sendJsonMessage({
             action: "set_target",
-            distance: parseFloat(e.target.distance.value),
-            azimuth: parseFloat(e.target.azimuth.value),
-            depth: parseFloat(e.target.depth.value)
+            distance: parseInt(e.target.distance.value),
+            azimuth: parseInt(e.target.azimuth.value),
+            depth: parseInt(e.target.depth.value)
         });
+        console.log("Set target", e.target.distance.value, e.target.azimuth.value, e.target.depth.value);
     }
 
     return (

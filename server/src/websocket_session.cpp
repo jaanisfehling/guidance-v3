@@ -75,7 +75,7 @@ on_read(beast::error_code ec, std::size_t)
             state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
 
     } else if (jv.at("action").as_string() == "set_target") {
-        state_->target = IMUState(state_->start, jv.at("distance").as_double(), jv.at("azimuth").as_double(), jv.at("depth").as_double());
+        state_->target = IMUState(state_->start, jv.at("distance").as_int64(), jv.at("azimuth").as_int64(), jv.at("depth").as_int64());
         std::cout << "Target set to: " + state_->target.to_json() + "\n";
         std::cout.flush();
 
