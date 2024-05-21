@@ -55,7 +55,6 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                     current.pitch = nav.attitudeHeading->pitch_deg;
                     current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
-                    state->history.push_back(current);
                     if (state->start.is_null())
                     {
                         std::cout << "Setting start position\n";
@@ -66,18 +65,19 @@ void imu_client(boost::shared_ptr<shared_state> const& state) {
                     else
                     {
                         current.set_tunneled_distance(state->start);
-                        if (!state->target.is_null())
+                        if (state->target.is_null())
+                        {
+                            current.distance_remaining = -1;
+                        }
+                        else
                         {
                             current.set_remaining_distance(state->target);
                             if (state->target_tunnel_heading != 0.0)
                                 current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
                         }
-                        else
-                        {
-                            current.distance_remaining = -1;
-                        }
                     }
 
+                    state->history.push_back(current);
                     state->send(current.to_json());
                 }
                 else
