@@ -3,6 +3,7 @@ import { StateContext } from '../state-provider';
 import { useContext, useEffect, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet/dist/leaflet';
+import MapAutoRecenter from './MapAutoRecenter';
 
 export default function Map() {
     const state = useContext(StateContext);
@@ -27,6 +28,7 @@ export default function Map() {
             <Marker position={pos}>
                 <Popup>Current IMU location with offset</Popup>
             </Marker>
+            <MapAutoRecenter pos={pos} />
         </MapContainer>
     )
 }
