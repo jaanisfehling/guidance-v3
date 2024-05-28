@@ -11,30 +11,38 @@ export type State = {
     speed: number,
     distance: number,
     distance_remaining: number,
-    h_dev: number,
+    h_dev: number
 }
 
-export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void, readyState: number} | null
+export type ReadyState = -1 | 0 | 1 | 2 | 3;
+
+export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void, readyState: ReadyState, imuReadyState: ReadyState} | null
  
 export const StateContext = createContext<StateContextType>(null);
  
 export default function StateProvider({children}: {children?: ReactNode}) {
-    const {lastJsonMessage, sendJsonMessage, readyState} = useWebSocket<State>("ws://localhost:9000", {
+    const {lastJsonMessage, sendJsonMessage, readyState} = useWebSocket<any>("ws://localhost:9000", {
         shouldReconnect: () => true,
         retryOnError: true
     });
     const [currentState, setCurrentState] = useState<State>(); 
     const [history, setHistory] = useState<State[]>([]);
+    const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
 
     useEffect(() => {
         if (lastJsonMessage) {
-            setCurrentState(lastJsonMessage);
-            setHistory(prev => [...prev, lastJsonMessage]);
+            if (lastJsonMessage?.action === "state_update") {
+                setCurrentState(lastJsonMessage);
+                setHistory(prev => [...prev, lastJsonMessage]);
+            } else if (lastJsonMessage?.action === "imu_connection_status") {
+                setImuReadyState(lastJsonMessage.status);
+            }
+
         }
     }, [lastJsonMessage]);
 
     return (
-        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState}}>
+        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState, imuReadyState}}>
             {children}
         </StateContext.Provider>
     )
