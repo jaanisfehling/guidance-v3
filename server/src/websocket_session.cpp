@@ -50,6 +50,10 @@ on_accept(beast::error_code ec)
         beast::bind_front_handler(
             &websocket_session::on_read,
             shared_from_this()));
+
+    // Send the IMU connection status
+    auto ss = boost::make_shared<std::string const>(std::move(state_->imu_connection_status_message()));
+    send(ss);
 }
 
 void

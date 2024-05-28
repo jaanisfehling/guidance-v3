@@ -1,6 +1,9 @@
 #include "shared_state.hpp"
 #include "websocket_session.hpp"
 #include <list>
+#include <boost/json.hpp>
+
+using namespace boost::json;
 
 shared_state::
 shared_state()
@@ -9,6 +12,26 @@ shared_state()
     IMUState target;
     std::list<IMUState> history;
     double target_tunnel_heading;
+    int imu_connection_status = -1; // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing, 3 = Closed
+}
+
+void
+shared_state::
+set_imu_connection_status(int status)
+{
+    imu_connection_status = status;
+    send(imu_connection_status_message());
+}
+
+std::string
+shared_state::
+imu_connection_status_message()
+{
+    object json;
+    json["action"] = "imu_connection_status";
+    json["status"] = imu_connection_status;
+    std::string jsonStr = serialize(json); 
+    return jsonStr;
 }
 
 void

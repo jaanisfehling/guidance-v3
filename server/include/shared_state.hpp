@@ -21,11 +21,16 @@ class shared_state
     // Keep a list of all the connected clients
     std::unordered_set<websocket_session*> sessions_;
 
+    int imu_connection_status;
+
 public:
     IMUState start;
     IMUState target;
     std::list<IMUState> history;
     double target_tunnel_heading;
+
+    void set_imu_connection_status(int status);
+    std::string imu_connection_status_message();
 
     explicit
     shared_state();
