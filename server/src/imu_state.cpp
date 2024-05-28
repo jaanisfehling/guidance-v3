@@ -48,6 +48,7 @@ IMUState::to_json()
     json["distance"] = distance;
     json["distance_remaining"] = distance_remaining;
     json["h_dev"] = h_dev;
+    json["action"] = "state_update";
 
     std::string jsonStr = serialize(json);
     return jsonStr;
