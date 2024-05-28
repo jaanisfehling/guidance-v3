@@ -19,7 +19,6 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
     tcp::resolver::iterator iterator = resolver.resolve(query);
     std::array<uint8_t, 9000> recvBuffer;
     ixblue_stdbin_decoder::StdBinDecoder decoder;
-    IMUState current;
 
     while (true) {
         tcp::socket socket{io};
@@ -37,6 +36,7 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                 while (decoder.parseNextFrame()) {
                     const auto nav = decoder.getLastNavData();
                     if (nav.position.is_initialized()) {
+                        IMUState current;
                         current.lat = nav.position->latitude_deg;
                         current.lon = nav.position->longitude_deg;
                         current.alt = nav.position->altitude_m;
@@ -63,7 +63,7 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                         }
 
                         state->send(current.to_json());
-                        state->history.push_back(current);
+                        state->history.push_back(std::move(current));
                     } else {
                         std::cout << "Last nav frame received does not contain position\n";
                     }
