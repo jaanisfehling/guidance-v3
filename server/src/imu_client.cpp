@@ -8,9 +8,11 @@
 #include <string>
 #include <list>
 #include <boost/asio.hpp>
+#include <boost/json.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
 
 using boost::asio::ip::tcp;
+using namespace boost::json;
 
 void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& state) {
     boost::asio::io_service io;
@@ -36,34 +38,36 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                 while (decoder.parseNextFrame()) {
                     const auto nav = decoder.getLastNavData();
                     if (nav.position.is_initialized()) {
-                        IMUState current;
-                        current.lat = nav.position->latitude_deg;
-                        current.lon = nav.position->longitude_deg;
-                        current.alt = nav.position->altitude_m;
-                        current.heading = nav.attitudeHeading->heading_deg;
-                        current.roll = nav.attitudeHeading->roll_deg;
-                        current.pitch = nav.attitudeHeading->pitch_deg;
-                        current.speed = nav.courseSpeedoverGround->speed_over_ground;
+                        state->current.lat = nav.position->latitude_deg;
+                        state->current.lon = nav.position->longitude_deg;
+                        state->current.alt = nav.position->altitude_m;
+                        state->current.heading = nav.attitudeHeading->heading_deg;
+                        state->current.roll = nav.attitudeHeading->roll_deg;
+                        state->current.pitch = nav.attitudeHeading->pitch_deg;
+                        state->current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
                         if (state->start.is_null()) {
                             std::cout << "Setting start position\n";
-                            current.distance = 0;
-                            current.distance_remaining = 0;
-                            state->start = current;
+                            state->current.distance = 0;
+                            state->current.distance_remaining = 0;
+                            state->start = state->current;
                         } else {
-                            current.set_tunneled_distance(state->start);
+                            state->current.set_tunneled_distance(state->start);
                             if (state->target.is_null()) {
-                                current.distance_remaining = -1;
+                                state->current.distance_remaining = -1;
                             } else {
-                                current.set_remaining_distance(state->target);
+                                state->current.set_remaining_distance(state->target);
                                 if (state->target_tunnel_heading != 0.0) {
-                                    current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
+                                    state->current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
                                 }
                             }
                         }
 
-                        state->send(current.to_json());
-                        state->history.push_back(std::move(current));
+                        object jo = value_from(state->current).as_object();
+                        jo["action"] = "state_update";
+                        std::string json_str = serialize(jo);
+                        state->send(json_str);
+                        state->db_client.write_imu_state(state->current);
                     } else {
                         std::cout << "Last nav frame received does not contain position\n";
                     }

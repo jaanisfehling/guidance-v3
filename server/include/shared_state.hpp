@@ -2,6 +2,7 @@
 #define SHARED_STATE_HPP
 
 #include "imu_state.hpp"
+#include "db_client.hpp"
 #include <boost/smart_ptr.hpp>
 #include <memory>
 #include <mutex>
@@ -26,8 +27,10 @@ class shared_state
 public:
     IMUState start;
     IMUState target;
-    std::list<IMUState> history;
+    IMUState current;
     double target_tunnel_heading;
+
+    DBClient db_client;
 
     void set_imu_connection_status(int status);
     std::string imu_connection_status_message();

@@ -34,6 +34,9 @@ export default function StateProvider({children}: {children?: ReactNode}) {
             if (lastJsonMessage?.action === "state_update") {
                 setCurrentState(lastJsonMessage);
                 setHistory(prev => [...prev, lastJsonMessage]);
+            } else if (lastJsonMessage?.action === "state_history") {
+                setHistory(lastJsonMessage.history);
+                setCurrentState(lastJsonMessage.history[lastJsonMessage.history.length - 1]);
             } else if (lastJsonMessage?.action === "imu_connection_status") {
                 setImuReadyState(lastJsonMessage.status);
             }

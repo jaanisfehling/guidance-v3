@@ -1,10 +1,15 @@
 #include "db_client.hpp"
-#include <bsoncxx/builder/stream/document.hpp>
 #include <bsoncxx/json.hpp>
 #include <mongocxx/uri.hpp>
+#include <bsoncxx/builder/basic/kvp.hpp>
+#include <bsoncxx/builder/basic/document.hpp>
 #include <algorithm>
 #include <iostream>
 #include <vector>
+
+using bsoncxx::builder::basic::kvp;
+using bsoncxx::builder::basic::make_array;
+using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {
@@ -30,7 +35,7 @@ DBClient::DBClient()
 	// Check if database already exists.
 	if (!(std::find(dbs.begin(), dbs.end(), db_name) != dbs.end()))
 	{
-		// Create a new database & collection for students.
+		// Create a new database
         conn[db_name];
 	}
 	imu_db = conn.database(db_name);
@@ -44,20 +49,39 @@ DBClient::DBClient()
 	imu_collection = imu_db.collection(collection_name);
 }
 
-// Insert a document into the given collection.
-void DBClient::insert_imu_state(IMUState state)
+void DBClient::write_imu_state(IMUState state)
 {
-	bsoncxx::builder::stream::document document{};
-	document << "lat" << state.lat
-			 << "lon" << state.lon
-			 << "alt" << state.alt
-			 << "heading" << state.heading
-			 << "roll" << state.roll
-			 << "pitch" << state.pitch
-			 << "speed" << state.speed
-			 << "distance" << state.distance
-			 << "distance_remaining" << state.distance_remaining
-			 << "h_dev" << state.h_dev
-	         << bsoncxx::builder::stream::finalize;
-	imu_collection.insert_one(document.view());
+	last_id++;
+	imu_collection.insert_one(make_document(
+								kvp("lat", state.lat),
+							 	kvp("lon", state.lon),
+							 	kvp("alt", state.alt),
+							 	kvp("heading", state.heading),
+							 	kvp("roll", state.roll),
+							 	kvp("pitch", state.pitch),
+							 	kvp("speed", state.speed),
+							 	kvp("distance", state.distance),
+							 	kvp("distance_remaining", state.distance_remaining),
+							 	kvp("h_dev", state.h_dev)));
+}
+
+std::vector<IMUState> DBClient::read_all()
+{
+	std::vector<IMUState> states;
+	auto cursor = imu_collection.find({});
+	for (auto&& doc : cursor) {
+		IMUState state;
+		state.lat = doc["lat"].get_double();
+		state.lon = doc["lon"].get_double();
+		state.alt = doc["alt"].get_double();
+		state.heading = doc["heading"].get_double();
+		state.roll = doc["roll"].get_double();
+		state.pitch = doc["pitch"].get_double();
+		state.speed = doc["speed"].get_double();
+		state.distance = doc["distance"].get_double();
+		state.distance_remaining = doc["distance_remaining"].get_double();
+		state.h_dev = doc["h_dev"].get_double();
+		states.push_back(state);
+	}
+	return states;
 }

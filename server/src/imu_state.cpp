@@ -1,9 +1,7 @@
 #include "imu_state.hpp"
-#include <boost/json.hpp>
 #include <GeographicLib/Geodesic.hpp>
 
 using namespace GeographicLib;
-using namespace boost::json;
 
 IMUState::IMUState()
 {
@@ -33,27 +31,6 @@ IMUState::IMUState(IMUState start, double distance, double azimuth, double depth
     target.distance_remaining = 0.0;
 }
 
-std::string
-IMUState::to_json() 
-{
-     
-    object json;
-    json["lat"] = lat;
-    json["lon"] = lon;
-    json["alt"] = alt;
-    json["heading"] = heading;
-    json["roll"] = roll;
-    json["pitch"] = pitch;
-    json["speed"] = speed;
-    json["distance"] = distance;
-    json["distance_remaining"] = distance_remaining;
-    json["h_dev"] = h_dev;
-    json["action"] = "state_update";
-
-    std::string jsonStr = serialize(json);
-    return jsonStr;
-}
-
 bool
 IMUState::is_null()
 {
@@ -70,19 +47,19 @@ IMUState::is_null()
 }
 
 void
-IMUState::set_tunneled_distance(IMUState start) {
+IMUState::set_tunneled_distance(IMUState& start) {
     double azi1, azi2;
     Geodesic::WGS84().Inverse(start.lat, start.lon, lat, lon, distance, azi1, azi2);
 }
 
 void
-IMUState::set_remaining_distance(IMUState target) {
+IMUState::set_remaining_distance(IMUState& target) {
     double azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, distance_remaining, azi1, azi2);
 }
 
 double
-IMUState::calculate_target_tunnel_heading(IMUState target)
+IMUState::calculate_target_tunnel_heading(IMUState& target)
 {
     double s12, azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1, azi2);
@@ -90,7 +67,7 @@ IMUState::calculate_target_tunnel_heading(IMUState target)
 }
 
 void
-IMUState::set_horizontal_deviation(IMUState start, double target_tunnel_heading)
+IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading)
 {
     double target_lat, target_lon, target_azi;
     Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading, distance, target_lat, target_lon, target_azi);

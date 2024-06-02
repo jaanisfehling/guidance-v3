@@ -9,10 +9,12 @@ class DBClient {
     private:
         mongocxx::database imu_db;
         mongocxx::collection imu_collection;
+        uint last_id;
 
     public:
         DBClient();
-        void insert_imu_state(IMUState state);
+        void write_imu_state(IMUState state);
+        std::vector<IMUState> read_all();
 };
 
 #endif

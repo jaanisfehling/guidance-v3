@@ -54,6 +54,16 @@ on_accept(beast::error_code ec)
     // Send the IMU connection status
     auto ss = boost::make_shared<std::string const>(std::move(state_->imu_connection_status_message()));
     send(ss);
+
+    // Send the state history
+    object obj;
+    obj["action"] = "state_history";
+    std::vector<IMUState> history = state_->db_client.read_all();
+    value jv = value_from(history);
+    obj["history"] = jv;
+    std::string json_str = serialize(obj);
+    auto ss2 = boost::make_shared<std::string const>(std::move(json_str));
+    send(ss2);
 }
 
 void
@@ -71,8 +81,9 @@ on_read(beast::error_code ec, std::size_t)
     value jv = parse(msg);
 
     if (jv.at("action").as_string() == "set_start") {
-        state_->start = state_->history.back();
-        std::cout << "Start set to: " + state_->start.to_json() + "\n";
+        state_->start = state_->current;
+        std::string json_str = serialize(value_from(state_->start));
+        std::cout << "Start set to: " + json_str + "\n";
         std::cout.flush();
 
         if (!state_->target.is_null())
@@ -80,7 +91,8 @@ on_read(beast::error_code ec, std::size_t)
 
     } else if (jv.at("action").as_string() == "set_target") {
         state_->target = IMUState(state_->start, jv.at("distance").as_int64(), jv.at("azimuth").as_int64(), jv.at("depth").as_int64());
-        std::cout << "Target set to: " + state_->target.to_json() + "\n";
+        std::string json_str = serialize(value_from(state_->target));
+        std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
 
         state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);

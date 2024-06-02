@@ -10,8 +10,9 @@ shared_state()
 {
     IMUState start;
     IMUState target;
-    std::list<IMUState> history;
+    IMUState current;
     double target_tunnel_heading;
+    DBClient db_client = DBClient();
     int imu_connection_status = -1; // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing, 3 = Closed
 }
 
