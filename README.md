@@ -4,7 +4,7 @@ The Repository which contains the server and client code of the guidance/navigat
 
 ## Architecure
 
-
+![Architecture](architecture.jpeg)
 
 ## Development
 
@@ -31,6 +31,31 @@ This is send as often as the server receives new data from the IMU, so configure
     distance: number,
     distance_remaining: number,
     h_dev: number
+}
+```
+
+### State History
+
+When a client connects, they will receive the complete history of states.
+
+```
+{
+    action: "state_history",
+    history: [
+        {
+            lat: number,
+            long: number,
+            alt: number,
+            heading: number,
+            roll: number,
+            pitch: number,
+            speed: number,
+            distance: number,
+            distance_remaining: number,
+            h_dev: number
+        },
+        ...
+    ]
 }
 ```
 
