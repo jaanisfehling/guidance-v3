@@ -1,5 +1,6 @@
 #include "shared_state.hpp"
 #include "websocket_session.hpp"
+#include "db_client.hpp"
 #include <list>
 #include <boost/json.hpp>
 
@@ -8,11 +9,7 @@ using namespace boost::json;
 shared_state::
 shared_state()
 {
-    IMUState start;
-    IMUState target;
-    IMUState current;
     double target_tunnel_heading;
-    DBClient db_client = DBClient();
     int imu_connection_status = -1; // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing, 3 = Closed
 }
 

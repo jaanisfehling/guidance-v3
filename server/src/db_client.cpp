@@ -13,6 +13,8 @@ using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {
+	std::cout << "Constructing DBClient" << std::endl;
+
     char* mongo_uri_str = getenv("MONGODB_URI");
     if (mongo_uri_str == NULL) {
         std::cerr << "MONGODB_URI environment variable not set." << std::endl;
@@ -23,7 +25,6 @@ DBClient::DBClient()
     }
     static const mongocxx::uri mongo_uri = mongocxx::uri{ mongo_uri_str };
 	const std::string db_name = "imu-db";
-	const std::string collection_name = "imu-collection";
 
     mongocxx::instance inst{};
     mongocxx::options::client client_options;
@@ -40,12 +41,9 @@ DBClient::DBClient()
 	}
 	imu_db = conn.database(db_name);
 
-	auto all_collections = imu_db.list_collection_names();
-    // Check if collection already exists.
-	if (!(std::find(all_collections.begin(), all_collections.end(), collection_name) != all_collections.end()))
-	{
-		imu_db.create_collection(collection_name);
-	}
+	const auto now = std::chrono::system_clock::now();
+	const std::string collection_name = "imu-collection-" + std::format("{:%FT%TZ}", now);
+	imu_db.create_collection(collection_name);
 	imu_collection = imu_db.collection(collection_name);
 }
 
