@@ -13,8 +13,6 @@ using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {
-	std::cout << "Constructing DBClient" << std::endl;
-
     char* mongo_uri_str = getenv("MONGODB_URI");
     if (mongo_uri_str == NULL) {
         std::cerr << "MONGODB_URI environment variable not set." << std::endl;
@@ -26,6 +24,7 @@ DBClient::DBClient()
     static const mongocxx::uri mongo_uri = mongocxx::uri{ mongo_uri_str };
 	const std::string db_name = "imu-db";
 
+	std::cout << "Connecting to Database" << std::endl;
     mongocxx::instance inst{};
     mongocxx::options::client client_options;
     auto api = mongocxx::options::server_api{ mongocxx::options::server_api::version::k_version_1 };
