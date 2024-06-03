@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.20)
 
 project(
     GuidanceServer
@@ -8,6 +8,9 @@ project(
 )
 
 set(CMAKE_CXX_STANDARD 20)
+
+find_package(Boost 1.74.0)
+include_directories(${Boost_INCLUDE_DIRS})
 
 include(FetchContent)
 
@@ -32,22 +35,27 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(MONGO_CXX_DRIVER)
 
-add_executable(GuidanceServerExecutable
+add_library(GuidanceServerLib
     ${PROJECT_SOURCE_DIR}/src/db_client.cpp
     ${PROJECT_SOURCE_DIR}/src/http_session.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_client.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/listener.cpp
-    ${PROJECT_SOURCE_DIR}/src/main.cpp
     ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
 )
 
-target_include_directories(GuidanceServerExecutable
+target_include_directories(GuidanceServerLib
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include
+    PUBLIC
+        ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-target_link_libraries(GuidanceServerExecutable PRIVATE ixblue_stdbin_decoder)
-target_link_libraries(GuidanceServerExecutable PRIVATE GeographicLib)
-target_link_libraries(GuidanceServerExecutable PRIVATE MONGO_CXX_DRIVER)
+target_link_libraries(GuidanceServerLib PRIVATE ixblue_stdbin_decoder)
+target_link_libraries(GuidanceServerLib PRIVATE GeographicLib)
+target_link_libraries(GuidanceServerLib PRIVATE MONGO_CXX_DRIVER)
+
+add_executable(GuidanceServerExec ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp)
+
+target_link_libraries(GuidanceServerExec GuidanceServerLib)
