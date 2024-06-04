@@ -1,6 +1,7 @@
 #include "listener.hpp"
 #include "shared_state.hpp"
 #include "imu_client.hpp"
+#include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
 #include <iostream>
 #include <thread>
@@ -26,8 +27,10 @@ int main(int argc, char** argv)
     // The io_context is required for all I/O
     net::io_context ioc;
 
+    std::string doc_root = getenv_default("DOC_ROOT", ".");
+
     // Create the shared websocket state
-    boost::shared_ptr<shared_state> const& ws_state = boost::make_shared<shared_state>();
+    boost::shared_ptr<shared_state> const& ws_state = boost::make_shared<shared_state>(doc_root);
 
     // Connect to the IMU
     std::thread imu_thread(imu_client, imu_host, imu_port, ws_state);

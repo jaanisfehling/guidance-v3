@@ -16,6 +16,8 @@ class websocket_session;
 // Represents the shared server state
 class shared_state
 {
+    std::string const doc_root_;
+
     // This mutex synchronizes all access to sessions_
     std::mutex mutex_;
 
@@ -36,7 +38,13 @@ public:
     std::string imu_connection_status_message();
 
     explicit
-    shared_state();
+    shared_state(std::string doc_root);
+
+    std::string const&
+    doc_root() const noexcept
+    {
+        return doc_root_;
+    }
 
     void join  (websocket_session* session);
     void leave (websocket_session* session);

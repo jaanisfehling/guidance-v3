@@ -1,4 +1,5 @@
 #include "db_client.hpp"
+#include "utils.hpp"
 #include <bsoncxx/json.hpp>
 #include <mongocxx/uri.hpp>
 #include <bsoncxx/builder/basic/kvp.hpp>
@@ -13,15 +14,7 @@ using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {
-	std::string mongo_uri_str;
-    char* mongo_uri_char = getenv("MONGODB_URI");
-    if (mongo_uri_char == NULL) {
-        std::cerr << "MONGODB_URI not set, using default location: mongodb://127.0.0.1:27017/" << std::endl;
-		mongo_uri_str = "mongodb://127.0.0.1:27017/";
-    }
-	else {
-		mongo_uri_str = mongo_uri_char;
-	}
+	std::string mongo_uri_str = getenv_default("MONGODB_URI", "mongodb://127.0.0.1:27017/");
     static const mongocxx::uri mongo_uri = mongocxx::uri{ mongo_uri_str };
 	const std::string db_name = "imu-db";
 
@@ -41,16 +34,7 @@ DBClient::DBClient()
 	}
 	imu_db = conn.database(db_name);
 
-	std::string collection_name;
-    char* collection_char = getenv("DB_COLLECTION_NAME");
-    if (collection_char == NULL) {
-		const auto now = std::chrono::system_clock::now();
-		collection_name = "imu-collection-" + std::format("{:%FT%TZ}", now);
-        std::cout << "DB_COLLECTION_NAME not set, creating a new collection: " + collection_name << std::endl;
-    }
-	else {
-		collection_name = collection_char;
-	}
+	std::string collection_name = getenv_default("DB_COLLECTION_NAME", "imu-collection-" + std::format("{:%FT%TZ}", std::chrono::system_clock::now()));
 	imu_db.create_collection(collection_name);
 	imu_collection = imu_db.collection(collection_name);
 }
