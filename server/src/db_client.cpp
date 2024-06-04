@@ -13,18 +13,19 @@ using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {
-    char* mongo_uri_str = getenv("MONGODB_URI");
-    if (mongo_uri_str == NULL) {
-        std::cerr << "MONGODB_URI environment variable not set." << std::endl;
-        exit(1);
+	std::string mongo_uri_str;
+    char* mongo_uri_char = getenv("MONGODB_URI");
+    if (mongo_uri_char == NULL) {
+        std::cerr << "MONGODB_URI not set, using default location: mongodb://127.0.0.1:27017/" << std::endl;
+		mongo_uri_str = "mongodb://127.0.0.1:27017/";
     }
-    else {
-        std::string str(mongo_uri_str);
-    }
+	else {
+		mongo_uri_str = mongo_uri_char;
+	}
     static const mongocxx::uri mongo_uri = mongocxx::uri{ mongo_uri_str };
 	const std::string db_name = "imu-db";
 
-	std::cout << "Connecting to Database" << std::endl;
+	std::cout << "Connecting to Database at " + mongo_uri_str << std::endl;
     mongocxx::instance inst{};
     mongocxx::options::client client_options;
     auto api = mongocxx::options::server_api{ mongocxx::options::server_api::version::k_version_1 };
@@ -40,8 +41,16 @@ DBClient::DBClient()
 	}
 	imu_db = conn.database(db_name);
 
-	const auto now = std::chrono::system_clock::now();
-	const std::string collection_name = "imu-collection-" + std::format("{:%FT%TZ}", now);
+	std::string collection_name;
+    char* collection_char = getenv("DB_COLLECTION_NAME");
+    if (collection_char == NULL) {
+		const auto now = std::chrono::system_clock::now();
+		collection_name = "imu-collection-" + std::format("{:%FT%TZ}", now);
+        std::cout << "DB_COLLECTION_NAME not set, creating a new collection: " + collection_name << std::endl;
+    }
+	else {
+		collection_name = collection_char;
+	}
 	imu_db.create_collection(collection_name);
 	imu_collection = imu_db.collection(collection_name);
 }
