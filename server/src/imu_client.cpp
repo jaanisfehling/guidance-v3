@@ -47,14 +47,15 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                         state->current.speed = nav.courseSpeedoverGround->speed_over_ground;
 
                         if (state->start.is_null()) {
-                            std::cout << "Setting start position\n";
+                            std::cout << "Setting default start position\n";
                             state->current.distance = 0;
                             state->current.distance_remaining = 0;
                             state->start = state->current;
                         } else {
                             state->current.set_tunneled_distance(state->start);
                             if (state->target.is_null()) {
-                                state->current.distance_remaining = -1;
+                                std::cout << "Setting default target position to 10m ahead\n";
+                                state->target = IMUState(state->start, 10, state->start.heading, 0);
                             } else {
                                 state->current.set_remaining_distance(state->target);
                                 if (state->target_tunnel_heading != 0.0) {

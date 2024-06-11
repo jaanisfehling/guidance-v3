@@ -56,6 +56,25 @@ void DBClient::write_imu_state(IMUState state)
 	//						 	kvp("h_dev", state.h_dev)));
 }
 
+IMUState DBClient::read_last()
+{
+	return history.back();
+
+	//auto doc = imu_collection.find_one({});
+	//IMUState state;
+	//state.lat = doc["lat"].get_double();
+	//state.lon = doc["lon"].get_double();
+	//state.alt = doc["alt"].get_double();
+	//state.heading = doc["heading"].get_double();
+	//state.roll = doc["roll"].get_double();
+	//state.pitch = doc["pitch"].get_double();
+	//state.speed = doc["speed"].get_double();
+	//state.distance = doc["distance"].get_double();
+	//state.distance_remaining = doc["distance_remaining"].get_double();
+	//state.h_dev = doc["h_dev"].get_double();
+	//return state;
+}
+
 std::vector<IMUState> DBClient::read_all()
 {
 	return history;
@@ -77,4 +96,10 @@ std::vector<IMUState> DBClient::read_all()
 	//	states.push_back(state);
 	//}
 	//return states;
+}
+
+void DBClient::delete_all(IMUState new_start)
+{
+	history.clear();
+	history.push_back(new_start);
 }

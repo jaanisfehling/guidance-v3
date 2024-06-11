@@ -81,7 +81,8 @@ on_read(beast::error_code ec, std::size_t)
     value jv = parse(msg);
 
     if (jv.at("action").as_string() == "set_start") {
-        state_->start = state_->current;
+        state_->start = state_->db_client.read_last();
+        state_->db_client.delete_all(state_->start);
         std::string json_str = serialize(value_from(state_->start));
         std::cout << "Start set to: " + json_str + "\n";
         std::cout.flush();
