@@ -7,9 +7,11 @@
 
 class DBClient {
     private:
+        mongocxx::instance inst{};
         mongocxx::database imu_db;
         mongocxx::collection imu_collection;
         uint last_id;
+        std::vector<IMUState> history = std::vector<IMUState>();
 
     public:
         DBClient();
