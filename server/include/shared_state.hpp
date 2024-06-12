@@ -36,6 +36,7 @@ public:
 
     void set_imu_connection_status(int status);
     std::string imu_connection_status_message();
+    std::string history_message();
 
     explicit
     shared_state(std::string doc_root);
@@ -46,9 +47,9 @@ public:
         return doc_root_;
     }
 
-    void join  (websocket_session* session);
-    void leave (websocket_session* session);
-    void send  (std::string message);
+    void join(websocket_session* session);
+    void leave(websocket_session* session);
+    void broadcast(std::string message);
 };
 
 #endif

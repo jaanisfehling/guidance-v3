@@ -52,18 +52,14 @@ on_accept(beast::error_code ec)
             shared_from_this()));
 
     // Send the IMU connection status
-    auto ss = boost::make_shared<std::string const>(std::move(state_->imu_connection_status_message()));
-    send(ss);
+    std::string status_msg = state_->imu_connection_status_message();
+    auto status_ptr = boost::make_shared<std::string const>(std::move(status_msg));
+    send(status_ptr);
 
     // Send the state history
-    object obj;
-    obj["action"] = "state_history";
-    std::vector<IMUState> history = state_->db_client.read_all();
-    value jv = value_from(history);
-    obj["history"] = jv;
-    std::string json_str = serialize(obj);
-    auto ss2 = boost::make_shared<std::string const>(std::move(json_str));
-    send(ss2);
+    std::string history_msg = state_->history_message();
+    auto history_ptr = boost::make_shared<std::string const>(std::move(history_msg));
+    send(history_ptr);
 }
 
 void
@@ -81,21 +77,33 @@ on_read(beast::error_code ec, std::size_t)
     value jv = parse(msg);
 
     if (jv.at("action").as_string() == "set_start") {
+        // Set last state to the new start state
         state_->start = state_->db_client.read_last();
         state_->db_client.delete_all(state_->start);
+
+        // Log new start
         std::string json_str = serialize(value_from(state_->start));
         std::cout << "Start set to: " + json_str + "\n";
         std::cout.flush();
 
+        // Broadcast new history
+        std::string msg = state_->history_message();
+        state_->broadcast(msg);
+
+        // Calculate new target tunnel heading
         if (!state_->target.is_null())
             state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
 
     } else if (jv.at("action").as_string() == "set_target") {
+        // Calculate new target state
         state_->target = IMUState(state_->start, jv.at("distance").as_int64(), jv.at("azimuth").as_int64(), jv.at("depth").as_int64());
+
+        // Log new target
         std::string json_str = serialize(value_from(state_->target));
         std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
 
+        // Calculate new target tunnel heading
         state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
     }
 

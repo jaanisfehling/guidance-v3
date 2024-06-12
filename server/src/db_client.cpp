@@ -38,7 +38,7 @@ DBClient::DBClient()
 	imu_collection = imu_db.collection(collection_name);
 }
 
-void DBClient::write_imu_state(IMUState state)
+void DBClient::write_imu_state(IMUState& state)
 {
 	history.push_back(state);
 
@@ -98,7 +98,8 @@ std::vector<IMUState> DBClient::read_all()
 	//return states;
 }
 
-void DBClient::delete_all(IMUState new_start)
+// Delete all entries in the database, and insert the new start state
+void DBClient::delete_all(IMUState& new_start)
 {
 	history.clear();
 	history.push_back(new_start);

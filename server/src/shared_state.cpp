@@ -19,7 +19,7 @@ shared_state::
 set_imu_connection_status(int status)
 {
     imu_connection_status = status;
-    send(imu_connection_status_message());
+    broadcast(imu_connection_status_message());
 }
 
 std::string
@@ -31,6 +31,19 @@ imu_connection_status_message()
     json["status"] = imu_connection_status;
     std::string jsonStr = serialize(json); 
     return jsonStr;
+}
+
+std::string
+shared_state::
+history_message()
+{
+    object obj;
+    obj["action"] = "state_history";
+    std::vector<IMUState> history = db_client.read_all();
+    value jv = value_from(history);
+    obj["history"] = jv;
+    std::string json_str = serialize(obj);
+    return json_str;
 }
 
 void
@@ -52,7 +65,7 @@ leave(websocket_session* session)
 // Broadcast a message to all websocket client sessions
 void
 shared_state::
-send(std::string message)
+broadcast(std::string message)
 {
     // Put the message in a shared pointer so we can re-use it for each client
     auto const ss = boost::make_shared<std::string const>(std::move(message));

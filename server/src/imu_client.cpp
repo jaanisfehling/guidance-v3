@@ -67,7 +67,7 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                         object jo = value_from(state->current).as_object();
                         jo["action"] = "state_update";
                         std::string json_str = serialize(jo);
-                        state->send(json_str);
+                        state->broadcast(json_str);
                         state->db_client.write_imu_state(state->current);
                     } else {
                         std::cout << "Last nav frame received does not contain position\n";
