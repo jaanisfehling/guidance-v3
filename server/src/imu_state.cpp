@@ -73,4 +73,9 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
     Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading, distance, target_lat, target_lon, target_azi);
     double azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target_lat, target_lon, h_dev, azi1, azi2);
+    
+    // h_dev will always be positive
+    if (target_tunnel_heading > azi1) {
+        h_dev = -h_dev;
+    }
 }
