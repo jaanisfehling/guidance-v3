@@ -30,7 +30,7 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
         try {
             boost::asio::connect(socket, iterator);
             state->set_imu_connection_status(1);
-            std::cout << "Connected to the server." << std::endl;
+            std::cout << "Connected to the server" << std::endl;
 
             while (true) {
                 const auto bytesRead = socket.read_some(boost::asio::buffer(recvBuffer));
