@@ -1,5 +1,6 @@
 #include "imu_state.hpp"
 #include <GeographicLib/Geodesic.hpp>
+#include <iostream>
 
 using namespace GeographicLib;
 
@@ -19,16 +20,16 @@ IMUState::IMUState()
 
 IMUState::IMUState(IMUState start, double distance, double azimuth, double depth)
 {
-    IMUState target;
     double azi2;
-    Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, target.lat, target.lon, azi2);
-    target.alt = start.alt - depth;
-    target.heading = azi2;
-    target.roll = 0.0;
-    target.pitch = 0.0;
-    target.speed = 0.0;
+    Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon, azi2);
+    alt = start.alt - depth;
+    heading = to_360(azi2);
+    roll = 0.0;
+    pitch = 0.0;
+    speed = 0.0;
     set_tunneled_distance(start);
-    target.distance_remaining = 0.0;
+    distance_remaining = 0.0;
+    std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
 }
 
 bool
@@ -63,19 +64,41 @@ IMUState::calculate_target_tunnel_heading(IMUState& target)
 {
     double s12, azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1, azi2);
+    azi1 = to_360(azi1);
+    std::cout << "Tunnel heading set to: " << azi1 << std::endl;
     return azi1;
 }
 
+// Calculate distance from current point to point on optimal path
 void
 IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading)
 {
-    double target_lat, target_lon, target_azi;
-    Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading, distance, target_lat, target_lon, target_azi);
+    // Calculate point on optimal path with current distance
+    double optimal_lat, optimal_lon, optimal_azi;
+    Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading, distance, optimal_lat, optimal_lon, optimal_azi);
+    optimal_azi = to_360(optimal_azi);
+
+    // Calcuate distance between optimal point and current point (and save in h_dev)
     double azi1, azi2;
-    Geodesic::WGS84().Inverse(lat, lon, target_lat, target_lon, h_dev, azi1, azi2);
-    
-    // h_dev will always be positive
-    if (target_tunnel_heading > azi1) {
-        h_dev = -h_dev;
+    Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, h_dev, azi1, azi2);
+
+    // Calculate if the shortest path is to the left or right of the optimal path
+    //if ((int)(heading - optimal_azi + 180) % 360 - 180 > 0) {
+    //    h_dev *= -1;
+    //}
+    if (optimal_azi < 180) {
+        if (heading < optimal_azi || heading > optimal_azi + 180) {
+            h_dev *= -1;
+        }
+    } else {
+        if (heading < optimal_azi - 180 || heading > optimal_azi) {
+            h_dev *= -1;
+        }
     }
+}
+
+double
+IMUState::to_360(double azi)
+{
+    return azi < 0 ? azi + 360 : azi;
 }

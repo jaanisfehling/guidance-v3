@@ -25,7 +25,7 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number) {
             ctx.lineTo(canvas_width / 2, canvas_height);
             ctx.stroke();
 
-            const x = h_dev * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
+            const x = - h_dev * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
             const y = - alt * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
 
             // Circle

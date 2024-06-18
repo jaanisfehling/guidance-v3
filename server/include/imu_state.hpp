@@ -28,6 +28,7 @@ class IMUState {
         void set_remaining_distance(IMUState& target);
         double calculate_target_tunnel_heading(IMUState& target);
         void set_horizontal_deviation(IMUState& start, double target_tunnel_heading);
+        double to_360(double azi);
 };
 
 namespace boost { namespace json {
