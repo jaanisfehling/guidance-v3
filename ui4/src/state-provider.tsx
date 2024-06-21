@@ -3,7 +3,7 @@ import useWebSocket from "react-use-websocket";
 
 export type State = {
     lat: number,
-    long: number,
+    lon: number,
     alt: number,
     heading: number,
     roll: number,

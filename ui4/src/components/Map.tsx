@@ -10,12 +10,12 @@ export default function Map() {
     const [pos, setPos] = useState<[number, number]>([0, 0]);
     const [lastUpdate, setLastUpdate] = useState(Date.now());
 
-    // Only update the map every 5 seconds
+    // Only update the map every 1 seconds
     useEffect(() => {
-        if (Date.now() - lastUpdate > 5000) {
-            setPos([state?.currentState?.lat || 0, state?.currentState?.long || 0]);
+        if (Date.now() - lastUpdate > 1000) {
+            setPos([state?.currentState?.lat || 0, state?.currentState?.lon || 0]);
             setLastUpdate(Date.now());
-            console.log("Map updated");
+            console.log("Map updated, new position (lat, lon): ", pos);
         }
     }, [state?.currentState]);
 
