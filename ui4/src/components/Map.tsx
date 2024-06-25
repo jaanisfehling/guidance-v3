@@ -15,7 +15,7 @@ export default function Map() {
         if (Date.now() - lastUpdate > 1000) {
             setPos([state?.currentState?.lat || 0, state?.currentState?.lon || 0]);
             setLastUpdate(Date.now());
-            console.log("Map updated, new position (lat, lon): ", pos);
+            // console.log("Map updated, new position (lat, lon): ", pos);
         }
     }, [state?.currentState]);
 

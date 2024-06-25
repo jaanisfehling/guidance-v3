@@ -1,13 +1,13 @@
-import { useContext, useEffect, useRef } from "react";
-import { StateContext } from "../state-provider";
+import { useContext, useEffect, useRef, useState } from "react";
+import { State, StateContext } from "../state-provider";
 
 const canvas_width = 400;
 const canvas_height = 400;
 const max_width_in_m = 5;
 const max_height_in_m = 5;
 
-function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number) {
-    if (canvas) {
+function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number, firstState?: State) {
+    if (canvas && firstState) {
         canvas.width = canvas_width;
         canvas.height = canvas_height;
         const ctx = canvas.getContext("2d");
@@ -26,7 +26,8 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number) {
             ctx.stroke();
 
             const x = - h_dev * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
-            const y = - alt * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
+            const y = - (alt - firstState.alt) * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
+            console.log("x, y: ", x, y)
 
             // Circle
             ctx.strokeStyle = "red";
@@ -48,10 +49,14 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number) {
 export default function MainView() {
     const state = useContext(StateContext);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [firstState, setFirstState] = useState<State>();
 
     useEffect(() => {
+        if (state?.currentState && !firstState) {
+            setFirstState(state.currentState);
+        }
         if (canvasRef.current && state?.currentState) {
-            draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt);
+            draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, firstState);
         }
     }, [state?.currentState]);
     

@@ -83,15 +83,12 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
     Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, h_dev, azi1, azi2);
 
     // Calculate if the shortest path is to the left or right of the optimal path
-    //if ((int)(heading - optimal_azi + 180) % 360 - 180 > 0) {
-    //    h_dev *= -1;
-    //}
     if (optimal_azi < 180) {
         if (heading < optimal_azi || heading > optimal_azi + 180) {
             h_dev *= -1;
         }
     } else {
-        if (heading < optimal_azi - 180 || heading > optimal_azi) {
+        if (heading > optimal_azi || heading < optimal_azi - 180) {
             h_dev *= -1;
         }
     }
