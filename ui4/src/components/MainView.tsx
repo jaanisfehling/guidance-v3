@@ -49,14 +49,10 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number, firstState?
 export default function MainView() {
     const state = useContext(StateContext);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [firstState, setFirstState] = useState<State>();
 
     useEffect(() => {
-        if (state?.currentState && !firstState) {
-            setFirstState(state.currentState);
-        }
         if (canvasRef.current && state?.currentState) {
-            draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, firstState);
+            draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, state.history?.[0]);
         }
     }, [state?.currentState]);
     
