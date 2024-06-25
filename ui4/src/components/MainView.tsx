@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { State, StateContext } from "../state-provider";
 
 const canvas_width = 400;
@@ -27,7 +27,7 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number, firstState?
 
             const x = - h_dev * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
             const y = - (alt - firstState.alt) * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
-            console.log("x, y: ", x, y)
+            // console.log("x, y: ", x, y)
 
             // Circle
             ctx.strokeStyle = "red";

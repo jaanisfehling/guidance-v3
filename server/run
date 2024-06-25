@@ -3,3 +3,4 @@ make
 export DYLD_LIBRARY_PATH=/usr/local/lib
 export MONGODB_URI="mongodb://127.0.0.1:27017"
 ./bin/server.o 192.168.36.160 8111
+#./bin/server.o localhost 8111
