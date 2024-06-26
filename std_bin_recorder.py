@@ -1,6 +1,6 @@
 import socket
 
-file_path = "mock_data/std_bin_mock.bin"
+file_path = "mock_data/std_bin_mock_3.bin"
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 s.connect(("192.168.36.160", 8114))
