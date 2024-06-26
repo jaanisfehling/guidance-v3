@@ -38,18 +38,10 @@ void imu_client(char* host, char* port, boost::shared_ptr<shared_state> const& s
                 while (decoder.parseNextFrame()) {
                     const auto nav = decoder.getLastNavData();
                     if (nav.position.is_initialized()) {
-                        state->current.lat = nav.position->latitude_deg;
-                        state->current.lon = nav.position->longitude_deg;
-                        state->current.alt = nav.position->altitude_m;
-                        state->current.heading = nav.attitudeHeading->heading_deg;
-                        state->current.roll = nav.attitudeHeading->roll_deg;
-                        state->current.pitch = nav.attitudeHeading->pitch_deg;
-                        state->current.speed = nav.courseSpeedoverGround->speed_over_ground;
+                        state->current = IMUState(nav.position->latitude_deg, nav.position->longitude_deg, nav.position->altitude_m, nav.attitudeHeading->heading_deg, nav.attitudeHeading->roll_deg, nav.attitudeHeading->pitch_deg, nav.courseSpeedoverGround->speed_over_ground);
 
                         if (state->start.is_null()) {
                             std::cout << "Setting default start position\n";
-                            state->current.distance = 0;
-                            state->current.distance_remaining = 0;
                             state->start = state->current;
                         }
                         else {

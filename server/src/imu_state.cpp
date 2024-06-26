@@ -4,15 +4,15 @@
 
 using namespace GeographicLib;
 
-IMUState::IMUState()
+IMUState::IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed)
 {
-    lat = 0.0;
-    lon = 0.0;
-    alt = 0.0;
-    heading = 0.0;
-    roll = 0.0;
-    pitch = 0.0;
-    speed = 0.0;
+    this->lat = lat;
+    this->lon = lon;
+    this->alt = alt;
+    this->heading = heading;
+    this->roll = roll;
+    this->pitch = pitch;
+    this->speed = speed;
     distance = 0.0;
     distance_remaining = 0.0;
     h_dev = 0.0;
@@ -31,6 +31,8 @@ IMUState::IMUState(IMUState start, double distance, double azimuth, double depth
     distance_remaining = 0.0;
     std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
 }
+
+IMUState::IMUState() {}
 
 bool
 IMUState::is_null()
@@ -84,13 +86,11 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
 
     // Calculate if the shortest path is to the left or right of the optimal path
     if (optimal_azi < 180) {
-        if (heading < optimal_azi || heading > optimal_azi + 180) {
+        if (heading < optimal_azi || heading > optimal_azi + 180)
             h_dev *= -1;
-        }
     } else {
-        if (heading > optimal_azi || heading < optimal_azi - 180) {
+        if (heading > optimal_azi || heading < optimal_azi - 180)
             h_dev *= -1;
-        }
     }
 }
 

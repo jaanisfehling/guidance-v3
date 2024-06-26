@@ -1,16 +1,16 @@
 #include "db_client.hpp"
 #include "utils.hpp"
-#include <bsoncxx/json.hpp>
-#include <mongocxx/uri.hpp>
-#include <bsoncxx/builder/basic/kvp.hpp>
-#include <bsoncxx/builder/basic/document.hpp>
+//#include <bsoncxx/json.hpp>
+//#include <mongocxx/uri.hpp>
+//#include <bsoncxx/builder/basic/kvp.hpp>
+//#include <bsoncxx/builder/basic/document.hpp>
 #include <algorithm>
 #include <iostream>
 #include <vector>
 
-using bsoncxx::builder::basic::kvp;
-using bsoncxx::builder::basic::make_array;
-using bsoncxx::builder::basic::make_document;
+//using bsoncxx::builder::basic::kvp;
+//using bsoncxx::builder::basic::make_array;
+//using bsoncxx::builder::basic::make_document;
 
 DBClient::DBClient()
 {

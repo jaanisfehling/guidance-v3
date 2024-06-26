@@ -37,7 +37,7 @@ include_directories(${Boost_INCLUDE_DIRS})
 
 find_package(ixblue_stdbin_decoder)
 find_package(GeographicLib)
-find_package(MONGO_CXX_DRIVER)
+# find_package(MONGO_CXX_DRIVER)
 
 add_library(GuidanceServerLib
     ${PROJECT_SOURCE_DIR}/src/db_client.cpp
@@ -49,14 +49,11 @@ add_library(GuidanceServerLib
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
 )
 
-target_include_directories(GuidanceServerLib
-    PRIVATE
-        ${PROJECT_SOURCE_DIR}/include
-)
+target_include_directories(GuidanceServerLib PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
 target_link_libraries(GuidanceServerLib PRIVATE ixblue_stdbin_decoder)
 target_link_libraries(GuidanceServerLib PRIVATE GeographicLib)
-target_link_libraries(GuidanceServerLib PRIVATE MONGO_CXX_DRIVER)
+# target_link_libraries(GuidanceServerLib PRIVATE MONGO_CXX_DRIVER)
 
 add_executable(GuidanceServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 

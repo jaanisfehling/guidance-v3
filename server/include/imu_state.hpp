@@ -19,9 +19,10 @@ class IMUState {
         double distance_remaining;
         double h_dev;
 
-        IMUState();
+        IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed);
         // Constructor for target state
         IMUState(IMUState start, double distance, double azimuth, double depth);
+        IMUState();
 
         bool is_null();
         void set_tunneled_distance(IMUState& start);
@@ -33,42 +34,35 @@ class IMUState {
 
 namespace boost { namespace json {
 
-template<typename value>
-void
-tag_invoke(const value_from_tag&, value& jv, IMUState const& state)
-{
-    object json;
-    json["lat"] = state.lat;
-    json["lon"] = state.lon;
-    json["alt"] = state.alt;
-    json["heading"] = state.heading;
-    json["roll"] = state.roll;
-    json["pitch"] = state.pitch;
-    json["speed"] = state.speed;
-    json["distance"] = state.distance;
-    json["distance_remaining"] = state.distance_remaining;
-    json["h_dev"] = state.h_dev;
-    jv = json;
-}
+    template<typename value>
+    void
+    tag_invoke(const value_from_tag&, value& jv, IMUState const& state)
+    {
+        object json;
+        json["lat"] = state.lat;
+        json["lon"] = state.lon;
+        json["alt"] = state.alt;
+        json["heading"] = state.heading;
+        json["roll"] = state.roll;
+        json["pitch"] = state.pitch;
+        json["speed"] = state.speed;
+        json["distance"] = state.distance;
+        json["distance_remaining"] = state.distance_remaining;
+        json["h_dev"] = state.h_dev;
+        jv = json;
+    }
 
-template<typename value>
-IMUState
-tag_invoke(const value_to_tag<IMUState>&, value const& jv)
-{
-    object const& obj = jv.as_object();
-    IMUState state;
-    state.lat = obj.at("lat").as_double();
-    state.lon = obj.at("lon").as_double();
-    state.alt = obj.at("alt").as_double();
-    state.heading = obj.at("heading").as_double();
-    state.roll = obj.at("roll").as_double();
-    state.pitch = obj.at("pitch").as_double();
-    state.speed = obj.at("speed").as_double();
-    state.distance = obj.at("distance").as_double();
-    state.distance_remaining = obj.at("distance_remaining").as_double();
-    state.h_dev = obj.at("h_dev").as_double();
-    return state;
-}
+    template<typename value>
+    IMUState
+    tag_invoke(const value_to_tag<IMUState>&, value const& jv)
+    {
+        object const& obj = jv.as_object();
+        IMUState state = IMUState(obj.at("lat").as_double(), obj.at("lon").as_double(), obj.at("alt").as_double(), obj.at("heading").as_double(), obj.at("roll").as_double(), obj.at("pitch").as_double(), obj.at("speed").as_double());
+        state.distance = obj.at("distance").as_double();
+        state.distance_remaining = obj.at("distance_remaining").as_double();
+        state.h_dev = obj.at("h_dev").as_double();
+        return state;
+    }
 
 }}
 
