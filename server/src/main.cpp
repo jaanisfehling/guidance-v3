@@ -33,7 +33,17 @@ int main(int argc, char** argv)
     boost::shared_ptr<shared_state> const& ws_state = boost::make_shared<shared_state>(doc_root);
 
     // Connect to the IMU
-    std::thread imu_thread(imu_client, imu_host, imu_port, ws_state);
+    IMUClient imu_client = IMUClient(ws_state);
+    std::thread imu_thread([&imu_client, imu_host, imu_port]() {
+        std::string mock_run_path = getenv_default("MOCK_RUN", "");
+        std::cout << mock_run_path << std::endl;
+        if (!mock_run_path.empty()) {
+            imu_client.mock_run(mock_run_path);
+        }
+        else {
+            imu_client.run(imu_host, imu_port);
+        }
+    });
 
     // Create and launch a listening port
     boost::make_shared<listener>(

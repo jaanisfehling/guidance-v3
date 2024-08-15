@@ -15,6 +15,8 @@ function getTextAndColor(readyState: number | undefined) {
             return ["Closing", "bg-yellow-500"];
         case 3:
             return ["Closed", "bg-red-500"];
+        case 4:
+            return ["Mock", "bg-purple-500"]
         default:
             return ["Invalid Status", "bg-red-500"];
     }

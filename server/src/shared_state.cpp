@@ -11,7 +11,7 @@ shared_state(std::string doc_root)
     : doc_root_(std::move(doc_root))
 {
     double target_tunnel_heading;
-    int imu_connection_status = -1; // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing, 3 = Closed
+    int imu_connection_status = -1; // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing, 3 = Closed, 4 = Mock
 }
 
 void

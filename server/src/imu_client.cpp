@@ -7,6 +7,7 @@
 #include <limits>
 #include <string>
 #include <list>
+#include <fstream>
 #include <boost/asio.hpp>
 #include <boost/json.hpp>
 
@@ -15,38 +16,43 @@ using namespace boost::json;
 
 IMUClient::IMUClient(boost::shared_ptr<shared_state> const& ws_state) : state(ws_state) {}
 
-void IMUClient::parse(std::__1::array<uint8_t, 9000UL> recvBuffer, size_t bytesRead) {
-    decoder.addNewData(recvBuffer.data(), bytesRead);
-    while (decoder.parseNextFrame()) {
-        const auto nav = decoder.getLastNavData();
-        if (nav.position.is_initialized()) {
-            state->current = IMUState(nav.position->latitude_deg, nav.position->longitude_deg, nav.position->altitude_m, nav.attitudeHeading->heading_deg, nav.attitudeHeading->roll_deg, nav.attitudeHeading->pitch_deg, nav.courseSpeedoverGround->speed_over_ground);
+void IMUClient::on_frame() {
+    const auto nav = decoder.getLastNavData();
+    if (nav.position.is_initialized()) {
+        state->current = IMUState(
+            nav.position->latitude_deg,
+            nav.position->longitude_deg,
+            nav.position->altitude_m,
+            nav.attitudeHeading->heading_deg,
+            nav.attitudeHeading->roll_deg,
+            nav.attitudeHeading->pitch_deg,
+            nav.courseSpeedoverGround->speed_over_ground
+        );
 
-            if (state->start.is_null()) {
-                std::cout << "Setting default start position\n";
-                state->start = state->current;
-            }
-            else {
-                state->current.set_tunneled_distance(state->start);
-                if (state->target.is_null()) {
-                    std::cout << "Setting default target position to 100m ahead\n";
-                    state->target = IMUState(state->start, 100, state->start.heading, 0);
-                    state->target_tunnel_heading = state->start.calculate_target_tunnel_heading(state->target);
-                } 
-                else {
-                    state->current.set_remaining_distance(state->target);
-                    state->current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
-                }
-            }
-
-            object jo = value_from(state->current).as_object();
-            jo["action"] = "state_update";
-            std::string json_str = serialize(jo);
-            state->broadcast(json_str);
-            state->db_client.write_imu_state(state->current);
-        } else {
-            std::cout << "Last nav frame received does not contain position\n";
+        if (state->start.is_null()) {
+            std::cout << "Setting default start position\n";
+            state->start = state->current;
         }
+        else {
+            state->current.set_tunneled_distance(state->start);
+            if (state->target.is_null()) {
+                std::cout << "Setting default target position to 100m ahead\n";
+                state->target = IMUState(state->start, 100, state->start.heading, 0);
+                state->target_tunnel_heading = state->start.calculate_target_tunnel_heading(state->target);
+            } 
+            else {
+                state->current.set_remaining_distance(state->target);
+                state->current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
+            }
+        }
+
+        object jo = value_from(state->current).as_object();
+        jo["action"] = "state_update";
+        std::string json_str = serialize(jo);
+        state->broadcast(json_str);
+        state->db_client.write_imu_state(state->current);
+    } else {
+        std::cout << "Last nav frame received does not contain position\n";
     }
 }
 
@@ -55,7 +61,7 @@ void IMUClient::run(char* host, char* port) {
     tcp::resolver resolver(io);
     tcp::resolver::query query(tcp::v4(), host, port);
     tcp::resolver::iterator iterator = resolver.resolve(query);
-    std::array<uint8_t, 9000> recvBuffer;
+    std::array<uint8_t, 9000> buffer;
 
     while (true) {
         tcp::socket socket{io};
@@ -68,8 +74,11 @@ void IMUClient::run(char* host, char* port) {
             std::cout << "Connected to the server" << std::endl;
 
             while (true) {
-                const auto bytesRead = socket.read_some(boost::asio::buffer(recvBuffer));
-                parse(recvBuffer, bytesRead);
+                const auto bytesRead = socket.read_some(boost::asio::buffer(buffer));
+                decoder.addNewData(buffer.data(), bytesRead);
+                while (decoder.parseNextFrame()) {
+                    on_frame();
+                }
             }
         } catch (const boost::system::system_error& e) {
             std::cerr << "Connection error: " << e.what() << '\n';
@@ -81,5 +90,23 @@ void IMUClient::run(char* host, char* port) {
         state->set_imu_connection_status(3);
         std::cout << "Reconnecting in 5 seconds...\n";
         std::this_thread::sleep_for(std::chrono::seconds(5));
+    }
+}
+
+void IMUClient::mock_run(std::string filename) {
+    state->set_imu_connection_status(4);
+
+    std::ifstream file(filename, std::ios::binary);
+    if (file) {
+        std::vector<uint8_t> buffer(std::istreambuf_iterator<char>(file), {});
+        decoder.addNewData(buffer.data(), buffer.size());
+        while (decoder.parseNextFrame()) {
+            on_frame();
+            std::cout << std::format("{:%FT%TZ}", std::chrono::system_clock::now()) +  ": Received frame, sleeping 1 second\n";
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+    } else {
+        std::cerr << "Failed to open file: " << filename << std::endl;
+        exit(1);
     }
 }

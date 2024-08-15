@@ -15,7 +15,7 @@ class IMUClient {
         ixblue_stdbin_decoder::StdBinDecoder decoder;
         boost::shared_ptr<shared_state> state;
 
-        void parse(std::__1::array<uint8_t, 9000UL> recvBuffer, size_t bytesRead);
+        void on_frame();
 };
 
 #endif

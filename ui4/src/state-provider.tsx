@@ -14,7 +14,7 @@ export type State = {
     h_dev: number
 }
 
-export type ReadyState = -1 | 0 | 1 | 2 | 3;
+export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
 
 export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void, readyState: ReadyState, imuReadyState: ReadyState} | null
  
