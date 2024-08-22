@@ -1,6 +1,7 @@
 #include "imu_state.hpp"
 #include <GeographicLib/Geodesic.hpp>
 #include <iostream>
+#include <cmath>
 
 using namespace GeographicLib;
 
@@ -32,8 +33,6 @@ IMUState::IMUState(IMUState start, double distance, double azimuth, double depth
     std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
 }
 
-IMUState::IMUState() {}
-
 bool
 IMUState::is_null()
 {
@@ -46,7 +45,10 @@ IMUState::is_null()
         && speed == 0.0
         && distance == 0.0
         && distance_remaining == 0.0
-        && h_dev == 0.0;
+        && h_dev == 0.0
+        && ahrs_x == 0.0
+        && ahrs_y == 0.0
+        && ahrs_z == 0.0;
 }
 
 void
@@ -98,4 +100,25 @@ double
 IMUState::to_360(double azi)
 {
     return azi < 0 ? azi + 360 : azi;
+}
+
+void
+IMUState::dead_reckoning(IMUState previous, float distance_since_previous_state)
+{
+    double heading_rad = to_radians(heading);
+    double roll_rad = to_radians(roll);
+    double pitch_rad = to_radians(pitch);
+
+    double delta_x = distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
+    double delta_y = distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
+    double delta_z = distance_since_previous_state * sin(pitch_rad);
+
+    ahrs_x = previous.ahrs_x + delta_x;
+    ahrs_y = previous.ahrs_y + delta_y;
+    ahrs_z = previous.ahrs_z + delta_z;
+}
+
+double to_radians(float degrees)
+{
+    return degrees * (M_PI / 180);
 }

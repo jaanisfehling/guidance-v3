@@ -18,18 +18,21 @@ class IMUState {
         double distance;
         double distance_remaining;
         double h_dev;
+        float ahrs_x;
+        float ahrs_y;
+        float ahrs_z;
 
         IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed);
         // Constructor for target state
         IMUState(IMUState start, double distance, double azimuth, double depth);
-        IMUState();
 
         bool is_null();
         void set_tunneled_distance(IMUState& start);
         void set_remaining_distance(IMUState& target);
         double calculate_target_tunnel_heading(IMUState& target);
         void set_horizontal_deviation(IMUState& start, double target_tunnel_heading);
-        double to_360(double azi);
+        static double to_360(double azi);
+        void dead_reckoning(IMUState previous, float distance_since_previous_state);
 };
 
 namespace boost { namespace json {
@@ -49,6 +52,9 @@ namespace boost { namespace json {
         json["distance"] = state.distance;
         json["distance_remaining"] = state.distance_remaining;
         json["h_dev"] = state.h_dev;
+        json["ahrs_x"] = state.ahrs_x;
+        json["ahrs_y"] = state.ahrs_y;
+        json["ahrs_z"] = state.ahrs_z;
         jv = json;
     }
 
