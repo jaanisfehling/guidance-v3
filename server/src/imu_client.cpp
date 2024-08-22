@@ -19,6 +19,7 @@ IMUClient::IMUClient(boost::shared_ptr<shared_state> const& ws_state) : state(ws
 void IMUClient::on_frame() {
     const auto nav = decoder.getLastNavData();
     if (nav.position.is_initialized()) {
+        IMUState previous = state->current;
         state->current = IMUState(
             nav.position->latitude_deg,
             nav.position->longitude_deg,
@@ -28,6 +29,7 @@ void IMUClient::on_frame() {
             nav.attitudeHeading->pitch_deg,
             nav.courseSpeedoverGround->speed_over_ground
         );
+        state->current.dead_reckoning(state->current, 0.02);
 
         if (state->start.is_null()) {
             std::cout << "Setting default start position\n";
