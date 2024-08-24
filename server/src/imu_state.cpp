@@ -5,6 +5,8 @@
 
 using namespace GeographicLib;
 
+IMUState::IMUState() {}
+
 IMUState::IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed)
 {
     this->lat = lat;
@@ -103,7 +105,7 @@ IMUState::to_360(double azi)
 }
 
 void
-IMUState::dead_reckoning(IMUState previous, float distance_since_previous_state)
+IMUState::dead_reckoning(IMUState& previous, float distance_since_previous_state)
 {
     double heading_rad = to_radians(heading);
     double roll_rad = to_radians(roll);
@@ -118,7 +120,7 @@ IMUState::dead_reckoning(IMUState previous, float distance_since_previous_state)
     ahrs_z = previous.ahrs_z + delta_z;
 }
 
-double to_radians(float degrees)
+double IMUState::to_radians(double degrees)
 {
     return degrees * (M_PI / 180);
 }

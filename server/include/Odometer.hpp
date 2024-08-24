@@ -1,12 +1,21 @@
 #ifndef ODOMETER_HPP
 #define ODOMETER_HPP
 
+#include <atomic>
+
 class Odometer {
     private:
-        float distance_since_previous_state;
-        float distance_total;
+        float diameter_in_mm;
+        int pulses_per_revolution;
+        std::atomic_int pulses_since_previous_state;
+        std::atomic_int pulses_total;
 
     public:
+        Odometer(float diameter_in_mm, int pulses_per_revolution);
+
+        void run();
+        void mock_run();
+
         float state_update();
 };
 

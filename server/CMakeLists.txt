@@ -27,17 +27,11 @@ include_directories(${Boost_INCLUDE_DIRS})
 #     GIT_TAG v2.3
 # )
 # FetchContent_MakeAvailable(GeographicLib)
-# 
-# FetchContent_Declare(
-#     MONGO_CXX_DRIVER
-#     GIT_REPOSITORY https://github.com/mongodb/mongo-cxx-driver.git
-#     GIT_TAG r3.10.1
-# )
-# FetchContent_MakeAvailable(MONGO_CXX_DRIVER)
 
-find_package(ixblue_stdbin_decoder)
-find_package(GeographicLib)
-# find_package(MONGO_CXX_DRIVER)
+include_directories(/usr/local/include ${CMAKE_SOURCE_DIR}/include)
+
+find_package(ixblue_stdbin_decoder REQUIRED)
+find_package(GeographicLib REQUIRED)
 
 add_library(GuidanceServerLib
     ${PROJECT_SOURCE_DIR}/src/db_client.cpp
@@ -48,13 +42,10 @@ add_library(GuidanceServerLib
     ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
 )
-
-target_include_directories(GuidanceServerLib PRIVATE ${PROJECT_SOURCE_DIR}/include)
-
-target_link_libraries(GuidanceServerLib PRIVATE ixblue_stdbin_decoder)
-target_link_libraries(GuidanceServerLib PRIVATE GeographicLib)
-# target_link_libraries(GuidanceServerLib PRIVATE MONGO_CXX_DRIVER)
+target_link_libraries(GuidanceServerLib ixblue_stdbin_decoder)
+target_link_libraries(GuidanceServerLib GeographicLib)
 
 add_executable(GuidanceServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
-
+target_link_libraries(GuidanceServerExec ixblue_stdbin_decoder)
+target_link_libraries(GuidanceServerExec GeographicLib)
 target_link_libraries(GuidanceServerExec GuidanceServerLib)

@@ -8,13 +8,14 @@
 #include <string>
 #include <list>
 #include <fstream>
+#include <format>
 #include <boost/asio.hpp>
 #include <boost/json.hpp>
 
 using boost::asio::ip::tcp;
 using namespace boost::json;
 
-IMUClient::IMUClient(boost::shared_ptr<shared_state> const& ws_state) : state(ws_state) {}
+IMUClient::IMUClient(boost::shared_ptr<shared_state> const& state, boost::shared_ptr<Odometer> const& odometer) : state(state), odometer(odometer) {}
 
 void IMUClient::on_frame() {
     const auto nav = decoder.getLastNavData();
@@ -29,7 +30,10 @@ void IMUClient::on_frame() {
             nav.attitudeHeading->pitch_deg,
             nav.courseSpeedoverGround->speed_over_ground
         );
-        state->current.dead_reckoning(state->current, 0.02);
+        if (!previous.is_null()) {
+            float distance_since_previous_state = odometer->state_update();
+            state->current.dead_reckoning(previous, distance_since_previous_state);
+        }
 
         if (state->start.is_null()) {
             std::cout << "Setting default start position\n";
@@ -41,7 +45,7 @@ void IMUClient::on_frame() {
                 std::cout << "Setting default target position to 100m ahead\n";
                 state->target = IMUState(state->start, 100, state->start.heading, 0);
                 state->target_tunnel_heading = state->start.calculate_target_tunnel_heading(state->target);
-            } 
+            }
             else {
                 state->current.set_remaining_distance(state->target);
                 state->current.set_horizontal_deviation(state->start, state->target_tunnel_heading);
@@ -59,56 +63,62 @@ void IMUClient::on_frame() {
 }
 
 void IMUClient::run(char* host, char* port) {
-    boost::asio::io_service io;
-    tcp::resolver resolver(io);
-    tcp::resolver::query query(tcp::v4(), host, port);
-    tcp::resolver::iterator iterator = resolver.resolve(query);
-    std::array<uint8_t, 9000> buffer;
+    std::thread thread([this, host, port]() {
+        boost::asio::io_service io;
+        tcp::resolver resolver(io);
+        tcp::resolver::query query(tcp::v4(), host, port);
+        tcp::resolver::iterator iterator = resolver.resolve(query);
+        std::array<uint8_t, 9000> buffer;
 
-    while (true) {
-        tcp::socket socket{io};
-        std::cout << "Connecting to TCP server " << host << " on port " << port << '\n';
-        state->set_imu_connection_status(0);
+        while (true) {
+            tcp::socket socket{io};
+            std::cout << "Connecting to TCP server " << host << " on port " << port << '\n';
+            state->set_imu_connection_status(0);
 
-        try {
-            boost::asio::connect(socket, iterator);
-            state->set_imu_connection_status(1);
-            std::cout << "Connected to the server" << std::endl;
+            try {
+                boost::asio::connect(socket, iterator);
+                state->set_imu_connection_status(1);
+                std::cout << "Connected to the server" << std::endl;
 
-            while (true) {
-                const auto bytesRead = socket.read_some(boost::asio::buffer(buffer));
-                decoder.addNewData(buffer.data(), bytesRead);
-                while (decoder.parseNextFrame()) {
-                    on_frame();
+                while (true) {
+                    const auto bytesRead = socket.read_some(boost::asio::buffer(buffer));
+                    decoder.addNewData(buffer.data(), bytesRead);
+                    while (decoder.parseNextFrame()) {
+                        on_frame();
+                    }
                 }
+            } catch (const boost::system::system_error& e) {
+                std::cerr << "Connection error: " << e.what() << '\n';
+            } catch (const std::runtime_error& e) {
+                std::cerr << "Parser error: " << e.what() << '\n';
             }
-        } catch (const boost::system::system_error& e) {
-            std::cerr << "Connection error: " << e.what() << '\n';
-        } catch (const std::runtime_error& e) {
-            std::cerr << "Parser error: " << e.what() << '\n';
-        }
 
-        // If we reach here, the connection was lost or failed. Wait before retrying.
-        state->set_imu_connection_status(3);
-        std::cout << "Reconnecting in 5 seconds...\n";
-        std::this_thread::sleep_for(std::chrono::seconds(5));
-    }
+            // If we reach here, the connection was lost or failed. Wait before retrying.
+            state->set_imu_connection_status(3);
+            std::cout << "Reconnecting in 5 seconds...\n";
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+        }
+    });
+    thread.detach();
 }
 
 void IMUClient::mock_run(std::string filename) {
-    state->set_imu_connection_status(4);
+    std::thread thread([this, filename]() {
+        state->set_imu_connection_status(4);
 
-    std::ifstream file(filename, std::ios::binary);
-    if (file) {
-        std::vector<uint8_t> buffer(std::istreambuf_iterator<char>(file), {});
-        decoder.addNewData(buffer.data(), buffer.size());
-        while (decoder.parseNextFrame()) {
-            on_frame();
-            std::cout << std::format("{:%FT%TZ}", std::chrono::system_clock::now()) +  ": Received frame, sleeping 1 second\n";
-            std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::ifstream file(filename, std::ios::binary);
+        if (file) {
+            std::vector<uint8_t> buffer(std::istreambuf_iterator<char>(file), {});
+            decoder.addNewData(buffer.data(), buffer.size());
+            while (decoder.parseNextFrame()) {
+                on_frame();
+                std::cout << std::format("{:%FT%TZ}", std::chrono::system_clock::now()) +  ": Received frame, sleeping 1 second\n";
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+            }
+        } else {
+            std::cerr << "Failed to open file: " << filename << std::endl;
+            exit(1);
         }
-    } else {
-        std::cerr << "Failed to open file: " << filename << std::endl;
-        exit(1);
-    }
+    });
+    thread.detach();
 }

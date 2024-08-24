@@ -22,6 +22,7 @@ class IMUState {
         float ahrs_y;
         float ahrs_z;
 
+        IMUState();
         IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed);
         // Constructor for target state
         IMUState(IMUState start, double distance, double azimuth, double depth);
@@ -32,7 +33,8 @@ class IMUState {
         double calculate_target_tunnel_heading(IMUState& target);
         void set_horizontal_deviation(IMUState& start, double target_tunnel_heading);
         static double to_360(double azi);
-        void dead_reckoning(IMUState previous, float distance_since_previous_state);
+        void dead_reckoning(IMUState& previous, float distance_since_previous_state);
+        static double to_radians(double degrees);
 };
 
 namespace boost { namespace json {

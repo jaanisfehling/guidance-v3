@@ -2,6 +2,7 @@
 #include "shared_state.hpp"
 #include "imu_client.hpp"
 #include "utils.hpp"
+#include "odometer.hpp"
 #include <boost/asio/signal_set.hpp>
 #include <iostream>
 #include <thread>
@@ -32,18 +33,19 @@ int main(int argc, char** argv)
     // Create the shared websocket state
     boost::shared_ptr<shared_state> const& ws_state = boost::make_shared<shared_state>(doc_root);
 
+    // Check if mock run
+    std::string mock_run_path = getenv_default("MOCK_RUN", "");
+    std::cout << "Mock run using file " + mock_run_path << std::endl;
+
+    // Capture the Odometer signals
+    boost::shared_ptr<Odometer> const& odometer = boost::make_shared<Odometer>(64.0, 10000);
+    if (!mock_run_path.empty()) odometer->mock_run();
+    else odometer->run();
+
     // Connect to the IMU
-    IMUClient imu_client = IMUClient(ws_state);
-    std::thread imu_thread([&imu_client, imu_host, imu_port]() {
-        std::string mock_run_path = getenv_default("MOCK_RUN", "");
-        std::cout << mock_run_path << std::endl;
-        if (!mock_run_path.empty()) {
-            imu_client.mock_run(mock_run_path);
-        }
-        else {
-            imu_client.run(imu_host, imu_port);
-        }
-    });
+    boost::shared_ptr<IMUClient> const& imu_client = boost::make_shared<IMUClient>(ws_state, odometer);
+    if (!mock_run_path.empty()) imu_client->mock_run(mock_run_path);
+    else imu_client->run(imu_host, imu_port);
 
     // Create and launch a listening port
     boost::make_shared<listener>(
