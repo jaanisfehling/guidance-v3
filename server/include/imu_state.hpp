@@ -32,8 +32,10 @@ class IMUState {
         void set_remaining_distance(IMUState& target);
         double calculate_target_tunnel_heading(IMUState& target);
         void set_horizontal_deviation(IMUState& start, double target_tunnel_heading);
-        static double to_360(double azi);
         void dead_reckoning(IMUState& previous, float distance_since_previous_state);
+
+    private:
+        static double to_360(double azi);
         static double to_radians(double degrees);
 };
 
