@@ -16,7 +16,8 @@ class Odometer {
         void run();
         void mock_run();
 
-        float state_update();
+        float state_update(); // Returns distance from previous state in meters
+        float total_distance(); // Returns total distance in meters
 };
 
 #endif

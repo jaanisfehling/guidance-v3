@@ -31,3 +31,8 @@ Odometer::state_update() {
     pulses_total.fetch_add(tmp);
     return tmp * M_PI * diameter_in_mm / pulses_per_revolution / 1000; // in meters
 }
+
+float
+Odometer::total_distance() {
+    return pulses_total.load() * M_PI * diameter_in_mm / pulses_per_revolution / 1000; // in meters
+}

@@ -7,8 +7,8 @@ export default function HDevOverDistance() {
 
     return (
         <Plot data={[{
-                x: state?.history.map(s => s.distance) || [],
-                y: state?.history.map(s => s.h_dev) || [],
+                x: state?.history.map(s => s.ahrs_x) || [],
+                y: state?.history.map(s => s.ahrs_h_dev) || [],
                 type: 'scatter',
             }]}
             layout={{

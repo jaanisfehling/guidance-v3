@@ -21,6 +21,7 @@ class IMUState {
         float ahrs_x;
         float ahrs_y;
         float ahrs_z;
+        float ahrs_h_dev;
 
         IMUState();
         IMUState(double lat, double lon, float alt, float heading, float roll, float pitch, float speed);
@@ -32,7 +33,7 @@ class IMUState {
         void set_remaining_distance(IMUState& target);
         double calculate_target_tunnel_heading(IMUState& target);
         void set_horizontal_deviation(IMUState& start, double target_tunnel_heading);
-        void dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state);
+        void dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state, float distance_total);
 
     private:
         static float to_0_360_range(float degrees);
@@ -62,6 +63,7 @@ namespace boost { namespace json {
         json["ahrs_x"] = state.ahrs_x;
         json["ahrs_y"] = state.ahrs_y;
         json["ahrs_z"] = state.ahrs_z;
+        json["ahrs_h_dev"] = state.ahrs_h_dev;
         jv = json;
     }
 
@@ -74,6 +76,10 @@ namespace boost { namespace json {
         state.distance = obj.at("distance").as_double();
         state.distance_remaining = obj.at("distance_remaining").as_double();
         state.h_dev = obj.at("h_dev").as_double();
+        state.ahrs_x = obj.at("ahrs_x").as_double();
+        state.ahrs_y = obj.at("ahrs_y").as_double();
+        state.ahrs_z = obj.at("ahrs_z").as_double();
+        state.ahrs_h_dev = obj.at("ahrs_h_dev").as_double();
         return state;
     }
 

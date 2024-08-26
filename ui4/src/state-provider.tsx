@@ -15,6 +15,7 @@ export type State = {
     ahrs_x: number,
     ahrs_y: number,
     ahrs_z: number,
+    ahrs_h_dev: number,
 }
 
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
@@ -26,7 +27,9 @@ export const StateContext = createContext<StateContextType>(null);
 export default function StateProvider({children}: {children?: ReactNode}) {
     const {lastJsonMessage, sendJsonMessage, readyState} = useWebSocket<any>("ws://localhost:9000", {
         shouldReconnect: () => true,
-        retryOnError: true
+        retryOnError: true,
+        reconnectAttempts: 9999,
+        reconnectInterval: 1000,
     });
     const [currentState, setCurrentState] = useState<State>(); 
     const [history, setHistory] = useState<State[]>([]);

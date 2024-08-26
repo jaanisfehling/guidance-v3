@@ -19,6 +19,10 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
     distance = 0.0;
     distance_remaining = 0.0;
     h_dev = 0.0;
+    ahrs_x = 0.0;
+    ahrs_y = 0.0;
+    ahrs_z = 0.0;
+    ahrs_h_dev = 0.0;
 }
 
 IMUState::IMUState(IMUState start, double distance, double azimuth, double depth)
@@ -50,7 +54,8 @@ IMUState::is_null()
         && h_dev == 0.0
         && ahrs_x == 0.0
         && ahrs_y == 0.0
-        && ahrs_z == 0.0;
+        && ahrs_z == 0.0
+        && ahrs_h_dev == 0.0;
 }
 
 void
@@ -96,7 +101,7 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
 }
 
 void
-IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state)
+IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state, float distance_total)
 {
     float offset_heading = normalize_heading(previous.heading - start.heading);
     float offset_roll = normalize_roll(previous.roll - start.roll);
@@ -113,6 +118,16 @@ IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_sin
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
+
+    // Calculate horizontal deviation
+    float start_heading_rad = to_radians(start.heading);
+    float start_roll_rad = to_radians(start.roll);
+    float start_pitch_rad = to_radians(start.pitch);
+
+    float target_x = start.ahrs_x + distance_total * cos(start_heading_rad) * cos(start_pitch_rad);
+    float target_y = start.ahrs_y + distance_total * sin(start_heading_rad) * cos(start_pitch_rad);
+
+    ahrs_h_dev = sqrt(pow(target_x - ahrs_x, 2) + pow(target_y - ahrs_y, 2));
 }
 
 float IMUState::to_0_360_range(float degrees)

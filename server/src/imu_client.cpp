@@ -39,7 +39,7 @@ void IMUClient::on_frame() {
             // Dead reckoning
             if (!previous.is_null()) {
                 float distance_since_previous_state = odometer->state_update();
-                state->current.dead_reckoning(state->start, previous, distance_since_previous_state);
+                state->current.dead_reckoning(state->start, previous, distance_since_previous_state, odometer->total_distance());
             }
 
             state->current.set_tunneled_distance(state->start);
