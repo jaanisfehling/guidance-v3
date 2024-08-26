@@ -43,7 +43,7 @@ int main(int argc, char** argv)
     else odometer->run();
 
     // Connect to the IMU
-    boost::shared_ptr<IMUClient> const& imu_client = boost::make_shared<IMUClient>(ws_state, odometer);
+    std::unique_ptr<IMUClient> const& imu_client = std::make_unique<IMUClient>(ws_state, odometer);
     if (!mock_run_path.empty()) imu_client->mock_run(mock_run_path);
     else imu_client->run(imu_host, imu_port);
 

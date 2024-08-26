@@ -25,21 +25,23 @@ void IMUClient::on_frame() {
             nav.position->latitude_deg,
             nav.position->longitude_deg,
             nav.position->altitude_m,
-            nav.attitudeHeading->heading_deg,
-            nav.attitudeHeading->roll_deg,
-            nav.attitudeHeading->pitch_deg,
+            nav.attitudeHeading->heading_deg, // 0 to 360
+            nav.attitudeHeading->roll_deg, // -180 to 180
+            nav.attitudeHeading->pitch_deg, // -90 to 90
             nav.courseSpeedoverGround->speed_over_ground
         );
-        if (!previous.is_null()) {
-            float distance_since_previous_state = odometer->state_update();
-            state->current.dead_reckoning(previous, distance_since_previous_state);
-        }
 
         if (state->start.is_null()) {
             std::cout << "Setting default start position\n";
             state->start = state->current;
         }
         else {
+            // Dead reckoning
+            if (!previous.is_null()) {
+                float distance_since_previous_state = odometer->state_update();
+                state->current.dead_reckoning(state->start, previous, distance_since_previous_state);
+            }
+
             state->current.set_tunneled_distance(state->start);
             if (state->target.is_null()) {
                 std::cout << "Setting default target position to 100m ahead\n";

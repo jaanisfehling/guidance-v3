@@ -44,6 +44,11 @@ export default function StateProvider({children}: {children?: ReactNode}) {
         }
     }, [lastJsonMessage]);
 
+    useEffect(() => {
+        if (readyState != 1)
+            setImuReadyState(-1);
+    }, [readyState]);
+
     return (
         <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState, imuReadyState}}>
             {children}

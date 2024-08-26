@@ -26,7 +26,7 @@ IMUState::IMUState(IMUState start, double distance, double azimuth, double depth
     double azi2;
     Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon, azi2);
     alt = start.alt - depth;
-    heading = azi2;
+    heading = to_0_360_range(azi2);
     roll = 0.0;
     pitch = 0.0;
     speed = 0.0;
@@ -70,6 +70,7 @@ IMUState::calculate_target_tunnel_heading(IMUState& target)
 {
     double s12, azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1, azi2);
+    azi1 = to_0_360_range(azi1);
     std::cout << "Tunnel heading set to: " << azi1 << std::endl;
     return azi1;
 }
@@ -81,6 +82,7 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
     // Calculate point on optimal path with current distance
     double optimal_lat, optimal_lon, optimal_azi;
     Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading, distance, optimal_lat, optimal_lon, optimal_azi);
+    optimal_azi = to_0_360_range(optimal_azi);
 
     // Calcuate distance between optimal point and current point (and save in h_dev)
     double azi1, azi2;
@@ -94,22 +96,52 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
 }
 
 void
-IMUState::dead_reckoning(IMUState& previous, float distance_since_previous_state)
+IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state)
 {
-    double heading_rad = to_radians(heading);
-    double roll_rad = to_radians(roll);
-    double pitch_rad = to_radians(pitch);
+    float offset_heading = normalize_heading(previous.heading - start.heading);
+    float offset_roll = normalize_roll(previous.roll - start.roll);
+    float offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
-    double delta_x = distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
-    double delta_y = distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
-    double delta_z = distance_since_previous_state * sin(pitch_rad);
+    float heading_rad = to_radians(offset_heading);
+    float roll_rad = to_radians(offset_roll);
+    float pitch_rad = to_radians(offset_pitch);
+
+    float delta_x = distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
+    float delta_y = distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
+    float delta_z = distance_since_previous_state * sin(pitch_rad);
 
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
 }
 
-double IMUState::to_radians(double degrees)
+float IMUState::to_0_360_range(float degrees)
+{
+    return degrees < 0 ? degrees + 360 : degrees;
+}
+
+float IMUState::to_radians(float degrees)
 {
     return degrees * (M_PI / 180);
+}
+
+float IMUState::normalize_heading(float degrees)
+{
+    while (degrees < 0) degrees += 360;
+    while (degrees > 360) degrees -= 360;
+    return degrees;
+}
+
+float IMUState::normalize_roll(float degrees)
+{
+    while (degrees < -180) degrees += 360;
+    while (degrees > 180) degrees -= 360;
+    return degrees;
+}
+
+float IMUState::normalize_pitch(float degrees)
+{
+    while (degrees < -90) degrees += 180;
+    while (degrees > 90) degrees -= 180;
+    return degrees;
 }

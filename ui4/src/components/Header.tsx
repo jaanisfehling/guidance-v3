@@ -6,7 +6,7 @@ import { StateContext } from "../state-provider";
 function getTextAndColor(readyState: number | undefined) {
     switch (readyState) {
         case -1:
-            return ["Unknown", "bg-red-500"];
+            return ["Unknown", "bg-gray-500"];
         case 0:
             return ["Connecting...", "bg-yellow-500"];
         case 1:
@@ -43,7 +43,7 @@ export default function Header() {
     }, [state?.imuReadyState]);
 
     return (
-        <header className="sticky top-0 z-40">
+        <header className="sticky top-0 z-40 bg-white">
             <div className="flex items-center justify-between h-14 px-4 border-b border-gray-400 shadow-xl">
                 <Link to="/">
                     <img src="/logo_full_black.svg" height="44" width="190" />
