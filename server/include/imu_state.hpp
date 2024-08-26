@@ -35,7 +35,6 @@ class IMUState {
         void dead_reckoning(IMUState& previous, float distance_since_previous_state);
 
     private:
-        static double to_360(double azi);
         static double to_radians(double degrees);
 };
 

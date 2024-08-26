@@ -90,7 +90,7 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
     float diff = optimal_azi - heading;
     if (diff > 180) diff -= 360;
     else if (diff < -180) diff += 360;
-    if (diff > 0) h_dev *= -1;
+    if (diff < 0) h_dev *= -1;
 }
 
 void
@@ -107,12 +107,6 @@ IMUState::dead_reckoning(IMUState& previous, float distance_since_previous_state
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
-}
-
-double
-IMUState::to_360(double azi)
-{
-    return azi < 0 ? azi + 360 : azi;
 }
 
 double IMUState::to_radians(double degrees)
