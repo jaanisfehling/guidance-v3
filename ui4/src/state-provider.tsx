@@ -11,7 +11,10 @@ export type State = {
     speed: number,
     distance: number,
     distance_remaining: number,
-    h_dev: number
+    h_dev: number,
+    ahrs_x: number,
+    ahrs_y: number,
+    ahrs_z: number,
 }
 
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
