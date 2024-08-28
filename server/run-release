@@ -1,8 +1,4 @@
 #!/bin/sh
-export DYLD_LIBRARY_PATH=/usr/local/lib
-export MONGODB_URI="mongodb://127.0.0.1:27017/"
-export DB_COLLECTION_NAME="imu-collection-1"
-
 trap 'kill $(jobs -p)' EXIT; until ./bin/server.o 192.168.36.160 8111 & wait; do
     echo "Server crashed with exit code $?. Respawning..." >&2
     sleep 1

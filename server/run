@@ -1,7 +1,0 @@
-#!/bin/sh
-make
-export DYLD_LIBRARY_PATH=/usr/local/lib
-export MONGODB_URI="mongodb://127.0.0.1:27017"
-export MOCK_RUN="../mock_data/std_bin_mock.bin"
-
-./bin/server.o 192.168.36.160 8111
