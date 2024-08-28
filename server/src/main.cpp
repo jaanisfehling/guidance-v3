@@ -7,9 +7,6 @@
 #include <iostream>
 #include <thread>
 
-// Include this only once globally
-#include <boost/json/src.hpp>
-
 int main(int argc, char** argv)
 {
     if(argc < 2)

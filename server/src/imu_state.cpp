@@ -2,6 +2,8 @@
 #include <GeographicLib/Geodesic.hpp>
 #include <iostream>
 #include <cmath>
+// Include this only once globally
+#include <boost/json/src.hpp>
 
 using namespace GeographicLib;
 
