@@ -1,5 +1,5 @@
 #!/bin/sh
-trap 'kill $(jobs -p)' EXIT; until ./bin/server.o 192.168.36.160 8111 & wait; do
+trap 'kill $(jobs -p)' EXIT; until build/NavigationServerExec 192.168.36.160 8111 & wait; do
     echo "Server crashed with exit code $?. Respawning..." >&2
     sleep 1
 done
