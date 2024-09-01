@@ -105,14 +105,12 @@ IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading
 }
 
 void
-IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_since_previous_state, float distance_total)
+IMUState::dead_reckoning(IMUState& previous, float distance_since_previous_state, IMUState& start)
 {
     float offset_heading = normalize_heading(previous.heading - start.heading);
-    float offset_roll = normalize_roll(previous.roll - start.roll);
     float offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
     float heading_rad = to_radians(offset_heading);
-    float roll_rad = to_radians(offset_roll);
     float pitch_rad = to_radians(offset_pitch);
 
     float delta_x = distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
@@ -122,10 +120,13 @@ IMUState::dead_reckoning(IMUState& start, IMUState& previous, float distance_sin
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
+}
 
+void
+IMUState::set_ahrs_horizontal_deviation(IMUState& start, float distance_total)
+{
     // Calculate horizontal deviation
     float start_heading_rad = to_radians(start.heading);
-    float start_roll_rad = to_radians(start.roll);
     float start_pitch_rad = to_radians(start.pitch);
 
     float target_x = start.ahrs_x + distance_total * cos(start_heading_rad) * cos(start_pitch_rad);
