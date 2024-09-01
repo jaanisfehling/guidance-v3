@@ -9,7 +9,7 @@ project(
 
 set(CMAKE_CXX_STANDARD 20)
 
-find_package(Boost 1.74.0)
+find_package(Boost 1.82.0)
 include_directories(${Boost_INCLUDE_DIRS})
 
 include(FetchContent)

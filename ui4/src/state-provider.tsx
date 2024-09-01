@@ -20,7 +20,15 @@ export type State = {
 
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
 
-export type StateContextType = {currentState: State | undefined, history: State[], sendJsonMessage: (m: object) => void, readyState: ReadyState, imuReadyState: ReadyState} | null
+export type StateContextType = {
+    currentState: State | undefined,
+    history: State[],
+    sendJsonMessage: (m: object) => void,
+    readyState: ReadyState,
+    imuReadyState: ReadyState,
+    navMode: "ins" | "ahrs",
+    setNavMode: (mode: "ins" | "ahrs") => void,
+} | null
  
 export const StateContext = createContext<StateContextType>(null);
  
@@ -34,6 +42,7 @@ export default function StateProvider({children}: {children?: ReactNode}) {
     const [currentState, setCurrentState] = useState<State>(); 
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
+    const [navMode, setNavMode] = useState<"ins" | "ahrs">("ins");
 
     useEffect(() => {
         if (lastJsonMessage) {
@@ -56,7 +65,7 @@ export default function StateProvider({children}: {children?: ReactNode}) {
     }, [readyState]);
 
     return (
-        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState, imuReadyState}}>
+        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode}}>
             {children}
         </StateContext.Provider>
     )

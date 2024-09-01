@@ -11,9 +11,9 @@ class IMUState {
         double lat;
         double lon;
         float alt;
-        float heading;
-        float roll;
-        float pitch;
+        float heading; // 0 - 360
+        float roll; // -180 - 180
+        float pitch; // -90 - 90
         float speed;
         double distance;
         double distance_remaining;

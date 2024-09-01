@@ -72,6 +72,7 @@ IMUState::set_remaining_distance(IMUState& target) {
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, distance_remaining, azi1, azi2);
 }
 
+// Research difference between azimuth1 and azimuth2
 double
 IMUState::calculate_target_tunnel_heading(IMUState& target)
 {
@@ -82,6 +83,7 @@ IMUState::calculate_target_tunnel_heading(IMUState& target)
     return azi1;
 }
 
+// TODO: Calculate distance to trajectory and not to the last point on trajectory
 // Calculate distance from current point to point on optimal path
 void
 IMUState::set_horizontal_deviation(IMUState& start, double target_tunnel_heading)

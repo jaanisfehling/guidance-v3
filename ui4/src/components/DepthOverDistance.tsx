@@ -7,8 +7,8 @@ export default function DepthOverDistance() {
 
     return (
         <Plot data={[{
-                x: state?.history.map(s => s.ahrs_x) || [],
-                y: state?.history.map(s => s.ahrs_z) || [],
+                x: state?.history.map(s => state?.navMode == "ins" ? s.distance : s.ahrs_x) || [],
+                y: state?.history.map(s => state?.navMode == "ins" ? s.alt : s.ahrs_z) || [],
                 type: 'scatter',
             }]}
             layout={{
