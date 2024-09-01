@@ -2,24 +2,39 @@ import Map from "../components/Map";
 import DepthOverDistance from "../components/DepthOverDistance";
 import HDevOverDistance from "../components/HDevOverDistance";
 import MainView from "../components/MainView";
+import { useContext } from "react";
+import { StateContext } from "../state-provider";
 
 
 export default function Home() {
-    
+    const state = useContext(StateContext);
+
     return (
         <>
-            <div className="w-full h-[400px] flex items-center justify-center m-4">
-                <MainView />
-            </div>
-            <div className="grid grid-cols-2 gap-4 p-4">
+            <div className="h-[400px] grid grid-cols-3 gap-4 m-4">
                 <div>
-                    <DepthOverDistance/>
+                    <p className="text-sm">Distance: {state?.currentState?.distance.toFixed(3)} m</p>
+                    <p className="text-sm">Distance remaining: {state?.currentState?.distance_remaining.toFixed(3)} m</p>
+                    <p className="text-sm">Altitude: {state?.currentState?.alt.toFixed(3)} m</p>
+                    <p className="text-sm">Speed: {state?.currentState?.speed.toFixed(3)} km/h</p>
+                </div>
+                <MainView />
+                <div>
+                    <p className="text-sm text-right">Heading: {state?.currentState?.heading.toFixed(3)}°</p>
+                    <p className="text-sm text-right">Roll: {state?.currentState?.roll.toFixed(3)}°</p>
+                    <p className="text-sm text-right">Pitch: {state?.currentState?.pitch.toFixed(3)}°</p>
+                    <p className="text-sm text-right">Heading Std. Dev.: {state?.currentState?.heading_std_dev.toFixed(3)}°</p>
+                </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 m-4">
+                <div>
+                    <DepthOverDistance />
                 </div>
                 <div>
-                    <HDevOverDistance/>
+                    <HDevOverDistance />
                 </div>
                 <div className="h-80">
-                    <Map/>
+                    <Map />
                 </div>
             </div>
         </>

@@ -1,4 +1,4 @@
-import {createContext, ReactNode, useEffect, useState} from "react";
+import { createContext, ReactNode, useEffect, useState } from "react";
 import useWebSocket from "react-use-websocket";
 
 export type State = {
@@ -16,6 +16,7 @@ export type State = {
     ahrs_y: number,
     ahrs_z: number,
     ahrs_h_dev: number,
+    heading_std_dev: number,
 }
 
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
@@ -29,17 +30,17 @@ export type StateContextType = {
     navMode: "ins" | "ahrs",
     setNavMode: (mode: "ins" | "ahrs") => void,
 } | null
- 
+
 export const StateContext = createContext<StateContextType>(null);
- 
-export default function StateProvider({children}: {children?: ReactNode}) {
-    const {lastJsonMessage, sendJsonMessage, readyState} = useWebSocket<any>("ws://localhost:9000", {
+
+export default function StateProvider({ children }: { children?: ReactNode }) {
+    const { lastJsonMessage, sendJsonMessage, readyState } = useWebSocket<any>("ws://localhost:9000", {
         shouldReconnect: () => true,
         retryOnError: true,
         reconnectAttempts: 9999,
         reconnectInterval: 1000,
     });
-    const [currentState, setCurrentState] = useState<State>(); 
+    const [currentState, setCurrentState] = useState<State>();
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
     const [navMode, setNavMode] = useState<"ins" | "ahrs">("ins");
@@ -65,7 +66,7 @@ export default function StateProvider({children}: {children?: ReactNode}) {
     }, [readyState]);
 
     return (
-        <StateContext.Provider value={{currentState, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode}}>
+        <StateContext.Provider value={{ currentState, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode }}>
             {children}
         </StateContext.Provider>
     )

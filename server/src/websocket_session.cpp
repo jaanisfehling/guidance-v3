@@ -5,69 +5,52 @@
 
 using namespace boost::json;
 
-websocket_session::
-websocket_session(
-    tcp::socket&& socket,
-    boost::shared_ptr<shared_state> const& state)
-    : ws_(std::move(socket))
-    , state_(state)
-{
-}
+websocket_session::websocket_session(
+    tcp::socket &&socket, boost::shared_ptr<shared_state> const &state)
+    : ws_(std::move(socket)), state_(state) {}
 
-websocket_session::
-~websocket_session()
-{
+websocket_session::~websocket_session() {
     // Remove this session from the list of active sessions
     state_->leave(this);
 }
 
-void
-websocket_session::
-fail(beast::error_code ec, char const* what)
-{
+void websocket_session::fail(beast::error_code ec, char const *what) {
     // Don't report these
-    if( ec == net::error::operation_aborted ||
-        ec == websocket::error::closed)
+    if (ec == net::error::operation_aborted || ec == websocket::error::closed)
         return;
 
     std::cerr << what << ": " << ec.message() << "\n";
 }
 
-void
-websocket_session::
-on_accept(beast::error_code ec)
-{
+void websocket_session::on_accept(beast::error_code ec) {
     // Handle the error, if any
-    if(ec)
+    if (ec)
         return fail(ec, "accept");
 
     // Add this session to the list of active sessions
     state_->join(this);
 
     // Read a message
-    ws_.async_read(
-        buffer_,
-        beast::bind_front_handler(
-            &websocket_session::on_read,
-            shared_from_this()));
+    ws_.async_read(buffer_,
+                   beast::bind_front_handler(&websocket_session::on_read,
+                                             shared_from_this()));
 
     // Send the IMU connection status
     std::string status_msg = state_->imu_connection_status_message();
-    auto status_ptr = boost::make_shared<std::string const>(std::move(status_msg));
+    auto status_ptr =
+        boost::make_shared<std::string const>(std::move(status_msg));
     send(status_ptr);
 
     // Send the state history
     std::string history_msg = state_->history_message();
-    auto history_ptr = boost::make_shared<std::string const>(std::move(history_msg));
+    auto history_ptr =
+        boost::make_shared<std::string const>(std::move(history_msg));
     send(history_ptr);
 }
 
-void
-websocket_session::
-on_read(beast::error_code ec, std::size_t)
-{
+void websocket_session::on_read(beast::error_code ec, std::size_t) {
     // Handle the error, if any
-    if(ec)
+    if (ec)
         return fail(ec, "read");
 
     std::string msg = beast::buffers_to_string(buffer_.data());
@@ -92,11 +75,14 @@ on_read(beast::error_code ec, std::size_t)
 
         // Calculate new target tunnel heading
         if (!state_->target.is_null())
-            state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
+            state_->target_tunnel_heading =
+                state_->start.calculate_target_tunnel_heading(state_->target);
 
     } else if (jv.at("action").as_string() == "set_target") {
         // Calculate new target state
-        state_->target = IMUState(state_->start, jv.at("distance").as_int64(), jv.at("azimuth").as_int64(), jv.at("depth").as_int64());
+        state_->target =
+            IMUState(state_->start, jv.at("distance").as_int64(),
+                     jv.at("azimuth").as_int64(), jv.at("depth").as_int64());
 
         // Log new target
         std::string json_str = serialize(value_from(state_->target));
@@ -104,71 +90,55 @@ on_read(beast::error_code ec, std::size_t)
         std::cout.flush();
 
         // Calculate new target tunnel heading
-        state_->target_tunnel_heading = state_->start.calculate_target_tunnel_heading(state_->target);
+        state_->target_tunnel_heading =
+            state_->start.calculate_target_tunnel_heading(state_->target);
     }
 
     // Clear the buffer
     buffer_.consume(buffer_.size());
 
     // Read another message
-    ws_.async_read(
-        buffer_,
-        beast::bind_front_handler(
-            &websocket_session::on_read,
-            shared_from_this()));
+    ws_.async_read(buffer_,
+                   beast::bind_front_handler(&websocket_session::on_read,
+                                             shared_from_this()));
 }
 
-void
-websocket_session::
-send(boost::shared_ptr<std::string const> const& ss)
-{
+void websocket_session::send(boost::shared_ptr<std::string const> const &ss) {
     // Post our work to the strand, this ensures
     // that the members of `this` will not be
     // accessed concurrently.
 
-    net::post(
-        ws_.get_executor(),
-        beast::bind_front_handler(
-            &websocket_session::on_send,
-            shared_from_this(),
-            ss));
+    net::post(ws_.get_executor(),
+              beast::bind_front_handler(&websocket_session::on_send,
+                                        shared_from_this(), ss));
 }
 
-void
-websocket_session::
-on_send(boost::shared_ptr<std::string const> const& ss)
-{
+void websocket_session::on_send(
+    boost::shared_ptr<std::string const> const &ss) {
     // Always add to queue
     queue_.push_back(ss);
 
     // Are we already writing?
-    if(queue_.size() > 1)
+    if (queue_.size() > 1)
         return;
 
     // We are not currently writing, so send this immediately
-    ws_.async_write(
-        net::buffer(*queue_.front()),
-        beast::bind_front_handler(
-            &websocket_session::on_write,
-            shared_from_this()));
+    ws_.async_write(net::buffer(*queue_.front()),
+                    beast::bind_front_handler(&websocket_session::on_write,
+                                              shared_from_this()));
 }
 
-void
-websocket_session::
-on_write(beast::error_code ec, std::size_t)
-{
+void websocket_session::on_write(beast::error_code ec, std::size_t) {
     // Handle the error, if any
-    if(ec)
+    if (ec)
         return fail(ec, "write");
 
     // Remove the string from the queue
     queue_.erase(queue_.begin());
 
     // Send the next message if any
-    if(! queue_.empty())
-        ws_.async_write(
-            net::buffer(*queue_.front()),
-            beast::bind_front_handler(
-                &websocket_session::on_write,
-                shared_from_this()));
+    if (!queue_.empty())
+        ws_.async_write(net::buffer(*queue_.front()),
+                        beast::bind_front_handler(&websocket_session::on_write,
+                                                  shared_from_this()));
 }
