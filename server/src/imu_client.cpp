@@ -69,7 +69,7 @@ void IMUClient::on_frame() {
     }
 }
 
-void IMUClient::run(char *host, char *port) {
+void IMUClient::run(std::string host, std::string port) {
     std::thread thread([this, host, port]() {
         boost::asio::io_service io;
         tcp::resolver resolver(io);

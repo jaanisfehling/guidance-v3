@@ -8,13 +8,6 @@
 #include <thread>
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        std::cerr << "Required positional args: <IMU host> <IMU port>\n";
-        return 1;
-    }
-    char *imu_host = argv[1];
-    char *imu_port = argv[2];
-
     // Websocket Server
     auto const address = net::ip::make_address("0.0.0.0");
     auto const port = 9000;
@@ -42,6 +35,8 @@ int main(int argc, char **argv) {
         odometer->run();
 
     // Connect to the IMU
+    std::string imu_host = getenv_default("IMU_HOST", "192.168.36.160");
+    std::string imu_port = getenv_default("IMU_PORT", "8111");
     std::unique_ptr<IMUClient> const &imu_client =
         std::make_unique<IMUClient>(ws_state, odometer);
     if (!mock_run_path.empty())
