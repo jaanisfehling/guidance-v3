@@ -39,10 +39,11 @@ int main(int argc, char **argv) {
     std::string imu_port = getenv_default("IMU_PORT", "8111");
     std::unique_ptr<IMUClient> const &imu_client =
         std::make_unique<IMUClient>(ws_state, odometer);
-    if (!mock_run_path.empty())
+    if (!mock_run_path.empty()) {
         imu_client->mock_run(mock_run_path);
-    else
+    } else {
         imu_client->run(imu_host, imu_port);
+    }
 
     // Create and launch a listening port
     boost::make_shared<listener>(ioc, tcp::endpoint{address, port}, ws_state)

@@ -72,6 +72,8 @@ void IMUClient::on_frame() {
 void IMUClient::run(std::string host, std::string port) {
     std::thread thread([this, host, port]() {
         boost::asio::io_service io;
+        std::cout << "Resolving TCP server " << host << " on port " << port
+                  << std::endl;
         tcp::resolver resolver(io);
         tcp::resolver::query query(tcp::v4(), host, port);
         tcp::resolver::iterator iterator = resolver.resolve(query);
@@ -79,14 +81,14 @@ void IMUClient::run(std::string host, std::string port) {
 
         while (true) {
             tcp::socket socket{io};
-            std::cout << "Connecting to TCP server " << host << " on port "
-                      << port << '\n';
+            std::cout << "Connecting to IMU server " << host << " on port "
+                      << port << std::endl;
             state->set_imu_connection_status(0);
 
             try {
                 boost::asio::connect(socket, iterator);
                 state->set_imu_connection_status(1);
-                std::cout << "Connected to the server" << std::endl;
+                std::cout << "Successfully connected" << std::endl;
 
                 while (true) {
                     const auto bytesRead =
@@ -112,11 +114,12 @@ void IMUClient::run(std::string host, std::string port) {
     thread.detach();
 }
 
-void IMUClient::mock_run(std::string filename) {
-    std::thread thread([this, filename]() {
+void IMUClient::mock_run(std::string filepath) {
+    std::thread thread([this, filepath]() {
+        std::cout << "Mock run using file " + filepath << std::endl;
         state->set_imu_connection_status(4);
 
-        std::ifstream file(filename, std::ios::binary);
+        std::ifstream file(filepath, std::ios::binary);
         if (file) {
             std::vector<uint8_t> buffer(std::istreambuf_iterator<char>(file),
                                         {});
@@ -129,7 +132,7 @@ void IMUClient::mock_run(std::string filename) {
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
         } else {
-            std::cerr << "Failed to open file: " << filename << std::endl;
+            std::cerr << "Failed to open file: " << filepath << std::endl;
             exit(1);
         }
     });

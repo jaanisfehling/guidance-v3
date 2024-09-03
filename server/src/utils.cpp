@@ -8,7 +8,7 @@ std::string getenv_default(const std::string key,
     if (env_ptr == NULL) {
         std::cerr << key + " not set, using default: " + default_value
                   << std::endl;
-        env_str = "mongodb://127.0.0.1:27017/";
+        env_str = default_value;
     } else {
         env_str = env_ptr;
     }
