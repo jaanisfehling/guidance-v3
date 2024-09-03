@@ -46,7 +46,7 @@ export default function Header() {
         <header className="sticky top-0 z-40 bg-white">
             <div className="flex items-center justify-between h-14 px-4 border-b border-gray-400 shadow-xl">
                 <Link to="/">
-                    <img src="logo_full_black.svg" height="44" width="190" />
+                    <img src="/logo_full_black.svg" height="44" width="190" />
                 </Link>
                 <div className="flex items-center justify-center space-x-4">
                     <div className={"w-44 p-2 rounded text-center " + statusColor}>
