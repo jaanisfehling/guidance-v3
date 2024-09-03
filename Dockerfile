@@ -7,29 +7,27 @@ COPY ./ui4 .
 RUN npm ci
 RUN npm run build
 
-FROM gcc:14 AS cpp-builder
+
+FROM alpine:3.20 AS cpp-builder
 
 WORKDIR /app
 
 COPY ./server .
 
-RUN apt update && apt install -y cmake
-RUN wget -O boost_1_84_0.tar.gz https://sourceforge.net/projects/boost/files/boost/1.84.0/boost_1_84_0.tar.gz/download; \
-    tar xzvf boost_1_84_0.tar.gz
+RUN apk update && apk add g++ cmake make git boost-dev
+RUN mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF .. && make
 
-ENV BOOST_ROOT=/app/boost_1_84_0
 
-RUN mkdir build && cd build && cmake .. && make
-
-FROM debian:bookworm-slim
+FROM alpine:3.20
 
 WORKDIR /app
 
-RUN apt update
+RUN apk update && apk add libstdc++
 
-COPY --from=cpp-builder /app/build/NavigationServerExec ./NavigationServerExec
+COPY --from=cpp-builder /app/build/NavigationServerExec .
 COPY --from=vite-builder /app/dist www/
-COPY ./server/run-release.sh .
+COPY server/run-release.sh .
+COPY mock_data/ mock_data/
 
 ENV DOC_ROOT=/app/www
 
