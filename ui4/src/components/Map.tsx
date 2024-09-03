@@ -1,9 +1,36 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import { StateContext } from '../state-provider';
 import { useContext, useEffect, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet/dist/leaflet';
-import MapAutoRecenter from './MapAutoRecenter';
+
+// Fix for missing marker icon
+import L from 'leaflet';
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+
+let DefaultIcon = L.icon({
+    iconUrl: icon,
+    shadowUrl: iconShadow,
+    // The replaced marker is inaccurate, this is a manual fix
+    iconSize: [25, 41],
+    iconAnchor: [12, 41]
+});
+
+L.Marker.prototype.options.icon = DefaultIcon;
+
+
+// Again fix because leaflet is shit
+function MapAutoRecenter({ pos }: { pos: [number, number] }) {
+    const map = useMap();
+
+    useEffect(() => {
+        map.setView(pos);
+    }, [pos]);
+
+    return null;
+}
+
 
 export default function Map() {
     const state = useContext(StateContext);
