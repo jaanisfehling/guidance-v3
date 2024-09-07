@@ -1,61 +1,59 @@
 #include "db_client.hpp"
-#include "utils.hpp"
-// #include <bsoncxx/json.hpp>
-// #include <mongocxx/uri.hpp>
-// #include <bsoncxx/builder/basic/kvp.hpp>
-// #include <bsoncxx/builder/basic/document.hpp>
-#include <algorithm>
+#include <format>
 #include <iostream>
-#include <vector>
-
-// using bsoncxx::builder::basic::kvp;
-// using bsoncxx::builder::basic::make_array;
-// using bsoncxx::builder::basic::make_document;
+#include <utils.hpp>
 
 DBClient::DBClient() {
-    // std::string mongo_uri_str = getenv_default("MONGODB_URI",
-    // "mongodb://127.0.0.1:27017/");
-    //   const mongocxx::uri mongo_uri = mongocxx::uri{ mongo_uri_str };
-    // const std::string db_name = "imu-db";
+    // Connect to DB
+    std::string db_name = getenv_default(
+        "DB_NAME",
+        "navigation_" +
+            std::format("{:%FT%TZ}", std::chrono::system_clock::now()));
+    int rc = sqlite3_open(db_name.c_str(), &db);
 
-    // std::cout << "Connecting to Database at " + mongo_uri_str << std::endl;
-    //   mongocxx::options::client client_options;
-    //   auto api = mongocxx::options::server_api{
-    //   mongocxx::options::server_api::version::k_version_1 };
-    //   client_options.server_api_opts(api);
-    //   mongocxx::client conn{mongo_uri, client_options};
+    // Create table
+    const char *createTableSQL =
+        "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
+    rc = sqlite3_exec(db, createTableSQL, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error: " << err_msg << std::endl;
+        sqlite3_free(err_msg);
+    } else {
+        std::cout << "Table created successfully" << std::endl;
+    }
 
-    // auto dbs = conn.list_database_names();
-    //// Check if database does not exist
-    // if (!(std::find(dbs.begin(), dbs.end(), db_name) != dbs.end()))
-    //{
-    //	// Create a new database
-    //       conn[db_name];
-    //}
-    // imu_db = conn.database(db_name);
-
-    // std::string collection_name = getenv_default("DB_COLLECTION_NAME",
-    // "imu-collection-" + std::format("{:%FT%TZ}",
-    // std::chrono::system_clock::now()));
-    // imu_db.create_collection(collection_name);
-    // imu_collection = imu_db.collection(collection_name);
+    // Read last id
+    const char *selectDataSQL = "SELECT MAX(id) FROM state;";
+    int last_id = 0;
+    auto callback = [](void *data, int argc, char **argv, char **azColName) {
+        if (argc > 0 && argv[0]) {
+            int *last_id_ptr = static_cast<int *>(data);
+            *last_id_ptr = std::stoi(argv[0]);
+        }
+        return 0;
+    };
+    rc = sqlite3_exec(db, selectDataSQL, callback, &last_id, &err_msg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error: " << err_msg << std::endl;
+        sqlite3_free(err_msg);
+    }
 }
 
 void DBClient::write_imu_state(IMUState &state) {
-    history.push_back(state);
+    last_id++;
+    std::string json_str = serialize(value_from(state));
 
-    // last_id++;
-    // imu_collection.insert_one(make_document(
-    //							kvp("lat", state.lat),
-    //						 	kvp("lon", state.lon),
-    //						 	kvp("alt", state.alt),
-    //						 	kvp("heading",
-    // state.heading),
-    // kvp("roll", state.roll),
-    // kvp("pitch", state.pitch),
-    // kvp("speed", state.speed), kvp("distance", state.distance),
-    // kvp("distance_remaining", state.distance_remaining),
-    // kvp("h_dev", state.h_dev)));
+    const char *insertDataSQL =
+        ("INSERT INTO state (id, data) VALUES (" + std::to_string(last_id) +
+         ", " + json_str + ");")
+            .c_str();
+    int rc = sqlite3_exec(db, insertDataSQL, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error: " << err_msg << std::endl;
+        sqlite3_free(err_msg);
+    } else {
+        std::cout << "Data inserted successfully" << std::endl;
+    }
 }
 
 IMUState DBClient::read_last() {
@@ -102,4 +100,13 @@ std::vector<IMUState> DBClient::read_all() {
 void DBClient::delete_all(IMUState &new_start) {
     history.clear();
     history.push_back(new_start);
+}
+
+int log_result(void *data, int argc, char **argv, char **az_col_name) {
+    for (int i = 0; i < argc; i++) {
+        std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
+                  << std::endl;
+    }
+    std::cout << std::endl;
+    return 0;
 }

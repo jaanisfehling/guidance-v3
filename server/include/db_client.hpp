@@ -1,20 +1,18 @@
 #ifndef DB_CLIENT_HPP
 #define DB_CLIENT_HPP
 
-// #include <mongocxx/client.hpp>
-// #include <mongocxx/instance.hpp>
 #include "imu_state.hpp"
+#include <sqlite3.h>
 
 class DBClient {
   private:
-    // mongocxx::instance inst{};
-    // mongocxx::database imu_db;
-    // mongocxx::collection imu_collection;
-    // uint last_id;
-    std::vector<IMUState> history = std::vector<IMUState>();
+    sqlite3 *db;
+    uint last_id;
+    char *err_msg = 0;
 
   public:
     DBClient();
+
     void write_imu_state(IMUState &state);
     IMUState read_last();
     std::vector<IMUState> read_all();
