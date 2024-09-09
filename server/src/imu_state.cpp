@@ -28,6 +28,9 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
     this->heading_std_dev = heading_std_dev;
 }
 
+// Constructor for the target state
+// TODO: rename azimuth into "delta from start heading"
+// TODO: set ahrs position
 IMUState::IMUState(IMUState start, double distance, double azimuth,
                    double depth) {
     double azi2;
