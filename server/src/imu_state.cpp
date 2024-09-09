@@ -118,13 +118,16 @@ void IMUState::dead_reckoning(IMUState &previous,
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
 }
-
 void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
                                              float distance_total) {
     // Calculate horizontal deviation
     float start_heading_rad = to_radians(start.heading);
     float start_pitch_rad = to_radians(start.pitch);
 
+    // TODO: this is BS
+    // Gerade zwischen startpunkt und endpunkt ermittlen
+    // Distanz zu gerade bestimmen
+    // distance_total rausschmeißen, stattdessen referenz zum endpunkt
     float target_x = start.ahrs_x + distance_total * cos(start_heading_rad) *
                                         cos(start_pitch_rad);
     float target_y = start.ahrs_y + distance_total * sin(start_heading_rad) *
