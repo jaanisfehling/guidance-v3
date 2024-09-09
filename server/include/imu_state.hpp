@@ -25,6 +25,7 @@ class IMUState {
     float ahrs_h_dev;
     // Status info
     float heading_std_dev;
+    // TODO: add optimal heading and pitch
 
     IMUState();
     IMUState(double lat, double lon, float alt, float heading, float roll,
