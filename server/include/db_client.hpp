@@ -7,8 +7,9 @@
 class DBClient {
   private:
     sqlite3 *db;
-    uint last_id;
     char *err_msg = 0;
+    uint last_id = 0;
+    uint start_id = ;
 
   public:
     DBClient();
