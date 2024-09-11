@@ -1,5 +1,21 @@
 version: 2.1
 
+lint:
+  lint:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - run:
+          name: Install clang-format
+          command: |
+            sudo apt-get update && sudo apt-get install -y clang-format
+      - run:
+          name: Run clang-format
+          command: |
+            find foo/bar/ -iname '*.h' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -iclang-format
+
+
 jobs:
   build-and-test:
     docker:
@@ -17,8 +33,10 @@ jobs:
           command: |
             docker run myapp:${CIRCLE_SHA1} ./NavigationServerExec
 
+
 workflows:
   version: 2
   build-test:
     jobs:
+      - lint
       - build-and-test
