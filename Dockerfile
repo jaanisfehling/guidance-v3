@@ -22,7 +22,7 @@ FROM alpine:3.20
 
 WORKDIR /app
 
-RUN apk update && apk add libstdc++
+RUN apk update && apk add libstdc++ sqlite-dev
 
 COPY --from=cpp-builder /app/build/NavigationServerExec .
 COPY --from=vite-builder /app/dist www/
