@@ -2,14 +2,15 @@
 #define DB_CLIENT_HPP
 
 #include "imu_state.hpp"
+#include <cstdint>
 #include <sqlite3.h>
 
 class DBClient {
   private:
     sqlite3 *db;
     char *err_msg = 0;
-    uint last_id = 0;
-    uint start_id = ;
+    uint32_t last_id = 0;
+    uint32_t start_id = 0;
 
   public:
     DBClient();

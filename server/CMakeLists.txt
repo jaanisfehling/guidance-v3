@@ -15,6 +15,7 @@ find_package(Boost 1.82.0 REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 
 find_package(SQLite3 REQUIRED)
+include_directories(${SQLite3_INCLUDE_DIRS})
 
 include(FetchContent)
 
@@ -45,6 +46,7 @@ add_library(NavigationServerLib
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
+target_link_libraries(NavigationServerLib ${SQLite3_LIBRARIES})
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)

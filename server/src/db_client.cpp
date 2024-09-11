@@ -1,15 +1,27 @@
 #include "db_client.hpp"
+#include <boost/date_time/posix_time/posix_time.hpp>
 #include <format>
 #include <iostream>
 #include <utils.hpp>
 
+using namespace boost::posix_time;
+
+int log_result(void *prompt, int argc, char **argv, char **az_col_name) {
+    for (int i = 0; i < argc; i++) {
+        std::cout << (const char *)prompt << std::endl;
+        std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
+                  << std::endl;
+    }
+    std::cout << std::endl;
+    return 0;
+}
+
 DBClient::DBClient() {
     // Connect to DB
-    std::string db_name = getenv_default(
-        "DB_NAME",
-        "navigation_" +
-            std::format("{:%FT%TZ}", std::chrono::system_clock::now()));
-    int rc = sqlite3_open(db_name.c_str(), &db);
+    std::string db_path = getenv_default(
+        "DB_PATH", "navigation_" + to_iso_extended_string(
+                                       microsec_clock::universal_time()));
+    int rc = sqlite3_open(db_path.c_str(), &db);
 
     // Create table
     const char *createTableSQL =
@@ -98,14 +110,4 @@ std::vector<IMUState> DBClient::read_all() {
 void DBClient::delete_all(IMUState &new_start) {
     write_imu_state(new_start);
     start_id = last_id;
-}
-
-int log_result(void *prompt, int argc, char **argv, char **az_col_name) {
-    for (int i = 0; i < argc; i++) {
-        std::cout << (const char *)prompt << std::endl;
-        std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
-                  << std::endl;
-    }
-    std::cout << std::endl;
-    return 0;
 }
