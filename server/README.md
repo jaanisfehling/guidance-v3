@@ -3,7 +3,7 @@
 C++ backend server.
 
 Sample VS Code launch.json for debugging on MAC (Requires lldb-mi installed):
-```
+```json
 {
     "version": "0.2.0",
     "configurations": [
@@ -12,7 +12,7 @@ Sample VS Code launch.json for debugging on MAC (Requires lldb-mi installed):
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/NavigationServerExec",
-            "args": ["192.168.36.160", "8111"],
+            "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [
@@ -39,3 +39,10 @@ Sample VS Code launch.json for debugging on MAC (Requires lldb-mi installed):
 }
 ```
 
+Please format your code before commiting. It will anyways crash in the pipeline. Therefore install clang-format and set it on path.
+VS Code: Install the clang-format extension and add this to your settings.json:
+```json
+{
+    "editor.formatOnSave": true
+}
+```
