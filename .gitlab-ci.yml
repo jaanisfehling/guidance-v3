@@ -36,11 +36,10 @@ docker-build:
       exists:
         - Dockerfile
 
-e2e Tests:
+e2e Test:
   image: navigation
   stage: test
+  variables:
+    MOCK_RUN: mock_data/std_bin_mock.bin
   script:
-    # Pull docker image
-    # attach mock data folder as volume
-    # set correct MOCK_RUN env variable
-    # run and make sureeit code is 0
+    - ./NavigationServerExec
