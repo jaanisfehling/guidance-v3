@@ -6,4 +6,10 @@ Install NodeJS and npm (already preinstalled in the devcontainer template). Then
 
   npm install
 
+To just build (for just backend development):
+
+  npm run build
+
+To develop:
+
   npm run dev
