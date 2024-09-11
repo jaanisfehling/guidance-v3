@@ -1,6 +1,6 @@
 version: 2.1
 
-lint:
+jobs:
   lint:
     docker:
       - image: cimg/base:stable
@@ -16,7 +16,6 @@ lint:
             find foo/bar/ -iname '*.h' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -iclang-format
 
 
-jobs:
   build-and-test:
     docker:
       - image: cimg/base:stable
