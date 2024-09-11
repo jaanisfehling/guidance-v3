@@ -16,6 +16,9 @@ DBClient::DBClient() {
         "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
     char log[] = "Creating table";
     rc = sqlite3_exec(db, createTableSQL, log_result, &log, &err_msg);
+
+
+
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error: " << err_msg << std::endl;
         sqlite3_free(err_msg);
