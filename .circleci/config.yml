@@ -13,7 +13,7 @@ jobs:
       - run:
           name: Run clang-format
           command: |
-            find foo/bar/ -iname '*.h' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -iclang-format
+            find server/ -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -style=file -iclang-format
 
 
   build-and-test:
