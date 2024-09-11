@@ -9,8 +9,12 @@ project(
 
 set(CMAKE_CXX_STANDARD 20)
 
-find_package(Boost 1.82.0)
+include_directories(${PROJECT_SOURCE_DIR}/include)
+
+find_package(Boost 1.82.0 REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
+
+find_package(SQLite3 REQUIRED)
 
 include(FetchContent)
 
@@ -27,8 +31,6 @@ FetchContent_Declare(
     GIT_TAG v2.3
 )
 FetchContent_MakeAvailable(GeographicLib)
-
-include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/db_client.cpp
