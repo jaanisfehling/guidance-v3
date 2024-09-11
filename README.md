@@ -18,7 +18,7 @@ Messages are exchanged via Websocket (`ws://`) in JSON. The url path is the root
 
 This is send as often as the server receives new data from the IMU, so configure the frequency on the IMU outputs page.
 
-```json
+```
 {
     action: "state_update"
     lat: number,
@@ -38,7 +38,7 @@ This is send as often as the server receives new data from the IMU, so configure
 
 When a client connects, they will receive the complete history of states.
 
-```json
+```
 {
     action: "state_history",
     history: [
@@ -63,7 +63,7 @@ When a client connects, they will receive the complete history of states.
 
 This is send to every client when they connect, aswell as every time the IMU connection status changes.
 
-```json
+```
 {
     action: "imu_connection_status",
     status: -1 | 0 | 1 | 2 | 3
@@ -83,7 +83,7 @@ Where:\
 
 The Server automatically sets the first position it receives from the IMU as start state. To overwrite this start state, the client can send this message at any time:
 
-```json
+```
 {
     action: "set_start"
 }
@@ -93,7 +93,7 @@ The Server automatically sets the first position it receives from the IMU as sta
 
 For some features, it is required to set the target position. For convinience, the client does not send GPS coordinates as a target point to the server, but instead a distance from the start position in meters, the azimuth from the start position and the relative change in depth (meters):
 
-```json
+```
 {
     action: "set_target",
     distance: number,
