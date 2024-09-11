@@ -2,7 +2,12 @@
 
 C++ backend server.
 
-Sample VS Code launch.json for debugging on MAC (Requires lldb-mi installed):
+## Development
+
+Easy setup: Use VS Code Dev Containers Extension and use the template in .devcontainer/devcontainer.json.
+To use the frontend, just build it (read the README in ../ui4/)
+
+Sample VS Code launch.json for debugging on linux:
 ```json
 {
     "version": "0.2.0",
@@ -16,24 +21,22 @@ Sample VS Code launch.json for debugging on MAC (Requires lldb-mi installed):
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [
-                {"name": "MOCK_RUN", "value": "./mock_data/std_bin_mock.bin"}
-            ],
-            "externalConsole": false,
-            "MIMode": "lldb",
-            "miDebuggerPath": "/usr/local/bin/lldb-mi",
-            "setupCommands": [
                 {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
+                    "name": "MOCK_RUN",
+                    "value": "./mock_data/std_bin_mock.bin"
+                },
+                {
+                    "name": "DOC_ROOT",
+                    "value": "ui4/dist/"
+                },
+                {
+                    "name": "DB_PATH",
+                    "value": "navigation.sqlite3"
                 }
             ],
+            "externalConsole": false,
             "preLaunchTask": "CMake: build",
-            "logging": {
-                "engineLogging": true,
-                "trace": true,
-                "traceResponse": true
-            }
+            "miDebuggerPath": "/usr/bin/gdb"
         }
     ]
 }
@@ -44,5 +47,26 @@ VS Code: Install the clang-format extension and add this to your settings.json:
 ```json
 {
     "editor.formatOnSave": true
+}
+```
+
+Do not forget to set correct c++ properties:
+```json
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "c17",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "linux-gcc-x64",
+            "configurationProvider": "ms-vscode.cmake-tools"
+        }
+    ],
+    "version": 4
 }
 ```
