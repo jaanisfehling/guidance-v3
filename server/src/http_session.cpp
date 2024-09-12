@@ -2,6 +2,7 @@
 #include "websocket_session.hpp"
 #include <boost/config.hpp>
 #include <iostream>
+#include <regex>
 
 //------------------------------------------------------------------------------
 
@@ -137,9 +138,13 @@ handle_request(beast::string_view doc_root,
         return bad_request("Illegal request-target");
 
     // Build the path to the requested file
-    std::string path = path_cat(doc_root, req.target());
-    if (req.target().back() == '/')
-        path.append("index.html");
+    // If the path leads to a folder/route, send default index.html and let
+    // React do the routing
+    std::string path;
+    if (std::regex_match(std::string(req.target()), std::regex(".*\\..*")))
+        path = path_cat(doc_root, req.target());
+    else
+        path = path_cat(doc_root, "/index.html");
 
     // Attempt to open the file
     beast::error_code ec;

@@ -6,9 +6,8 @@
 
 using namespace boost::posix_time;
 
-int log_result(void *prompt, int argc, char **argv, char **az_col_name) {
+int log_result(void *not_used, int argc, char **argv, char **az_col_name) {
     for (int i = 0; i < argc; i++) {
-        std::cout << (const char *)prompt << std::endl;
         std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
                   << std::endl;
     }
@@ -19,17 +18,21 @@ int log_result(void *prompt, int argc, char **argv, char **az_col_name) {
 DBClient::DBClient() {
     // Connect to DB
     std::string db_path = getenv_default(
-        "DB_PATH", "navigation_" + to_iso_extended_string(
-                                       microsec_clock::universal_time()));
+        "DB_PATH",
+        "navigation_" +
+            to_iso_extended_string(microsec_clock::universal_time()) +
+            ".sqlite3");
     int rc = sqlite3_open(db_path.c_str(), &db);
+    if (rc != SQLITE_OK) {
+        std::cerr << "Can't open database" << std::endl;
+    }
 
     // Create table
     const char *createTableSQL =
         "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
-    char log[] = "Creating table";
-    rc = sqlite3_exec(db, createTableSQL, log_result, &log, &err_msg);
+    rc = sqlite3_exec(db, createTableSQL, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error: " << err_msg << std::endl;
+        std::cerr << "SQL error creating table: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
 
@@ -45,7 +48,7 @@ DBClient::DBClient() {
     };
     rc = sqlite3_exec(db, query, callback, &last_id, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error: " << err_msg << std::endl;
+        std::cerr << "SQL error reading last_id: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
 }
@@ -55,12 +58,11 @@ void DBClient::write_imu_state(IMUState &state) {
     std::string json_str = serialize(value_from(state));
 
     const char *query = ("INSERT INTO state (id, data) VALUES (" +
-                         std::to_string(last_id) + ", " + json_str + ");")
+                         std::to_string(last_id) + ", \"" + json_str + "\");")
                             .c_str();
-    char log[] = "Querying last id";
-    int rc = sqlite3_exec(db, query, log_result, &log, &err_msg);
+    int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error: " << err_msg << std::endl;
+        std::cerr << "SQL error writing IMU State: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
 }
@@ -78,7 +80,8 @@ IMUState DBClient::read_last() {
     };
     int rc = sqlite3_exec(db, query, callback, &state, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error: " << err_msg << std::endl;
+        std::cerr << "SQL error reading last IMU State: " << err_msg
+                  << std::endl;
         sqlite3_free(err_msg);
     }
     return state;
@@ -100,7 +103,7 @@ std::vector<IMUState> DBClient::read_all() {
     };
     int rc = sqlite3_exec(db, query, callback, &states, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error: " << err_msg << std::endl;
+        std::cerr << "SQL error reading all states: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
     return states;
