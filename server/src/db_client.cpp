@@ -27,17 +27,24 @@ DBClient::DBClient() {
         std::cerr << "Can't open database" << std::endl;
     }
 
+    // Activate WAL mode
+    const char *query = "PRAGMA journal_mode=WAL;";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error activating WAL mode: " << err_msg << std::endl;
+        sqlite3_free(err_msg);
+    }
+
     // Create table
-    const char *createTableSQL =
-        "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
-    rc = sqlite3_exec(db, createTableSQL, log_result, 0, &err_msg);
+    query = "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error creating table: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
 
     // Read last id
-    const char *query = "SELECT MAX(id) FROM state;";
+    query = "SELECT MAX(id) FROM state;";
     auto callback = [](void *last_id_ptr, int argc, char **argv,
                        char **az_col_name) {
         if (argc > 0 && argv[0]) {
@@ -58,7 +65,7 @@ void DBClient::write_imu_state(IMUState &state) {
     std::string json_str = serialize(value_from(state));
 
     const char *query = ("INSERT INTO state (id, data) VALUES (" +
-                         std::to_string(last_id) + ", \"" + json_str + "\");")
+                         std::to_string(last_id) + ", '" + json_str + "');")
                             .c_str();
     int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
@@ -89,15 +96,13 @@ IMUState DBClient::read_last() {
 
 std::vector<IMUState> DBClient::read_all() {
     std::vector<IMUState> states;
-    const char *query =
-        ("SELECT data FROM state WHERE id >= " + std::to_string(start_id) + ";")
-            .c_str();
-    auto callback = [](void *data, int argc, char **argv, char **az_col_name) {
+    const char *query = "SELECT data FROM state;";
+    auto callback = [](void *states_ptr, int argc, char **argv,
+                       char **az_col_name) {
         if (argc == 1 && argv[0]) {
-            std::vector<IMUState> *states_ptr =
-                static_cast<std::vector<IMUState> *>(data);
-            std::string json_str = argv[1];
-            states_ptr->push_back(value_to<IMUState>(parse(json_str)));
+            std::vector<IMUState> *states =
+                static_cast<std::vector<IMUState> *>(states_ptr);
+            states->push_back(value_to<IMUState>(parse(argv[0])));
         }
         return 0;
     };
@@ -109,8 +114,12 @@ std::vector<IMUState> DBClient::read_all() {
     return states;
 }
 
-// Set insert new_start and set start_pointer to new_start
 void DBClient::delete_all(IMUState &new_start) {
+    const char *query = "DELETE FROM state;";
+    int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error deleting all states: " << err_msg << std::endl;
+        sqlite3_free(err_msg);
+    }
     write_imu_state(new_start);
-    start_id = last_id;
 }

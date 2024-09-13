@@ -59,7 +59,7 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
 
     value jv = parse(msg);
 
-    if (jv.at("action").as_string() == "set_start") {
+    if (jv.at("action").as_string() == "restart") {
         // Set last state to the new start state
         state_->start = state_->db_client.read_last();
         state_->db_client.delete_all(state_->start);

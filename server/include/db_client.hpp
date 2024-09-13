@@ -10,7 +10,6 @@ class DBClient {
     sqlite3 *db;
     char *err_msg = 0;
     uint32_t last_id = 0;
-    uint32_t start_id = 0;
 
   public:
     DBClient();
