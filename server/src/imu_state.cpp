@@ -25,13 +25,14 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
     ahrs_y = 0.0;
     ahrs_z = 0.0;
     ahrs_h_dev = 0.0;
+    ahrs_speed = 0.0;
     this->heading_std_dev = heading_std_dev;
 }
 
 // Constructor for the target state
 // TODO: rename azimuth into "delta from start heading"
 // TODO: set ahrs position
-IMUState::IMUState(IMUState start, double distance, double azimuth,
+IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
     double azi2;
     Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon,
@@ -121,6 +122,7 @@ void IMUState::dead_reckoning(IMUState &previous,
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
 }
+
 void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
                                              float distance_total) {
     // Calculate horizontal deviation

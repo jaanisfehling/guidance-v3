@@ -15,8 +15,8 @@ export default function Home() {
                 <div>
                     <p className="text-sm">Distance: {state?.currentState?.distance.toFixed(3)} m</p>
                     <p className="text-sm">Distance remaining: {state?.currentState?.distance_remaining.toFixed(3)} m</p>
-                    <p className="text-sm">Altitude: {state?.currentState?.alt.toFixed(3)} m</p>
-                    <p className="text-sm">Speed: {state?.currentState?.speed.toFixed(3)} km/h</p>
+                    <p className="text-sm">Altitude: {state?.navMode == "ins" ? state?.currentState?.alt.toFixed(3) : state?.currentState?.ahrs_z.toFixed(3)} m</p>
+                    <p className="text-sm">Speed: {state?.navMode == "ins" ? state?.currentState?.speed.toFixed(3) : state?.currentState?.ahrs_speed.toFixed(3)} m/s</p>
                 </div>
                 <MainView />
                 <div>

@@ -16,6 +16,7 @@ export type State = {
     ahrs_y: number,
     ahrs_z: number,
     ahrs_h_dev: number,
+    ahrs_speed: number,
     heading_std_dev: number,
 }
 

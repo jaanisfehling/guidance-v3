@@ -23,6 +23,7 @@ class IMUState {
     float ahrs_y;
     float ahrs_z;
     float ahrs_h_dev;
+    float ahrs_speed;
     // Status info
     float heading_std_dev;
     // TODO: add optimal heading and pitch
@@ -31,7 +32,7 @@ class IMUState {
     IMUState(double lat, double lon, float alt, float heading, float roll,
              float pitch, float speed, float heading_std_dev);
     // Constructor for target state
-    IMUState(IMUState start, double distance, double azimuth, double depth);
+    IMUState(IMUState &start, double distance, double azimuth, double depth);
 
     bool is_null();
     void set_tunneled_distance(IMUState &start);
@@ -71,6 +72,7 @@ void tag_invoke(const value_from_tag &, value &jv, IMUState const &state) {
     json["ahrs_y"] = state.ahrs_y;
     json["ahrs_z"] = state.ahrs_z;
     json["ahrs_h_dev"] = state.ahrs_h_dev;
+    json["ahrs_speed"] = state.ahrs_speed;
     json["heading_std_dev"] = state.heading_std_dev;
     jv = json;
 }
@@ -90,6 +92,7 @@ IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
     state.ahrs_y = obj.at("ahrs_y").as_double();
     state.ahrs_z = obj.at("ahrs_z").as_double();
     state.ahrs_h_dev = obj.at("ahrs_h_dev").as_double();
+    state.ahrs_speed = obj.at("ahrs_speed").as_double();
     return state;
 }
 

@@ -1,5 +1,4 @@
 #include "odometer.hpp"
-#include <chrono>
 #include <cmath>
 #include <thread>
 
@@ -10,9 +9,10 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     pulses_total = 0;
 }
 
-void Odometer::run() {}
+void Odometer::run() { last_update = std::chrono::steady_clock::now(); }
 
 void Odometer::mock_run() {
+    last_update = std::chrono::steady_clock::now();
     std::thread thread([this]() {
         while (true) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -22,12 +22,20 @@ void Odometer::mock_run() {
     thread.detach();
 }
 
-float Odometer::state_update() {
+void Odometer::state_update() {
     int tmp = pulses_since_previous_state.load();
     pulses_since_previous_state = 0;
     pulses_total.fetch_add(tmp);
-    return tmp * M_PI * diameter_in_mm / pulses_per_revolution /
-           1000; // in meters
+    distance_since_previous_state =
+        tmp * M_PI * diameter_in_mm / pulses_per_revolution / 1000; // in meters
+
+    auto now = std::chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
+        now - last_update);
+    last_update = now;
+    speed = distance_since_previous_state /
+            std::chrono::duration_cast<std::chrono::seconds>(duration)
+                .count(); // m/s
 }
 
 float Odometer::total_distance() {

@@ -38,11 +38,13 @@ void IMUClient::on_frame() {
         } else {
             // Dead reckoning
             if (!previous.is_null()) {
-                float distance_since_previous_state = odometer->state_update();
+                odometer->state_update();
                 state->current.dead_reckoning(
-                    previous, distance_since_previous_state, state->start);
+                    previous, odometer->distance_since_previous_state,
+                    state->start);
                 state->current.set_ahrs_horizontal_deviation(
                     state->start, odometer->total_distance());
+                state->current.ahrs_speed = odometer->speed;
             }
 
             state->current.set_tunneled_distance(state->start);
