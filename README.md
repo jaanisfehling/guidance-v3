@@ -79,13 +79,13 @@ Where:\
 
 ## Messages sent from client to server
 
-### Restart Navigation
+### Reset Navigation
 
-The Server automatically sets the first position it receives from the IMU as start state. To overwrite this start state, the client can send this message at any time:
+The Server automatically sets the first position it receives from the IMU as start state. To delete all existing navigation data and set a new start position, send this message:
 
 ```
 {
-    action: "restart"
+    action: "reset"
 }
 ```
 

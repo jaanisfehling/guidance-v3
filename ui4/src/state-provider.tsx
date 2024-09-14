@@ -43,7 +43,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     const [currentState, setCurrentState] = useState<State>();
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
-    const [navMode, setNavMode] = useState<"ins" | "ahrs">("ins");
+    const [navMode, setNavMode] = useState<"ins" | "ahrs">("ahrs");
 
     useEffect(() => {
         if (lastJsonMessage) {
