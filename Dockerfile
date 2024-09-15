@@ -24,10 +24,9 @@ WORKDIR /app
 
 RUN apk update && apk add libstdc++ sqlite-libs
 
-COPY --from=cpp-builder /app/build/NavigationServerExec .
 COPY --from=vite-builder /app/dist www/
-COPY server/run-release.sh .
-COPY mock_data/ mock_data/
+COPY --from=cpp-builder /app/build/NavigationServerExec .
+COPY server/run-release.sh server/run-test.sh ./
 
 ENV DOC_ROOT=/app/www
 
