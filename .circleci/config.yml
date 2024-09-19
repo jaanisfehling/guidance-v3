@@ -30,7 +30,7 @@ jobs:
       - run:
           name: Run test with custom entrypoint
           command: |
-            docker run --mount type=bind,src="$PWD/mock_data",target="/app/mock_data" --entrypoint="./run-test.sh" navigation:${CIRCLE_SHA1}
+            docker run --v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" navigation:${CIRCLE_SHA1}
 
 
 workflows:
