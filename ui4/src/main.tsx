@@ -14,11 +14,11 @@ const router = createBrowserRouter([{
     children: [
         {
             path: "/",
-            element: <Home/>
+            element: <Home />
         },
         {
             path: "/setup",
-            element: <Setup/>
+            element: <Setup />
         }
     ]
 }])

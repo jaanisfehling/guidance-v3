@@ -8,8 +8,8 @@ using namespace boost::posix_time;
 
 int log_result(void *not_used, int argc, char **argv, char **az_col_name) {
     for (int i = 0; i < argc; i++) {
-        std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
-                  << std::endl;
+        std::cout << "SQLite: " << az_col_name[i] << ": "
+                  << (argv[i] ? argv[i] : "NULL") << std::endl;
     }
     return 0;
 }
