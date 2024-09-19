@@ -11,7 +11,6 @@ int log_result(void *not_used, int argc, char **argv, char **az_col_name) {
         std::cout << az_col_name[i] << ": " << (argv[i] ? argv[i] : "NULL")
                   << std::endl;
     }
-    std::cout << std::endl;
     return 0;
 }
 

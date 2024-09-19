@@ -29,20 +29,20 @@ int main(int argc, char **argv) {
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
-    if (!mock_run_path.empty())
-        odometer->mock_run();
-    else
+    if (mock_run_path.empty())
         odometer->run();
+    else
+        odometer->mock_run();
 
     // Connect to the IMU
     std::string imu_host = getenv_default("IMU_HOST", "192.168.36.160");
     std::string imu_port = getenv_default("IMU_PORT", "8111");
     std::unique_ptr<IMUClient> const &imu_client =
         std::make_unique<IMUClient>(ws_state, odometer);
-    if (!mock_run_path.empty()) {
-        imu_client->mock_run(mock_run_path);
-    } else {
+    if (mock_run_path.empty()) {
         imu_client->run(imu_host, imu_port);
+    } else {
+        imu_client->mock_run(mock_run_path);
     }
 
     // Create and launch a listening port
