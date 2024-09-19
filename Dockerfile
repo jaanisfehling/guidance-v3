@@ -32,4 +32,4 @@ ENV DOC_ROOT=/app/www
 
 EXPOSE 9000
 
-CMD ["./run-release.sh"]
+ENTRYPOINT ["./run-release.sh"]
