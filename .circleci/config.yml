@@ -30,7 +30,7 @@ jobs:
       - run:
           name: Run test with custom entrypoint
           command: |
-            docker run navigation:${CIRCLE_SHA1} --entrypoint="./run-test.sh" --mount src="./mock_data",target="./mock_data"
+            docker run navigation:${CIRCLE_SHA1} --mount src="./mock_data",target="./mock_data" ./run-test.sh
 
 
 workflows:
