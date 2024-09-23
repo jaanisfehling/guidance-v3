@@ -55,18 +55,22 @@ DBClient::DBClient() {
     rc = sqlite3_exec(db, query, callback, &last_id, &err_msg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error reading last_id: " << err_msg << std::endl;
+        last_id = 0;
         sqlite3_free(err_msg);
     }
+    std::cout << "Last state ID: " << last_id << std::endl;
 }
 
 void DBClient::write_imu_state(IMUState &state) {
     last_id++;
     std::string json_str = serialize(value_from(state));
 
-    const char *query = ("INSERT INTO state (id, data) VALUES (" +
-                         std::to_string(last_id) + ", '" + json_str + "');")
-                            .c_str();
-    int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    // first create std::string and later convert to char* to avoid weird
+    // segfault
+    std::string query = "INSERT INTO state (id, data) VALUES (" +
+                        std::to_string(last_id) + ", '" + json_str + "');";
+    std::cout << "Query: " << query << std::endl;
+    int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error writing IMU State: " << err_msg << std::endl;
         sqlite3_free(err_msg);
