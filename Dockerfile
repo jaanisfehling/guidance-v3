@@ -15,7 +15,7 @@ WORKDIR /app
 COPY ./server .
 
 RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev
-RUN mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF .. && make
+RUN rm -rf build && mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF .. && make
 
 
 FROM alpine:3.20

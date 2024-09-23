@@ -133,9 +133,10 @@ void IMUClient::mock_run(std::string filepath) {
                                  ": Received frame, sleeping 1 second\n";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
+            std::cout << "Mock run successfully finished" << std::endl;
             exit(0);
         } else {
-            std::cerr << "Failed to open file: " << filepath << std::endl;
+            std::cerr << "Failed to open file " << filepath << std::endl;
             exit(1);
         }
     });
