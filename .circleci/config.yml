@@ -21,8 +21,6 @@ jobs:
       image: ubuntu-2204:current
     steps:
       - checkout
-      - setup_remote_docker:
-          version: default
       - run:
           name: Build Docker image
           command: |
