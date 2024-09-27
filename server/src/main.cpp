@@ -24,7 +24,6 @@ int main(int argc, char **argv) {
 
     // Check if mock run
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
-    std::cout << "Mock run using file " + mock_run_path << std::endl;
 
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
