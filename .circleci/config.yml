@@ -35,8 +35,10 @@ jobs:
           command: |
             docker buildx create --use
             if [ "${CIRCLE_BRANCH}" = "main" ]; then
+              echo "Building main branch, adding latest tag"
               docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} -t $REGISTRY_IMAGE:latest --push .
             else
+              echo "Not building main branch, skipping latest tag"
               docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
             fi
 
