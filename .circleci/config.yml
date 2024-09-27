@@ -18,7 +18,6 @@ jobs:
   build-and-push:
     machine:
       image: ubuntu-2204:current
-    resource_class: arm.medium
     steps:
       - checkout
       - run:
@@ -34,12 +33,11 @@ jobs:
           name: Build Docker image for ARM
           command: |
             docker buildx create --use
-            docker buildx build --platform linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
+            docker buildx build --platform linux/amd64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
 
   test:
     machine:
       image: ubuntu-2204:current
-    resource_class: arm.medium
     steps:
       - checkout
       - run:
@@ -58,7 +56,7 @@ jobs:
       - run:
           name: Test Mock Run
           command: |
-            docker run --platform linux/arm/v7 -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:${CIRCLE_SHA1}
+            docker run --platform linux/amd64 -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:${CIRCLE_SHA1}
 
 workflows:
   version: 2
