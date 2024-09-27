@@ -24,15 +24,15 @@ jobs:
       - run:
           name: Build Docker image
           command: |
-            docker build -t $CI_REGISTRY_IMAGE:${CIRCLE_SHA1} .
+            docker build -t $REGISTRY_IMAGE:${CIRCLE_SHA1} .
       - run:
           name: Log in to GitLab Docker Registry
           command: |
-            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $CI_REGISTRY
+            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $REGISTRY
       - run:
           name: Push Docker image to GitLab Registry
           command: |
-            docker push $CI_REGISTRY_IMAGE:$CIRCLE_SHA1
+            docker push $REGISTRY_IMAGE:$CIRCLE_SHA1
 
   test:
     machine:
@@ -42,11 +42,11 @@ jobs:
       - run:
           name: Log in to GitLab Container Registry
           command: |
-            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $CI_REGISTRY
+            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $REGISTRY
       - run:
           name: Pull image
           command: |
-            docker pull $CI_REGISTRY_IMAGE:$CIRCLE_SHA1
+            docker pull $REGISTRY_IMAGE:$CIRCLE_SHA1
       - run:
           name: Test Mock Run
           command: |
