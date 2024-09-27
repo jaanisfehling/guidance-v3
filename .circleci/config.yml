@@ -36,11 +36,10 @@ jobs:
             docker buildx create --use
             docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
       - run:
-          name: Re-tag container to latest
+          name: Tag Docker image as latest
           command: |
             if [ "${CIRCLE_BRANCH}" = "main" ]; then
-            docker tag $REGISTRY_IMAGE:${CIRCLE_SHA1} $REGISTRY_IMAGE:latest
-            docker push $REGISTRY_IMAGE:latest
+              docker tag $REGISTRY_IMAGE:${CIRCLE_SHA1} $REGISTRY_IMAGE:latest
             fi
 
   test:
