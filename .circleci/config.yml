@@ -34,12 +34,10 @@ jobs:
           name: Build Docker image for ARM
           command: |
             docker buildx create --use
-            docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
-      - run:
-          name: Tag Docker image as latest
-          command: |
             if [ "${CIRCLE_BRANCH}" = "main" ]; then
-              docker tag $REGISTRY_IMAGE:${CIRCLE_SHA1} $REGISTRY_IMAGE:latest
+              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} -t $REGISTRY_IMAGE:latest --push .
+            else
+              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
             fi
 
   test:
