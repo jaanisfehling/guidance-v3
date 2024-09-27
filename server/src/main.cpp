@@ -1,6 +1,7 @@
 #include "imu_client.hpp"
 #include "listener.hpp"
 #include "odometer.hpp"
+#include "serial_device.hpp"
 #include "shared_state.hpp"
 #include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
@@ -8,14 +9,6 @@
 #include <thread>
 
 int main(int argc, char **argv) {
-    // Websocket Server
-    auto const address = net::ip::make_address("0.0.0.0");
-    auto const port = 9000;
-    auto const threads = 1;
-
-    // The io_context is required for all I/O
-    net::io_context ioc;
-
     std::string doc_root = getenv_default("DOC_ROOT", ".");
 
     // Create the shared websocket state
@@ -43,6 +36,17 @@ int main(int argc, char **argv) {
     } else {
         imu_client->mock_run(mock_run_path);
     }
+
+    // Find the GNSS Antenna
+    SerialDevice antenna = SerialDevice("GNGGA");
+
+    // Websocket Server
+    auto const address = net::ip::make_address("0.0.0.0");
+    auto const port = 9000;
+    auto const threads = 1;
+
+    // The io_context is required for all I/O
+    net::io_context ioc;
 
     // Create and launch a listening port
     boost::make_shared<listener>(ioc, tcp::endpoint{address, port}, ws_state)

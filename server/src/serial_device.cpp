@@ -1,25 +1,26 @@
-#include <atomic>
-#include <boost/asio.hpp>
-#include <boost/asio/serial_port.hpp>
-#include <boost/system/system_error.hpp>
+#include "serial_device.hpp"
 #include <chrono>
 #include <cstring>
 #include <dirent.h>
 #include <fcntl.h>
 #include <iostream>
 #include <thread>
-#include <vector>
 
 #if defined(__linux__)
 #include <libudev.h>
 #endif
 
-void async_read_handler(const boost::system::error_code &ec,
-                        std::size_t bytes_transferred,
-                        const std::string &port_name, char *buffer,
-                        std::string &collected_data,
-                        const std::string &search_str,
-                        boost::asio::serial_port &serial) {
+SerialDevice::SerialDevice(std::string message_to_find) {
+    search_found = false;
+    found_port = find_serial_port_with_message(message_to_find);
+}
+
+void SerialDevice::async_read_handler(const boost::system::error_code &ec,
+                                      std::size_t bytes_transferred,
+                                      const std::string &port_name,
+                                      char *buffer, std::string &collected_data,
+                                      const std::string &search_str,
+                                      boost::asio::serial_port &serial) {
     if (!ec && bytes_transferred > 0) {
         collected_data.append(buffer, bytes_transferred);
 
@@ -51,7 +52,7 @@ void async_read_handler(const boost::system::error_code &ec,
 }
 
 // Function to enumerate serial ports on the system
-std::vector<std::string> enumerate_serial_ports() {
+std::vector<std::string> SerialDevice::enumerate_serial_ports() {
     std::vector<std::string> ports;
 
 #if defined(__linux__)
@@ -95,9 +96,9 @@ std::vector<std::string> enumerate_serial_ports() {
     return ports;
 }
 
-void start_async_read(boost::asio::io_service &io_service,
-                      const std::string &port_name,
-                      const std::string &search_str) {
+void SerialDevice::start_async_read(boost::asio::io_service &io_service,
+                                    const std::string &port_name,
+                                    const std::string &search_str) {
     try {
         auto serial =
             std::make_shared<boost::asio::serial_port>(io_service, port_name);
@@ -117,9 +118,9 @@ void start_async_read(boost::asio::io_service &io_service,
         // Start asynchronous reading
         serial->async_read_some(
             boost::asio::buffer(buffer, 1024),
-            [buffer, &collected_data, port_name, search_str,
-             serial](const boost::system::error_code &ec,
-                     std::size_t bytes_transferred) {
+            [buffer, &collected_data, port_name, search_str, serial,
+             this](const boost::system::error_code &ec,
+                   std::size_t bytes_transferred) {
                 async_read_handler(ec, bytes_transferred, port_name, buffer,
                                    collected_data, search_str, *serial);
             });
@@ -130,7 +131,8 @@ void start_async_read(boost::asio::io_service &io_service,
     }
 }
 
-std::string find_serial_port_with_message(const std::string &search_str) {
+std::string
+SerialDevice::find_serial_port_with_message(const std::string &search_str) {
     boost::asio::io_service io_service;
     std::vector<std::string> ports = enumerate_serial_ports();
 
@@ -139,9 +141,9 @@ std::string find_serial_port_with_message(const std::string &search_str) {
         start_async_read(io_service, port, search_str);
     }
 
-    // Run the IO service (it will block until all async operations are
-    // complete)
     io_service.run();
-
+    if (!search_found) {
+        std::cerr << "Search string not found on any serial port" << std::endl;
+    }
     return found_port;
 }

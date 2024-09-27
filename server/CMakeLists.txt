@@ -40,6 +40,7 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/listener.cpp
     ${PROJECT_SOURCE_DIR}/src/odometer.cpp
+    ${PROJECT_SOURCE_DIR}/src/serial_device.cpp
     ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
