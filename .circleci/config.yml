@@ -50,7 +50,7 @@ jobs:
       - run:
           name: Test Mock Run
           command: |
-            docker run -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" navigation:${CIRCLE_SHA1}
+            docker run -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:$CIRCLE_SHA1
 
 workflows:
   version: 2
