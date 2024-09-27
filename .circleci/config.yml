@@ -1,6 +1,7 @@
 version: 2.1
 
 jobs:
+
   lint:
     docker:
       - image: cimg/base:stable
@@ -15,8 +16,7 @@ jobs:
           command: |
             find server/ -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -style=file
 
-
-  build-and-test:
+  build-and-push:
     machine:
       image: ubuntu-2204:current
     steps:
@@ -24,16 +24,40 @@ jobs:
       - run:
           name: Build Docker image
           command: |
-            docker build -t navigation:${CIRCLE_SHA1} .
+            docker build -t $CI_REGISTRY_IMAGE:${CIRCLE_SHA1} .
       - run:
-          name: Run test with custom entrypoint
+          name: Log in to GitLab Docker Registry
+          command: |
+            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $CI_REGISTRY
+      - run:
+          name: Push Docker image to GitLab Registry
+          command: |
+            docker push $CI_REGISTRY_IMAGE:$CIRCLE_SHA1
+
+  test:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - run:
+          name: Log in to GitLab Container Registry
+          command: |
+            echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $CI_REGISTRY
+      - run:
+          name: Pull image
+          command: |
+            docker pull $CI_REGISTRY_IMAGE:$CIRCLE_SHA1
+      - run:
+          name: Test Mock Run
           command: |
             docker run -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" navigation:${CIRCLE_SHA1}
-
 
 workflows:
   version: 2
   build-test:
     jobs:
       - lint
-      - build-and-test
+      - build-and-push
+      - test:
+          requires:
+            - build-and-push
