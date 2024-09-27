@@ -1,7 +1,6 @@
 version: 2.1
 
 jobs:
-
   lint:
     docker:
       - image: cimg/base:stable
@@ -19,38 +18,47 @@ jobs:
   build-and-push:
     machine:
       image: ubuntu-2204:current
+    resource_class: arm.medium
     steps:
       - checkout
       - run:
-          name: Build Docker image
+          name: Set up QEMU
           command: |
-            docker build -t $REGISTRY_IMAGE:${CIRCLE_SHA1} .
+            sudo apt-get update
+            sudo apt-get install -y qemu-user-static
       - run:
           name: Log in to GitLab Docker Registry
           command: |
             echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $REGISTRY
       - run:
-          name: Push Docker image to GitLab Registry
+          name: Build Docker image for ARM
           command: |
-            docker push $REGISTRY_IMAGE:$CIRCLE_SHA1
+            docker buildx create --use
+            docker buildx build --platform linux/arm64 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
 
   test:
     machine:
       image: ubuntu-2204:current
+    resource_class: arm.medium
     steps:
       - checkout
+      - run:
+          name: Set up QEMU
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y qemu-user-static
       - run:
           name: Log in to GitLab Container Registry
           command: |
             echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $REGISTRY
       - run:
-          name: Pull image
+          name: Pull ARM image
           command: |
-            docker pull $REGISTRY_IMAGE:$CIRCLE_SHA1
+            docker pull $REGISTRY_IMAGE:${CIRCLE_SHA1}
       - run:
           name: Test Mock Run
           command: |
-            docker run -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:$CIRCLE_SHA1
+            docker run --platform linux/arm64 -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:${CIRCLE_SHA1}
 
 workflows:
   version: 2
