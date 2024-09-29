@@ -17,10 +17,6 @@ include_directories(${Boost_INCLUDE_DIRS})
 find_package(SQLite3 REQUIRED)
 include_directories(${SQLite3_INCLUDE_DIRS})
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(UDEV REQUIRED libudev)
-include_directories(${UDEV_INCLUDE_DIRS})
-
 include(FetchContent)
 
 FetchContent_Declare(
@@ -44,10 +40,10 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/listener.cpp
     ${PROJECT_SOURCE_DIR}/src/odometer.cpp
-    ${PROJECT_SOURCE_DIR}/src/serial_device.cpp
     ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
+    ${PROJECT_SOURCE_DIR}/src/serial/serial.cpp
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
