@@ -17,6 +17,10 @@ include_directories(${Boost_INCLUDE_DIRS})
 find_package(SQLite3 REQUIRED)
 include_directories(${SQLite3_INCLUDE_DIRS})
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(UDEV REQUIRED libudev)
+include_directories(${UDEV_INCLUDE_DIRS})
+
 include(FetchContent)
 
 FetchContent_Declare(
@@ -48,6 +52,7 @@ add_library(NavigationServerLib
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
 target_link_libraries(NavigationServerLib ${SQLite3_LIBRARIES})
+target_link_libraries(NavigationServerLib ${UDEV_LIBRARIES})
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)
