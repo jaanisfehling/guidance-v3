@@ -1,11 +1,11 @@
 #include "imu_client.hpp"
 #include "listener.hpp"
 #include "odometer.hpp"
-#include "serial_device.hpp"
 #include "shared_state.hpp"
 #include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
 #include <iostream>
+#include <serial/antenna.hpp>
 #include <thread>
 
 int main(int argc, char **argv) {
@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
     }
 
     // Find the GNSS Antenna
-    SerialDevice antenna = SerialDevice("GNGGA");
+    Antenna antenna;
 
     // Websocket Server
     auto const address = net::ip::make_address("0.0.0.0");

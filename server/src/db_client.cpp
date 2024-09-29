@@ -69,7 +69,6 @@ void DBClient::write_imu_state(IMUState &state) {
     // segfault
     std::string query = "INSERT INTO state (id, data) VALUES (" +
                         std::to_string(last_id) + ", '" + json_str + "');";
-    std::cout << "Query: " << query << std::endl;
     int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error writing IMU State: " << err_msg << std::endl;

@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-find_package(Boost 1.82.0 REQUIRED)
+find_package(Boost 1.82.0 COMPONENTS thread REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 
 find_package(SQLite3 REQUIRED)
@@ -44,11 +44,12 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
     ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
     ${PROJECT_SOURCE_DIR}/src/serial/serial.cpp
+    ${PROJECT_SOURCE_DIR}/src/serial/antenna.cpp
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
 target_link_libraries(NavigationServerLib ${SQLite3_LIBRARIES})
-target_link_libraries(NavigationServerLib ${UDEV_LIBRARIES})
+target_link_libraries(NavigationServerLib Boost::thread)
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)
