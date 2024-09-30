@@ -3,8 +3,9 @@
 #include <iostream>
 
 listener::listener(net::io_context &ioc, tcp::endpoint endpoint,
-                   boost::shared_ptr<shared_state> const &state)
-    : ioc_(ioc), acceptor_(ioc), state_(state) {
+                   boost::shared_ptr<shared_state> const &ws_state,
+                   boost::shared_ptr<NavigationState> const &nav_state)
+    : ioc_(ioc), acceptor_(ioc), ws_state_(ws_state), nav_state_(nav_state) {
     beast::error_code ec;
 
     // Open the acceptor
@@ -57,7 +58,9 @@ void listener::on_accept(beast::error_code ec, tcp::socket socket) {
         return fail(ec, "accept");
     else
         // Launch a new session for this connection
-        boost::make_shared<http_session>(std::move(socket), state_)->run();
+        boost::make_shared<http_session>(std::move(socket), ws_state_,
+                                         nav_state_)
+            ->run();
 
     // The new connection gets its own strand
     acceptor_.async_accept(

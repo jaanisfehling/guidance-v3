@@ -176,8 +176,9 @@ handle_request(beast::string_view doc_root,
 //------------------------------------------------------------------------------
 
 http_session::http_session(tcp::socket &&socket,
-                           boost::shared_ptr<shared_state> const &state)
-    : stream_(std::move(socket)), state_(state) {}
+                           boost::shared_ptr<shared_state> const &ws_state,
+                           boost::shared_ptr<NavigationState> const &nav_state)
+    : stream_(std::move(socket)), ws_state_(ws_state), nav_state_(nav_state) {}
 
 void http_session::run() { do_read(); }
 
@@ -222,14 +223,15 @@ void http_session::on_read(beast::error_code ec, std::size_t) {
     if (websocket::is_upgrade(parser_->get())) {
         // Create a websocket session, transferring ownership
         // of both the socket and the HTTP request.
-        boost::make_shared<websocket_session>(stream_.release_socket(), state_)
+        boost::make_shared<websocket_session>(stream_.release_socket(),
+                                              ws_state_, nav_state_)
             ->run(parser_->release());
         return;
     }
 
     // Handle request
     http::message_generator msg =
-        handle_request(state_->doc_root(), parser_->release());
+        handle_request(ws_state_->doc_root(), parser_->release());
 
     // Determine if we should close the connection
     bool keep_alive = msg.keep_alive();

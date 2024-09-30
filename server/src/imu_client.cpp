@@ -15,15 +15,16 @@
 using boost::asio::ip::tcp;
 using namespace boost::json;
 
-IMUClient::IMUClient(boost::shared_ptr<shared_state> const &state,
+IMUClient::IMUClient(boost::shared_ptr<NavigationState> const &nav_state,
+                     boost::shared_ptr<shared_state> const &ws_state,
                      boost::shared_ptr<Odometer> const &odometer)
-    : state(state), odometer(odometer) {}
+    : nav_state(nav_state), ws_state(ws_state), odometer(odometer) {}
 
 void IMUClient::on_frame() {
     const auto nav = decoder.getLastNavData();
     if (nav.position.is_initialized()) {
-        IMUState previous = state->current;
-        state->current =
+        IMUState previous = nav_state->current;
+        nav_state->current =
             IMUState(nav.position->latitude_deg, nav.position->longitude_deg,
                      nav.position->altitude_m,
                      nav.attitudeHeading->heading_deg, // 0 to 360
@@ -32,40 +33,39 @@ void IMUClient::on_frame() {
                      nav.courseSpeedoverGround->speed_over_ground,
                      nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
-        if (state->start.is_null()) {
+        if (nav_state->start.is_null()) {
             std::cout << "Setting default start position\n";
-            state->start = state->current;
+            nav_state->start = nav_state->current;
         } else {
             // Dead reckoning
             if (!previous.is_null()) {
                 odometer->state_update();
-                state->current.dead_reckoning(
+                nav_state->current.dead_reckoning(
                     previous, odometer->distance_since_previous_state,
-                    state->start);
-                state->current.set_ahrs_horizontal_deviation(
-                    state->start, odometer->total_distance());
-                state->current.ahrs_speed = odometer->speed;
+                    nav_state->start);
+                nav_state->current.set_ahrs_horizontal_deviation(
+                    nav_state->start, odometer->total_distance());
+                nav_state->current.ahrs_speed = odometer->speed;
             }
 
-            state->current.set_tunneled_distance(state->start);
-            if (state->target.is_null()) {
+            nav_state->current.set_tunneled_distance(nav_state->start);
+            if (nav_state->target.is_null()) {
                 std::cout << "Setting default target position to 100m ahead\n";
-                state->target =
-                    IMUState(state->start, 100, state->start.heading, 0);
-                state->target_tunnel_heading =
-                    state->start.calculate_target_tunnel_heading(state->target);
+                nav_state->target = IMUState(nav_state->start, 100,
+                                             nav_state->start.heading, 0);
+                nav_state->target_tunnel_heading =
+                    nav_state->start.calculate_target_tunnel_heading(
+                        nav_state->target);
             } else {
-                state->current.set_remaining_distance(state->target);
-                state->current.set_horizontal_deviation(
-                    state->start, state->target_tunnel_heading);
+                nav_state->current.set_remaining_distance(nav_state->target);
+                nav_state->current.set_horizontal_deviation(
+                    nav_state->start, nav_state->target_tunnel_heading);
             }
         }
 
-        object jo = value_from(state->current).as_object();
-        jo["action"] = "state_update";
-        std::string json_str = serialize(jo);
-        state->broadcast(json_str);
-        state->db_client.write_imu_state(state->current);
+        std::string msg = nav_state->state_update_message();
+        ws_state->broadcast(msg);
+        nav_state->db_client.write_imu_state(nav_state->current);
     } else {
         std::cout << "Last nav frame received does not contain position\n";
     }
@@ -85,11 +85,11 @@ void IMUClient::run(std::string host, std::string port) {
             tcp::socket socket{io};
             std::cout << "Connecting to IMU server " << host << " on port "
                       << port << std::endl;
-            state->set_imu_connection_status(0);
+            nav_state->set_imu_connection_status(0);
 
             try {
                 boost::asio::connect(socket, iterator);
-                state->set_imu_connection_status(1);
+                nav_state->set_imu_connection_status(1);
                 std::cout << "Successfully connected" << std::endl;
 
                 while (true) {
@@ -108,7 +108,7 @@ void IMUClient::run(std::string host, std::string port) {
 
             // If we reach here, the connection was lost or failed. Wait before
             // retrying.
-            state->set_imu_connection_status(3);
+            nav_state->set_imu_connection_status(3);
             std::cout << "Reconnecting in 5 seconds...\n";
             std::this_thread::sleep_for(std::chrono::seconds(5));
         }
@@ -119,7 +119,7 @@ void IMUClient::run(std::string host, std::string port) {
 void IMUClient::mock_run(std::string filepath) {
     std::thread thread([this, filepath]() {
         std::cout << "Mock run using file " + filepath << std::endl;
-        state->set_imu_connection_status(4);
+        nav_state->set_imu_connection_status(4);
 
         std::ifstream file(filepath, std::ios::binary);
         if (file) {

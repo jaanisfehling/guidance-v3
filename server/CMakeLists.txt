@@ -39,6 +39,7 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/imu_client.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/listener.cpp
+    ${PROJECT_SOURCE_DIR}/src/navigation_state.cpp
     ${PROJECT_SOURCE_DIR}/src/odometer.cpp
     ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
