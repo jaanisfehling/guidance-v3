@@ -241,7 +241,7 @@ Serial *Serial::fromMessage(const std::string &messageContent,
             try {
                 Serial *serial = new Serial(port, baud_rate, opt_parity,
                                             opt_csize, opt_flow, opt_stop);
-                serial->setTimeout(boost::posix_time::seconds(1));
+                serial->setTimeout(boost::posix_time::seconds(2));
 
                 for (int i = 0; i < 50; ++i) { // Try to read up to 10 messages
                     try {
