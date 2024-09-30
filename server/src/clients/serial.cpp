@@ -230,6 +230,10 @@ Serial *Serial::fromMessage(const std::string &messageContent,
     Serial *foundSerial;
     bool success = false;
     std::vector<std::string> availablePorts = getAvailablePorts();
+    if (availablePorts.empty()) {
+        std::cerr << "No serial ports available" << std::endl;
+        return nullptr;
+    }
     std::cout << "Available serial ports: ";
     for (std::string port : availablePorts) {
         std::cout << port << ", ";
@@ -274,6 +278,7 @@ Serial *Serial::fromMessage(const std::string &messageContent,
 
     if (!success) {
         std::cerr << "Could not find serial port with message" << std::endl;
+        return nullptr;
     }
     return foundSerial;
 }

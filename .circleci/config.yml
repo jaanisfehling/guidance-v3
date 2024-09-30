@@ -49,11 +49,6 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Set up QEMU
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y qemu-user-static
-      - run:
           name: Log in to GitLab Container Registry
           command: |
             echo $GITLAB_PAT | docker login -u $GITLAB_USER --password-stdin $REGISTRY
