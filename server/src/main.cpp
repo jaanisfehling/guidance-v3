@@ -1,19 +1,19 @@
-#include "imu_client.hpp"
-#include "listener.hpp"
-#include "odometer.hpp"
-#include "shared_state.hpp"
+#include "clients/antenna.hpp"
+#include "clients/imu_client.hpp"
+#include "clients/odometer.hpp"
+#include "server/listener.hpp"
+#include "server/websocket_state.hpp"
 #include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
 #include <iostream>
-#include <serial/antenna.hpp>
 #include <thread>
 
 int main(int argc, char **argv) {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
 
     // Create the shared states
-    boost::shared_ptr<shared_state> const &ws_state =
-        boost::make_shared<shared_state>(doc_root);
+    boost::shared_ptr<websocket_state> const &ws_state =
+        boost::make_shared<websocket_state>(doc_root);
     boost::shared_ptr<NavigationState> const &nav_state =
         boost::make_shared<NavigationState>(ws_state);
 

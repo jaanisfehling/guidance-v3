@@ -1,26 +1,26 @@
-#include "shared_state.hpp"
-#include "db_client.hpp"
-#include "websocket_session.hpp"
+#include "server/websocket_state.hpp"
+#include "clients/db_client.hpp"
+#include "server/websocket_session.hpp"
 #include <boost/json.hpp>
 #include <list>
 
 using namespace boost::json;
 
-shared_state::shared_state(std::string doc_root)
+websocket_state::websocket_state(std::string doc_root)
     : doc_root_(std::move(doc_root)) {}
 
-void shared_state::join(websocket_session *session) {
+void websocket_state::join(websocket_session *session) {
     std::lock_guard<std::mutex> lock(mutex_);
     sessions_.insert(session);
 }
 
-void shared_state::leave(websocket_session *session) {
+void websocket_state::leave(websocket_session *session) {
     std::lock_guard<std::mutex> lock(mutex_);
     sessions_.erase(session);
 }
 
 // Broadcast a message to all websocket client sessions
-void shared_state::broadcast(std::string message) {
+void websocket_state::broadcast(std::string message) {
     // Put the message in a shared pointer so we can re-use it for each client
     auto const ss = boost::make_shared<std::string const>(std::move(message));
 

@@ -34,18 +34,19 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(GeographicLib)
 
 add_library(NavigationServerLib
-    ${PROJECT_SOURCE_DIR}/src/db_client.cpp
-    ${PROJECT_SOURCE_DIR}/src/http_session.cpp
-    ${PROJECT_SOURCE_DIR}/src/imu_client.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/antenna.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/db_client.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/imu_client.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/serial.cpp
+    ${PROJECT_SOURCE_DIR}/src/server/http_session.cpp
+    ${PROJECT_SOURCE_DIR}/src/server/listener.cpp
+    ${PROJECT_SOURCE_DIR}/src/server/websocket_session.cpp
+    ${PROJECT_SOURCE_DIR}/src/server/websocket_state.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
-    ${PROJECT_SOURCE_DIR}/src/listener.cpp
+    ${PROJECT_SOURCE_DIR}/src/main.cpp
     ${PROJECT_SOURCE_DIR}/src/navigation_state.cpp
-    ${PROJECT_SOURCE_DIR}/src/odometer.cpp
-    ${PROJECT_SOURCE_DIR}/src/shared_state.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
-    ${PROJECT_SOURCE_DIR}/src/websocket_session.cpp
-    ${PROJECT_SOURCE_DIR}/src/serial/serial.cpp
-    ${PROJECT_SOURCE_DIR}/src/serial/antenna.cpp
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)

@@ -1,17 +1,17 @@
 #ifndef WEBSOCKET_SESSION_HPP
 #define WEBSOCKET_SESSION_HPP
 
-#include "beast.hpp"
 #include "navigation_state.hpp"
-#include "net.hpp"
-#include "shared_state.hpp"
+#include "server/beast.hpp"
+#include "server/net.hpp"
+#include "server/websocket_state.hpp"
 #include <cstdlib>
 #include <memory>
 #include <string>
 #include <vector>
 
 // Forward declaration
-class shared_state;
+class websocket_state;
 
 /** Represents an active WebSocket connection to the server
  */
@@ -19,7 +19,7 @@ class websocket_session
     : public boost::enable_shared_from_this<websocket_session> {
     beast::flat_buffer buffer_;
     websocket::stream<beast::tcp_stream> ws_;
-    boost::shared_ptr<shared_state> ws_state_;
+    boost::shared_ptr<websocket_state> ws_state_;
     boost::shared_ptr<NavigationState> nav_state_;
     std::vector<boost::shared_ptr<std::string const>> queue_;
 
@@ -30,7 +30,7 @@ class websocket_session
 
   public:
     websocket_session(tcp::socket &&socket,
-                      boost::shared_ptr<shared_state> const &ws_state,
+                      boost::shared_ptr<websocket_state> const &ws_state,
                       boost::shared_ptr<NavigationState> const &nav_state);
 
     ~websocket_session();

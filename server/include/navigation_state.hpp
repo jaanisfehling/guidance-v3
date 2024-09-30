@@ -1,16 +1,16 @@
 #ifndef NAVIGATION_STATE_HPP
 #define NAVIGATION_STATE_HPP
 
-#include "db_client.hpp"
+#include "clients/db_client.hpp"
 #include "imu_state.hpp"
-#include "listener.hpp"
-#include "shared_state.hpp"
+#include "server/listener.hpp"
+#include "server/websocket_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <string>
 
 class NavigationState {
   private:
-    boost::shared_ptr<shared_state> websocket_state;
+    boost::shared_ptr<websocket_state> ws_state;
 
   public:
     IMUState start;
@@ -23,7 +23,7 @@ class NavigationState {
     int imu_connection_status = -1;
     int antenna_connection_status = -1;
 
-    NavigationState(boost::shared_ptr<shared_state> const &websocket_state);
+    NavigationState(boost::shared_ptr<websocket_state> const &ws_state);
     void set_imu_connection_status(int status);
     std::string state_update_message();
     std::string imu_connection_status_message();

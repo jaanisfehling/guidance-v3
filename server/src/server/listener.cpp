@@ -1,9 +1,9 @@
-#include "listener.hpp"
-#include "http_session.hpp"
+#include "server/listener.hpp"
+#include "server/http_session.hpp"
 #include <iostream>
 
 listener::listener(net::io_context &ioc, tcp::endpoint endpoint,
-                   boost::shared_ptr<shared_state> const &ws_state,
+                   boost::shared_ptr<websocket_state> const &ws_state,
                    boost::shared_ptr<NavigationState> const &nav_state)
     : ioc_(ioc), acceptor_(ioc), ws_state_(ws_state), nav_state_(nav_state) {
     beast::error_code ec;

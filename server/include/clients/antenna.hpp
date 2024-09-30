@@ -1,7 +1,7 @@
 #ifndef ANTENNA_HPP
 #define ANTENNA_HPP
 
-#include "serial.hpp"
+#include "clients/serial.hpp"
 
 class Antenna {
   public:

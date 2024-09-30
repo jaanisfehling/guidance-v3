@@ -1,7 +1,7 @@
-#ifndef SHARED_STATE_HPP
-#define SHARED_STATE_HPP
+#ifndef websocket_state_HPP
+#define websocket_state_HPP
 
-#include "db_client.hpp"
+#include "clients/db_client.hpp"
 #include "imu_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <list>
@@ -14,7 +14,7 @@
 class websocket_session;
 
 // Represents the shared server state
-class shared_state {
+class websocket_state {
   private:
     std::string const doc_root_;
 
@@ -25,7 +25,7 @@ class shared_state {
     std::unordered_set<websocket_session *> sessions_;
 
   public:
-    explicit shared_state(std::string doc_root);
+    explicit websocket_state(std::string doc_root);
 
     std::string const &doc_root() const noexcept { return doc_root_; }
 

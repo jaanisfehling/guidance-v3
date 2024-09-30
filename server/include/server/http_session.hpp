@@ -1,10 +1,10 @@
 #ifndef HTTP_SESSION_HPP
 #define HTTP_SESSION_HPP
 
-#include "beast.hpp"
 #include "navigation_state.hpp"
-#include "net.hpp"
-#include "shared_state.hpp"
+#include "server/beast.hpp"
+#include "server/net.hpp"
+#include "server/websocket_state.hpp"
 #include <boost/optional.hpp>
 #include <boost/smart_ptr.hpp>
 #include <cstdlib>
@@ -15,7 +15,7 @@
 class http_session : public boost::enable_shared_from_this<http_session> {
     beast::tcp_stream stream_;
     beast::flat_buffer buffer_;
-    boost::shared_ptr<shared_state> ws_state_;
+    boost::shared_ptr<websocket_state> ws_state_;
     boost::shared_ptr<NavigationState> nav_state_;
 
     // The parser is stored in an optional container so we can
@@ -31,7 +31,7 @@ class http_session : public boost::enable_shared_from_this<http_session> {
 
   public:
     http_session(tcp::socket &&socket,
-                 boost::shared_ptr<shared_state> const &ws_state,
+                 boost::shared_ptr<websocket_state> const &ws_state,
                  boost::shared_ptr<NavigationState> const &nav_state);
 
     void run();

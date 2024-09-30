@@ -1,12 +1,12 @@
 #include "navigation_state.hpp"
 
 NavigationState::NavigationState(
-    boost::shared_ptr<shared_state> const &websocket_state)
-    : websocket_state(websocket_state) {}
+    boost::shared_ptr<websocket_state> const &ws_state)
+    : ws_state(ws_state) {}
 
 void NavigationState::set_imu_connection_status(int status) {
     imu_connection_status = status;
-    websocket_state->broadcast(imu_connection_status_message());
+    ws_state->broadcast(imu_connection_status_message());
 }
 
 std::string NavigationState::state_update_message() {

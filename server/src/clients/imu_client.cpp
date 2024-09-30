@@ -1,4 +1,4 @@
-#include "imu_client.hpp"
+#include "clients/imu_client.hpp"
 #include "imu_state.hpp"
 #include <array>
 #include <boost/asio.hpp>
@@ -16,7 +16,7 @@ using boost::asio::ip::tcp;
 using namespace boost::json;
 
 IMUClient::IMUClient(boost::shared_ptr<NavigationState> const &nav_state,
-                     boost::shared_ptr<shared_state> const &ws_state,
+                     boost::shared_ptr<websocket_state> const &ws_state,
                      boost::shared_ptr<Odometer> const &odometer)
     : nav_state(nav_state), ws_state(ws_state), odometer(odometer) {}
 

@@ -1,4 +1,4 @@
-#include "websocket_session.hpp"
+#include "server/websocket_session.hpp"
 #include "imu_state.hpp"
 #include <boost/json.hpp>
 #include <iostream>
@@ -6,7 +6,7 @@
 using namespace boost::json;
 
 websocket_session::websocket_session(
-    tcp::socket &&socket, boost::shared_ptr<shared_state> const &ws_state,
+    tcp::socket &&socket, boost::shared_ptr<websocket_state> const &ws_state,
     boost::shared_ptr<NavigationState> const &nav_state)
     : ws_(std::move(socket)), ws_state_(ws_state), nav_state_(nav_state) {}
 

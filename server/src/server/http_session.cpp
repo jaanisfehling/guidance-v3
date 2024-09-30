@@ -1,5 +1,5 @@
-#include "http_session.hpp"
-#include "websocket_session.hpp"
+#include "server/http_session.hpp"
+#include "server/websocket_session.hpp"
 #include <boost/config.hpp>
 #include <iostream>
 #include <regex>
@@ -176,7 +176,7 @@ handle_request(beast::string_view doc_root,
 //------------------------------------------------------------------------------
 
 http_session::http_session(tcp::socket &&socket,
-                           boost::shared_ptr<shared_state> const &ws_state,
+                           boost::shared_ptr<websocket_state> const &ws_state,
                            boost::shared_ptr<NavigationState> const &nav_state)
     : stream_(std::move(socket)), ws_state_(ws_state), nav_state_(nav_state) {}
 
