@@ -50,6 +50,12 @@ target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
 target_link_libraries(NavigationServerLib ${SQLite3_LIBRARIES})
 target_link_libraries(NavigationServerLib Boost::thread)
+if(APPLE)
+  target_link_libraries(NavigationServerLib
+  "-framework Foundation"
+  "-framework IOKit"
+  )
+endif()
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)

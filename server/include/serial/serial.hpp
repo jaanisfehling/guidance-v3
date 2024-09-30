@@ -246,6 +246,7 @@ class Serial : private boost::noncopyable {
     enum ReadResult result;          ///< Used by read with timeout
     size_t bytesTransferred;         ///< Used by async read callback
     ReadSetupParameters setupParameters; ///< Global because used in the OSX fix
+    std::string devname;
 };
 
 #endif

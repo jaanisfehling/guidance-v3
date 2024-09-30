@@ -36,6 +36,7 @@ void Serial::open(const std::string &devname, unsigned int baud_rate,
                   asio::serial_port_base::character_size opt_csize,
                   asio::serial_port_base::flow_control opt_flow,
                   asio::serial_port_base::stop_bits opt_stop) {
+    this->devname = devname;
     if (isOpen())
         close();
     port.open(devname);
@@ -229,7 +230,7 @@ Serial *Serial::fromMessage(const std::string &messageContent,
     Serial *foundSerial;
     bool success = false;
     std::vector<std::string> availablePorts = getAvailablePorts();
-    std::cout << "Available ports: ";
+    std::cout << "Available serial ports: ";
     for (std::string port : availablePorts) {
         std::cout << port << ", ";
     }
@@ -240,31 +241,29 @@ Serial *Serial::fromMessage(const std::string &messageContent,
             try {
                 Serial *serial = new Serial(port, baud_rate, opt_parity,
                                             opt_csize, opt_flow, opt_stop);
-                serial->setTimeout(
-                    boost::posix_time::seconds(1)); // Set a short timeout
+                serial->setTimeout(boost::posix_time::seconds(1));
 
-                for (int i = 0; i < 10; ++i) { // Try to read up to 10 messages
+                for (int i = 0; i < 50; ++i) { // Try to read up to 10 messages
                     try {
-                        std::string message = serial->readStringUntil("\n");
+                        std::string message = serial->readStringUntil("\r\n");
                         if (message.find(messageContent) != std::string::npos) {
                             boost::lock_guard<boost::mutex> lock(mutex);
                             std::cout << "Found serial port " << port
                                       << " with message: " << messageContent
                                       << std::endl;
-                            if (!foundSerial) {
-                                foundSerial = serial;
-                                success = true;
-                            }
+                            foundSerial = serial;
+                            success = true;
                             return;
                         }
                     } catch (const timeout_exception &) {
-                        // Timeout occurred, continue to next iteration
+                        std::cerr << "Timeout reading port " << port
+                                  << std::endl;
                     }
                 }
                 serial->close();
                 delete serial;
             } catch (const std::exception &) {
-                // Failed to open port or other error, skip this port
+                std::cerr << "Failed to open port " << port << std::endl;
             }
         });
     }
@@ -274,7 +273,7 @@ Serial *Serial::fromMessage(const std::string &messageContent,
     }
 
     if (!success) {
-        throw runtime_error("Could not find serial port with message");
+        std::cerr << "Could not find serial port with message" << std::endl;
     }
     return foundSerial;
 }
@@ -301,7 +300,7 @@ std::vector<std::string> Serial::getAvailablePorts() {
 #elif __APPLE__
     io_iterator_t serialPortIterator;
     kern_return_t kernResult = IOServiceGetMatchingServices(
-        kIOMasterPortDefault, IOServiceMatching(kIOSerialBSDServiceValue),
+        kIOMainPortDefault, IOServiceMatching(kIOSerialBSDServiceValue),
         &serialPortIterator);
 
     if (KERN_SUCCESS == kernResult) {

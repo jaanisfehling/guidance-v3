@@ -128,9 +128,6 @@ void IMUClient::mock_run(std::string filepath) {
             decoder.addNewData(buffer.data(), buffer.size());
             while (decoder.parseNextFrame()) {
                 on_frame();
-                std::cout << std::format("{:%FT%TZ}",
-                                         std::chrono::system_clock::now()) +
-                                 ": Received frame, sleeping 1 second\n";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
             std::cout << "Mock run successfully finished" << std::endl;
