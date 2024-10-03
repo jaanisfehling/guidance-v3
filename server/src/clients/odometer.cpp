@@ -14,8 +14,7 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     const char *device = "/dev/input/event6";
     fd = open(device, O_RDONLY);
     if (fd == -1) {
-        throw std::runtime_error("Failed to open odometer " +
-                                 std::string(device));
+        std::cerr << "Failed to open odometer " << device << std::endl;
     }
 #endif
 }
@@ -43,12 +42,16 @@ int Odometer::total_steps() {
 #endif
 }
 
-float Odometer::total_distance() {
-    return total_steps() * M_PI * diameter_in_mm / pulses_per_revolution /
-           1000; // in meters
+std::tuple<float, int> Odometer::total_distance() {
+    int steps = total_steps();
+    return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
+            steps};
 }
 
-float Odometer::distance_since(int total_steps_before) {
-    return (total_steps() - total_steps_before) * M_PI * diameter_in_mm /
-           pulses_per_revolution / 1000; // in meters
+std::tuple<float, float, int> Odometer::distance_since(int total_steps_before) {
+    int steps = total_steps();
+    return {(steps - total_steps_before) * M_PI * diameter_in_mm /
+                pulses_per_revolution / 1000,
+            steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
+            steps};
 }

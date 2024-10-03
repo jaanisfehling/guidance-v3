@@ -34,11 +34,12 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
 }
 
 void NavigationState::dead_reckoning(IMUState &previous) {
-    float distance_since_previous_state =
+    auto [distance_since_previous_state, total_distance, total_steps] =
         odometer->distance_since(total_steps_on_previous_state);
     current.dead_reckoning(previous, distance_since_previous_state, start);
-    total_steps_on_previous_state = odometer->total_steps();
-    current.set_ahrs_horizontal_deviation(start, odometer->total_distance());
+    total_steps_on_previous_state = total_steps;
+
+    current.set_ahrs_horizontal_deviation(start, total_distance);
 
     auto now = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
