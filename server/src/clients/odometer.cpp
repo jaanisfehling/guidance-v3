@@ -14,7 +14,7 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     const char *device = "/dev/input/event6";
     fd = open(device, O_RDONLY);
     if (fd == -1) {
-        std::cerr << "Failed to open odometer " << device << std::endl;
+        std::cerr << "Failed to open odometer at " << device << std::endl;
     }
 #endif
 }
