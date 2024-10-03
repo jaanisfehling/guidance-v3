@@ -34,8 +34,7 @@ int Odometer::total_steps() {
     // Read events until we get an ABS_X event
     while (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
         if (ie.type == EV_ABS && ie.code == ABS_X) {
-            position = ie.value;
-            return position;
+            return ie.value;
         }
     }
     return 0;
