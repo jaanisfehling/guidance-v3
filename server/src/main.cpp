@@ -11,12 +11,6 @@
 int main(int argc, char **argv) {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
 
-    // Create the shared states
-    boost::shared_ptr<websocket_state> const &ws_state =
-        boost::make_shared<websocket_state>(doc_root);
-    boost::shared_ptr<NavigationState> const &nav_state =
-        boost::make_shared<NavigationState>(ws_state);
-
     // Check if mock run
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
 
@@ -28,11 +22,17 @@ int main(int argc, char **argv) {
     else
         odometer->mock_run();
 
+    // Create the shared states
+    boost::shared_ptr<websocket_state> const &ws_state =
+        boost::make_shared<websocket_state>(doc_root);
+    boost::shared_ptr<NavigationState> const &nav_state =
+        boost::make_shared<NavigationState>(ws_state, odometer);
+
     // Connect to the IMU
     std::string imu_host = getenv_default("IMU_HOST", "192.168.36.160");
     std::string imu_port = getenv_default("IMU_PORT", "8111");
     std::unique_ptr<IMUClient> const &imu_client =
-        std::make_unique<IMUClient>(nav_state, ws_state, odometer);
+        std::make_unique<IMUClient>(nav_state, ws_state);
     if (mock_run_path.empty()) {
         imu_client->run(imu_host, imu_port);
     } else {

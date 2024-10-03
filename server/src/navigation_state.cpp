@@ -1,8 +1,65 @@
 #include "navigation_state.hpp"
+#include "imu_state.hpp"
+#include <iostream>
 
 NavigationState::NavigationState(
-    boost::shared_ptr<websocket_state> const &ws_state)
-    : ws_state(ws_state) {}
+    boost::shared_ptr<websocket_state> const &ws_state,
+    boost::shared_ptr<Odometer> const &odometer)
+    : ws_state(ws_state), odometer(odometer) {}
+
+void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
+    IMUState previous = current;
+    current = IMUState(nav.position->latitude_deg, nav.position->longitude_deg,
+                       nav.position->altitude_m,
+                       nav.attitudeHeading->heading_deg, // 0 to 360
+                       nav.attitudeHeading->roll_deg,    // -180 to 180
+                       nav.attitudeHeading->pitch_deg,   // -90 to 90
+                       nav.courseSpeedoverGround->speed_over_ground,
+                       nav.attitudeHeadingDeviation->heading_stdDev_deg);
+
+    if (start.is_null()) {
+        std::cout << "Setting default start position\n";
+        start = current;
+    } else {
+        // AHRS/Dead reckoning
+        if (!previous.is_null()) {
+            dead_reckoning(previous);
+        }
+    }
+
+    std::string msg = state_update_message();
+    ws_state->broadcast(msg);
+    db_client.write_imu_state(current);
+}
+
+void NavigationState::dead_reckoning(IMUState &previous) {
+    float distance_since_previous_state =
+        odometer->distance_since(total_steps_on_previous_state);
+    current.dead_reckoning(previous, distance_since_previous_state, start);
+    total_steps_on_previous_state = odometer->total_steps();
+    current.set_ahrs_horizontal_deviation(start, odometer->total_distance());
+
+    auto now = std::chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
+        now - last_update);
+    last_update = now;
+    current.ahrs_speed =
+        distance_since_previous_state /
+        std::chrono::duration_cast<std::chrono::seconds>(duration)
+            .count(); // m/s
+}
+
+void NavigationState::ins() {
+    current.set_tunneled_distance(start);
+    if (target.is_null()) {
+        std::cout << "Setting default target position to 100m ahead\n";
+        target = IMUState(start, 100, start.heading, 0);
+        target_tunnel_heading = start.calculate_target_tunnel_heading(target);
+    } else {
+        current.set_remaining_distance(target);
+        current.set_horizontal_deviation(start, target_tunnel_heading);
+    }
+}
 
 void NavigationState::set_imu_connection_status(int status) {
     imu_connection_status = status;

@@ -3,7 +3,6 @@
 #include <array>
 #include <boost/asio.hpp>
 #include <boost/json.hpp>
-#include <chrono>
 #include <format>
 #include <fstream>
 #include <iomanip>
@@ -16,56 +15,13 @@ using boost::asio::ip::tcp;
 using namespace boost::json;
 
 IMUClient::IMUClient(boost::shared_ptr<NavigationState> const &nav_state,
-                     boost::shared_ptr<websocket_state> const &ws_state,
-                     boost::shared_ptr<Odometer> const &odometer)
-    : nav_state(nav_state), ws_state(ws_state), odometer(odometer) {}
+                     boost::shared_ptr<websocket_state> const &ws_state)
+    : nav_state(nav_state), ws_state(ws_state) {}
 
 void IMUClient::on_frame() {
     const auto nav = decoder.getLastNavData();
     if (nav.position.is_initialized()) {
-        IMUState previous = nav_state->current;
-        nav_state->current =
-            IMUState(nav.position->latitude_deg, nav.position->longitude_deg,
-                     nav.position->altitude_m,
-                     nav.attitudeHeading->heading_deg, // 0 to 360
-                     nav.attitudeHeading->roll_deg,    // -180 to 180
-                     nav.attitudeHeading->pitch_deg,   // -90 to 90
-                     nav.courseSpeedoverGround->speed_over_ground,
-                     nav.attitudeHeadingDeviation->heading_stdDev_deg);
-
-        if (nav_state->start.is_null()) {
-            std::cout << "Setting default start position\n";
-            nav_state->start = nav_state->current;
-        } else {
-            // Dead reckoning
-            if (!previous.is_null()) {
-                odometer->state_update();
-                nav_state->current.dead_reckoning(
-                    previous, odometer->distance_since_previous_state,
-                    nav_state->start);
-                nav_state->current.set_ahrs_horizontal_deviation(
-                    nav_state->start, odometer->total_distance());
-                nav_state->current.ahrs_speed = odometer->speed;
-            }
-
-            nav_state->current.set_tunneled_distance(nav_state->start);
-            if (nav_state->target.is_null()) {
-                std::cout << "Setting default target position to 100m ahead\n";
-                nav_state->target = IMUState(nav_state->start, 100,
-                                             nav_state->start.heading, 0);
-                nav_state->target_tunnel_heading =
-                    nav_state->start.calculate_target_tunnel_heading(
-                        nav_state->target);
-            } else {
-                nav_state->current.set_remaining_distance(nav_state->target);
-                nav_state->current.set_horizontal_deviation(
-                    nav_state->start, nav_state->target_tunnel_heading);
-            }
-        }
-
-        std::string msg = nav_state->state_update_message();
-        ws_state->broadcast(msg);
-        nav_state->db_client.write_imu_state(nav_state->current);
+        nav_state->on_frame(nav);
     } else {
         std::cout << "Last nav frame received does not contain position\n";
     }
