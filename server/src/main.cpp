@@ -17,10 +17,6 @@ int main(int argc, char **argv) {
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
-    if (mock_run_path.empty())
-        odometer->run();
-    else
-        odometer->mock_run();
 
     // Create the shared states
     boost::shared_ptr<websocket_state> const &ws_state =

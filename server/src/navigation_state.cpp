@@ -25,6 +25,7 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
         if (!previous.is_null()) {
             dead_reckoning(previous);
         }
+        ins();
     }
 
     std::string msg = state_update_message();
