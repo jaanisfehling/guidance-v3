@@ -62,8 +62,8 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
 
     if (jv.at("action").as_string() == "reset") {
         // Set last state to the new start state
-        nav_state_->start = nav_state_->db_client.read_last();
-        nav_state_->db_client.delete_all(nav_state_->start);
+        nav_state_->start = nav_state_->database.read_last();
+        nav_state_->database.delete_all(nav_state_->start);
 
         // Log new start
         std::string json_str = serialize(value_from(nav_state_->start));

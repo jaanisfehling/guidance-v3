@@ -1,4 +1,4 @@
-#include "clients/db_client.hpp"
+#include "clients/database.hpp"
 #include <boost/date_time/posix_time/posix_time.hpp>
 #include <format>
 #include <iostream>
@@ -14,7 +14,7 @@ int log_result(void *not_used, int argc, char **argv, char **az_col_name) {
     return 0;
 }
 
-DBClient::DBClient() {
+Database::Database() {
     // Connect to DB
     std::string db_path = getenv_default(
         "DB_PATH",
@@ -61,7 +61,7 @@ DBClient::DBClient() {
     std::cout << "Last state ID: " << last_id << std::endl;
 }
 
-void DBClient::write_imu_state(IMUState &state) {
+void Database::write_imu_state(IMUState &state) {
     last_id++;
     std::string json_str = serialize(value_from(state));
 
@@ -76,7 +76,7 @@ void DBClient::write_imu_state(IMUState &state) {
     }
 }
 
-IMUState DBClient::read_last() {
+IMUState Database::read_last() {
     IMUState state;
     const char *query = "SELECT data FROM state ORDER BY id DESC LIMIT 1;";
     auto callback = [](void *data, int argc, char **argv, char **az_col_name) {
@@ -96,7 +96,7 @@ IMUState DBClient::read_last() {
     return state;
 }
 
-std::vector<IMUState> DBClient::read_all() {
+std::vector<IMUState> Database::read_all() {
     std::vector<IMUState> states;
     const char *query = "SELECT data FROM state;";
     auto callback = [](void *states_ptr, int argc, char **argv,
@@ -116,7 +116,7 @@ std::vector<IMUState> DBClient::read_all() {
     return states;
 }
 
-void DBClient::delete_all(IMUState &new_start) {
+void Database::delete_all(IMUState &new_start) {
     const char *query = "DELETE FROM state;";
     int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {

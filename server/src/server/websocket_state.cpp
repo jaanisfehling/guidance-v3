@@ -1,5 +1,5 @@
 #include "server/websocket_state.hpp"
-#include "clients/db_client.hpp"
+#include "clients/database.hpp"
 #include "server/websocket_session.hpp"
 #include <boost/json.hpp>
 #include <list>

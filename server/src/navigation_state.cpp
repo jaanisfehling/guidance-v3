@@ -30,7 +30,7 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
 
     std::string msg = state_update_message();
     ws_state->broadcast(msg);
-    db_client.write_imu_state(current);
+    database.write_imu_state(current);
 }
 
 void NavigationState::dead_reckoning(IMUState &previous) {
@@ -86,7 +86,7 @@ std::string NavigationState::imu_connection_status_message() {
 std::string NavigationState::history_message() {
     object obj;
     obj["action"] = "state_history";
-    std::vector<IMUState> history = db_client.read_all();
+    std::vector<IMUState> history = database.read_all();
     value jv = value_from(history);
     obj["history"] = jv;
     std::string json_str = serialize(obj);

@@ -1,5 +1,6 @@
-#include "clients/imu_client.hpp"
+#include "clients/imu.hpp"
 #include "imu_state.hpp"
+#include "utils.hpp"
 #include <array>
 #include <boost/asio.hpp>
 #include <boost/json.hpp>
@@ -14,11 +15,21 @@
 using boost::asio::ip::tcp;
 using namespace boost::json;
 
-IMUClient::IMUClient(boost::shared_ptr<NavigationState> const &nav_state,
-                     boost::shared_ptr<websocket_state> const &ws_state)
-    : nav_state(nav_state), ws_state(ws_state) {}
+IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
+         boost::shared_ptr<websocket_state> const &ws_state,
+         boost::shared_ptr<Odometer> const &odometer,
+         boost::shared_ptr<Antenna> const &antenna) {
+    this->nav_state = nav_state;
+    this->ws_state = ws_state;
+    this->odometer = odometer;
+    this->antenna = antenna;
+    imu_host = getenv_default("IMU_HOST", "192.168.36.160");
+    nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
+    odometer_port = getenv_default("ODOMETER_PORT", "8112");
+    gnss_port = getenv_default("GNSS_PORT", "8113");
+}
 
-void IMUClient::on_frame() {
+void IMU::on_frame() {
     const auto nav = decoder.getLastNavData();
     if (nav.position.is_initialized()) {
         nav_state->on_frame(nav);
@@ -27,20 +38,26 @@ void IMUClient::on_frame() {
     }
 }
 
-void IMUClient::run(std::string host, std::string port) {
-    std::thread thread([this, host, port]() {
+void IMU::run() {
+    receive_nav_data();
+    send_odometer();
+    send_gnss();
+}
+
+void IMU::receive_nav_data() {
+    std::thread thread([this]() {
         boost::asio::io_service io;
-        std::cout << "Resolving TCP server " << host << " on port " << port
-                  << std::endl;
+        std::cout << "Resolving TCP server " << imu_host << " on port "
+                  << nav_data_port << std::endl;
         tcp::resolver resolver(io);
-        tcp::resolver::query query(tcp::v4(), host, port);
+        tcp::resolver::query query(tcp::v4(), imu_host, nav_data_port);
         tcp::resolver::iterator iterator = resolver.resolve(query);
         std::array<uint8_t, 9000> buffer;
 
         while (true) {
             tcp::socket socket{io};
-            std::cout << "Connecting to IMU server " << host << " on port "
-                      << port << std::endl;
+            std::cout << "Connecting to IMU server " << imu_host << " on port "
+                      << nav_data_port << std::endl;
             nav_state->set_imu_connection_status(0);
 
             try {
@@ -62,17 +79,15 @@ void IMUClient::run(std::string host, std::string port) {
                 std::cerr << "Parser error: " << e.what() << '\n';
             }
 
-            // If we reach here, the connection was lost or failed. Wait before
-            // retrying.
             nav_state->set_imu_connection_status(3);
-            std::cout << "Reconnecting in 5 seconds...\n";
+            std::cout << "Reconnecting to IMU in 5 seconds...\n";
             std::this_thread::sleep_for(std::chrono::seconds(5));
         }
     });
     thread.detach();
 }
 
-void IMUClient::mock_run(std::string filepath) {
+void IMU::mock_run(std::string filepath) {
     std::thread thread([this, filepath]() {
         std::cout << "Mock run using file " + filepath << std::endl;
         nav_state->set_imu_connection_status(4);

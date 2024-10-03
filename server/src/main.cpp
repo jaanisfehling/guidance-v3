@@ -1,5 +1,5 @@
 #include "clients/antenna.hpp"
-#include "clients/imu_client.hpp"
+#include "clients/imu.hpp"
 #include "clients/odometer.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
@@ -25,14 +25,12 @@ int main(int argc, char **argv) {
         boost::make_shared<NavigationState>(ws_state, odometer);
 
     // Connect to the IMU
-    std::string imu_host = getenv_default("IMU_HOST", "192.168.36.160");
-    std::string imu_port = getenv_default("IMU_PORT", "8111");
-    std::unique_ptr<IMUClient> const &imu_client =
-        std::make_unique<IMUClient>(nav_state, ws_state);
+    std::unique_ptr<IMU> const &imu =
+        std::make_unique<IMU>(nav_state, ws_state);
     if (mock_run_path.empty()) {
-        imu_client->run(imu_host, imu_port);
+        imu->run();
     } else {
-        imu_client->mock_run(mock_run_path);
+        imu->mock_run(mock_run_path);
     }
 
     // Find the GNSS Antenna

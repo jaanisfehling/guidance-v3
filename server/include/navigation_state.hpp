@@ -1,7 +1,7 @@
 #ifndef NAVIGATION_STATE_HPP
 #define NAVIGATION_STATE_HPP
 
-#include "clients/db_client.hpp"
+#include "clients/database.hpp"
 #include "clients/odometer.hpp"
 #include "imu_state.hpp"
 #include "server/listener.hpp"
@@ -20,7 +20,7 @@ class NavigationState {
     IMUState start;
     IMUState target;
     IMUState current;
-    DBClient db_client;
+    Database database;
     double target_tunnel_heading;
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock

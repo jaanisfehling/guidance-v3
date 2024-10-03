@@ -1,7 +1,7 @@
 #ifndef websocket_state_HPP
 #define websocket_state_HPP
 
-#include "clients/db_client.hpp"
+#include "clients/database.hpp"
 #include "imu_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <list>
