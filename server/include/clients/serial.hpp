@@ -13,7 +13,7 @@ class SerialImpl;
 
 class Serial : private boost::noncopyable {
   public:
-    Serial(boost::asio::io_context &io_context, const std::string &devname,
+    Serial(io_context &io_context, const std::string &devname,
            unsigned int baud_rate,
            serial_port_base::parity opt_parity =
                serial_port_base::parity(serial_port_base::parity::none),
@@ -24,20 +24,18 @@ class Serial : private boost::noncopyable {
                    serial_port_base::flow_control::none),
            serial_port_base::stop_bits opt_stop =
                serial_port_base::stop_bits(serial_port_base::stop_bits::one));
-    static Serial *
-    fromMessage(boost::asio::io_context &io_context,
-                const std::string &messageContent, unsigned int baud_rate,
-                serial_port_base::parity opt_parity =
-                    serial_port_base::parity(serial_port_base::parity::none),
-                serial_port_base::character_size opt_csize =
-                    serial_port_base::character_size(8),
-                serial_port_base::flow_control opt_flow =
-                    boost::asio::serial_port_base::flow_control(
-                        boost::asio::serial_port_base::flow_control::none),
-                boost::asio::serial_port_base::stop_bits opt_stop =
-                    boost::asio::serial_port_base::stop_bits(
-                        boost::asio::serial_port_base::stop_bits::one));
-
+    static Serial *fromMessage(
+        io_context &io_context, const std::string &messageContent,
+        unsigned int baud_rate,
+        serial_port_base::parity opt_parity =
+            serial_port_base::parity(serial_port_base::parity::none),
+        serial_port_base::character_size opt_csize =
+            serial_port_base::character_size(8),
+        serial_port_base::flow_control opt_flow =
+            serial_port_base::flow_control(
+                serial_port_base::flow_control::none),
+        serial_port_base::stop_bits opt_stop =
+            serial_port_base::stop_bits(serial_port_base::stop_bits::one));
     ~Serial();
     void setCallback(const std::function<void(const char *, size_t)> &callback);
     void clearCallback();
