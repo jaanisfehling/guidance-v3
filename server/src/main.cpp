@@ -18,6 +18,9 @@ int main(int argc, char **argv) {
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
 
+    // Find the GNSS Antenna
+    Serial *antenna = Serial::fromMessage("GNGGA", 9600);
+
     // Create the shared states
     boost::shared_ptr<websocket_state> const &ws_state =
         boost::make_shared<websocket_state>(doc_root);
@@ -32,9 +35,6 @@ int main(int argc, char **argv) {
     } else {
         imu->mock_run(mock_run_path);
     }
-
-    // Find the GNSS Antenna
-    Antenna antenna;
 
     // Websocket Server
     auto const address = net::ip::make_address("0.0.0.0");

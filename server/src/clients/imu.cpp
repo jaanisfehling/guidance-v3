@@ -8,17 +8,12 @@
 IMU::IMU(boost::asio::io_context &io_context,
          boost::shared_ptr<NavigationState> const &nav_state,
          boost::shared_ptr<websocket_state> const &ws_state,
-         boost::shared_ptr<Odometer> const &odometer,
-         boost::shared_ptr<Antenna> const &antenna)
+         boost::shared_ptr<Odometer> const &odometer, Serial *antenna)
     : io_context(io_context) {
     this->nav_state = nav_state;
     this->ws_state = ws_state;
     this->odometer = odometer;
     this->antenna = antenna;
-    imu_host = getenv_default("IMU_HOST", "192.168.36.160");
-    nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
-    odometer_port = getenv_default("ODOMETER_PORT", "8112");
-    gnss_port = getenv_default("GNSS_PORT", "8113");
 }
 
 void IMU::on_frame() {
@@ -26,11 +21,16 @@ void IMU::on_frame() {
     if (nav.position.is_initialized()) {
         nav_state->on_frame(nav);
     } else {
-        std::cout << "Last nav frame received does not contain position\n";
+        std::cerr << "Last nav frame received does not contain position"
+                  << std::endl;
     }
 }
 
 void IMU::run() {
+    imu_host = getenv_default("IMU_HOST", "192.168.36.160");
+    nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
+    odometer_port = getenv_default("ODOMETER_PORT", "8112");
+    gnss_port = getenv_default("GNSS_PORT", "8113");
     receive_nav_data();
     send_odometer_data();
     send_gnss_data();
@@ -66,6 +66,8 @@ void IMU::send_odometer_data() {
     });
     thread.detach();
 }
+
+void IMU::send_gnss_data() {}
 
 void IMU::mock_run(std::string filepath) {
     std::thread thread([this, filepath]() {

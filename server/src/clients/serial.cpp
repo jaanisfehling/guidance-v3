@@ -1,10 +1,12 @@
 #include "clients/serial.hpp"
 #include <algorithm>
 #include <boost/bind/bind.hpp>
-#include <boost/thread.hpp>
+#include <boost/shared_array.hpp>
 #include <chrono>
 #include <iostream>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 #ifdef __linux__
 #include <dirent.h>
@@ -19,15 +21,37 @@
 using namespace std;
 using namespace boost;
 
-Serial::Serial()
-    : io(), port(io), timer(io), timeout(boost::posix_time::seconds(0)) {}
+class SerialImpl : private boost::noncopyable {
+  public:
+    SerialImpl()
+        : io(), port(io), backgroundThread(), open(false), error(false) {}
+
+    boost::asio::io_service io;    ///< Io service object
+    boost::asio::serial_port port; ///< Serial port object
+    std::thread backgroundThread;  ///< Thread that runs read/write operations
+    bool open;                     ///< True if port open
+    bool error;                    ///< Error flag
+    mutable std::mutex errorMutex; ///< Mutex for access to error
+
+    /// Data are queued here before they go in writeBuffer
+    std::vector<char> writeQueue;
+    boost::shared_array<char> writeBuffer;   ///< Data being written
+    size_t writeBufferSize;                  ///< Size of writeBuffer
+    std::mutex writeQueueMutex;              ///< Mutex for access to writeQueue
+    char readBuffer[Serial::readBufferSize]; ///< data being read
+
+    /// Read complete callback
+    std::function<void(const char *, size_t)> callback;
+};
+
+Serial::Serial() : pimpl(new SerialImpl) {}
 
 Serial::Serial(const std::string &devname, unsigned int baud_rate,
                asio::serial_port_base::parity opt_parity,
                asio::serial_port_base::character_size opt_csize,
                asio::serial_port_base::flow_control opt_flow,
                asio::serial_port_base::stop_bits opt_stop)
-    : io(), port(io), timer(io), timeout(boost::posix_time::seconds(0)) {
+    : pimpl(new SerialImpl) {
     open(devname, baud_rate, opt_parity, opt_csize, opt_flow, opt_stop);
 }
 
@@ -36,188 +60,193 @@ void Serial::open(const std::string &devname, unsigned int baud_rate,
                   asio::serial_port_base::character_size opt_csize,
                   asio::serial_port_base::flow_control opt_flow,
                   asio::serial_port_base::stop_bits opt_stop) {
-    this->devname = devname;
     if (isOpen())
         close();
-    port.open(devname);
-    port.set_option(asio::serial_port_base::baud_rate(baud_rate));
-    port.set_option(opt_parity);
-    port.set_option(opt_csize);
-    port.set_option(opt_flow);
-    port.set_option(opt_stop);
+
+    setErrorStatus(true); // If an exception is thrown, error_ remains true
+    pimpl->port.open(devname);
+    pimpl->port.set_option(asio::serial_port_base::baud_rate(baud_rate));
+    pimpl->port.set_option(opt_parity);
+    pimpl->port.set_option(opt_csize);
+    pimpl->port.set_option(opt_flow);
+    pimpl->port.set_option(opt_stop);
+
+    // This gives some work to the io_service before it is started
+    pimpl->io.post(boost::bind(&Serial::doRead, this));
+
+    thread t(boost::bind(&asio::io_service::run, &pimpl->io));
+    pimpl->backgroundThread.swap(t);
+    setErrorStatus(false); // If we get here, no error
+    pimpl->open = true;    // Port is now open
 }
 
-bool Serial::isOpen() const { return port.is_open(); }
+bool Serial::isOpen() const { return pimpl->open; }
+
+bool Serial::errorStatus() const {
+    lock_guard<mutex> l(pimpl->errorMutex);
+    return pimpl->error;
+}
 
 void Serial::close() {
-    if (isOpen() == false)
+    if (!isOpen())
         return;
-    port.close();
-}
 
-void Serial::setTimeout(const boost::posix_time::time_duration &t) {
-    timeout = t;
+    pimpl->open = false;
+    pimpl->io.post(boost::bind(&Serial::doClose, this));
+    pimpl->backgroundThread.join();
+    pimpl->io.reset();
+    if (errorStatus()) {
+        throw(boost::system::system_error(boost::system::error_code(),
+                                          "Error while closing the device"));
+    }
 }
 
 void Serial::write(const char *data, size_t size) {
-    asio::write(port, asio::buffer(data, size));
+    {
+        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        pimpl->writeQueue.insert(pimpl->writeQueue.end(), data, data + size);
+    }
+    pimpl->io.post(boost::bind(&Serial::doWrite, this));
 }
 
 void Serial::write(const std::vector<char> &data) {
-    asio::write(port, asio::buffer(&data[0], data.size()));
+    {
+        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        pimpl->writeQueue.insert(pimpl->writeQueue.end(), data.begin(),
+                                 data.end());
+    }
+    pimpl->io.post(boost::bind(&Serial::doWrite, this));
 }
 
 void Serial::writeString(const std::string &s) {
-    asio::write(port, asio::buffer(s.c_str(), s.size()));
-}
-
-void Serial::read(char *data, size_t size) {
-    if (readData.size() > 0) // If there is some data from a previous read
     {
-        istream is(&readData);
-        size_t toRead = min(readData.size(), size); // How many bytes to read?
-        is.read(data, toRead);
-        data += toRead;
-        size -= toRead;
-        if (size == 0)
-            return; // If read data was enough, just return
+        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        pimpl->writeQueue.insert(pimpl->writeQueue.end(), s.begin(), s.end());
     }
+    pimpl->io.post(boost::bind(&Serial::doWrite, this));
+}
 
-    setupParameters = ReadSetupParameters(data, size);
-    performReadSetup(setupParameters);
+Serial::~Serial() {
+    if (isOpen()) {
+        try {
+            close();
+        } catch (...) {
+            // Don't throw from a destructor
+        }
+    }
+}
 
-    // For this code to work, there should always be a timeout, so the
-    // request for no timeout is translated into a very long timeout
-    if (timeout != boost::posix_time::seconds(0))
-        timer.expires_from_now(timeout);
-    else
-        timer.expires_from_now(boost::posix_time::hours(100000));
+void Serial::doRead() {
+    pimpl->port.async_read_some(
+        asio::buffer(pimpl->readBuffer, readBufferSize),
+        boost::bind(&Serial::readEnd, this, asio::placeholders::error,
+                    asio::placeholders::bytes_transferred));
+}
 
-    timer.async_wait(
-        boost::bind(&Serial::timeoutExpired, this, asio::placeholders::error));
-
-    result = resultInProgress;
-    bytesTransferred = 0;
-    for (;;) {
-        io.run_one();
-        switch (result) {
-        case resultSuccess:
-            timer.cancel();
+void Serial::readEnd(const boost::system::error_code &error,
+                     size_t bytes_transferred) {
+    if (error) {
+#ifdef __APPLE__
+        if (error.value() == 45) {
+            // Bug on OS X, it might be necessary to repeat the setup
+            // http://osdir.com/ml/lib.boost.asio.user/2008-08/msg00004.html
+            doRead();
             return;
-        case resultTimeoutExpired:
-            port.cancel();
-            throw(timeout_exception("Timeout expired"));
-        case resultError:
-            timer.cancel();
-            port.cancel();
-            throw(boost::system::system_error(boost::system::error_code(),
-                                              "Error while reading"));
-            // if resultInProgress remain in the loop
         }
-    }
-}
-
-std::vector<char> Serial::read(size_t size) {
-    vector<char> result(size, '\0'); // Allocate a vector with the desired size
-    read(&result[0], size);          // Fill it with values
-    return result;
-}
-
-std::string Serial::readString(size_t size) {
-    string result(size, '\0'); // Allocate a string with the desired size
-    read(&result[0], size);    // Fill it with values
-    return result;
-}
-
-std::string Serial::readStringUntil(const std::string &delim) {
-    // Note: if readData contains some previously read data, the call to
-    // async_read_until (which is done in performReadSetup) correctly handles
-    // it. If the data is enough it will also immediately call readCompleted()
-    setupParameters = ReadSetupParameters(delim);
-    performReadSetup(setupParameters);
-
-    // For this code to work, there should always be a timeout, so the
-    // request for no timeout is translated into a very long timeout
-    if (timeout != boost::posix_time::seconds(0))
-        timer.expires_from_now(timeout);
-    else
-        timer.expires_from_now(boost::posix_time::hours(100000));
-
-    timer.async_wait(
-        boost::bind(&Serial::timeoutExpired, this, asio::placeholders::error));
-
-    result = resultInProgress;
-    bytesTransferred = 0;
-    for (;;) {
-        io.run_one();
-        switch (result) {
-        case resultSuccess: {
-            timer.cancel();
-            bytesTransferred -= delim.size(); // Don't count delim
-            istream is(&readData);
-            string result(bytesTransferred, '\0'); // Alloc string
-            is.read(&result[0], bytesTransferred); // Fill values
-            is.ignore(delim.size()); // Remove delimiter from stream
-            return result;
+#endif //__APPLE__
+       // error can be true even because the serial port was closed.
+       // In this case it is not a real error, so ignore
+        if (isOpen()) {
+            doClose();
+            setErrorStatus(true);
         }
-        case resultTimeoutExpired:
-            port.cancel();
-            throw(timeout_exception("Timeout expired"));
-        case resultError:
-            timer.cancel();
-            port.cancel();
-            throw(boost::system::system_error(boost::system::error_code(),
-                                              "Error while reading"));
-            // if resultInProgress remain in the loop
-        }
-    }
-}
-
-Serial::~Serial() {}
-
-void Serial::performReadSetup(const ReadSetupParameters &param) {
-    if (param.fixedSize) {
-        asio::async_read(port, asio::buffer(param.data, param.size),
-                         boost::bind(&Serial::readCompleted, this,
-                                     asio::placeholders::error,
-                                     asio::placeholders::bytes_transferred));
     } else {
-        asio::async_read_until(
-            port, readData, param.delim,
-            boost::bind(&Serial::readCompleted, this, asio::placeholders::error,
-                        asio::placeholders::bytes_transferred));
+        if (pimpl->callback)
+            pimpl->callback(pimpl->readBuffer, bytes_transferred);
+        doRead();
     }
 }
 
-void Serial::timeoutExpired(const boost::system::error_code &error) {
-    if (!error && result == resultInProgress)
-        result = resultTimeoutExpired;
+void Serial::doWrite() {
+    // If a write operation is already in progress, do nothing
+    if (pimpl->writeBuffer == 0) {
+        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        pimpl->writeBufferSize = pimpl->writeQueue.size();
+        pimpl->writeBuffer.reset(new char[pimpl->writeQueue.size()]);
+        copy(pimpl->writeQueue.begin(), pimpl->writeQueue.end(),
+             pimpl->writeBuffer.get());
+        pimpl->writeQueue.clear();
+        async_write(
+            pimpl->port,
+            asio::buffer(pimpl->writeBuffer.get(), pimpl->writeBufferSize),
+            boost::bind(&Serial::writeEnd, this, asio::placeholders::error));
+    }
 }
 
-void Serial::readCompleted(const boost::system::error_code &error,
-                           const size_t bytesTransferred) {
+void Serial::writeEnd(const boost::system::error_code &error) {
     if (!error) {
-        result = resultSuccess;
-        this->bytesTransferred = bytesTransferred;
-        return;
-    }
+        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        if (pimpl->writeQueue.empty()) {
+            pimpl->writeBuffer.reset();
+            pimpl->writeBufferSize = 0;
 
-    // In case a asynchronous operation is cancelled due to a timeout,
-    // each OS seems to have its way to react.
-#if defined(__APPLE__)
-    if (error.value() == 45) {
-        // Bug on OS X, it might be necessary to repeat the setup
-        // http://osdir.com/ml/lib.boost.asio.user/2008-08/msg00004.html
-        performReadSetup(setupParameters);
-        return;
+            return;
+        }
+        pimpl->writeBufferSize = pimpl->writeQueue.size();
+        pimpl->writeBuffer.reset(new char[pimpl->writeQueue.size()]);
+        copy(pimpl->writeQueue.begin(), pimpl->writeQueue.end(),
+             pimpl->writeBuffer.get());
+        pimpl->writeQueue.clear();
+        async_write(
+            pimpl->port,
+            asio::buffer(pimpl->writeBuffer.get(), pimpl->writeBufferSize),
+            boost::bind(&Serial::writeEnd, this, asio::placeholders::error));
+    } else {
+        setErrorStatus(true);
+        doClose();
     }
-#else // Linux
-    if (error.value() == 125)
-        return; // Linux outputs error 125
-#endif
-
-    result = resultError;
 }
+
+void Serial::doClose() {
+    boost::system::error_code ec;
+    pimpl->port.cancel(ec);
+    if (ec)
+        setErrorStatus(true);
+    pimpl->port.close(ec);
+    if (ec)
+        setErrorStatus(true);
+}
+
+void Serial::setErrorStatus(bool e) {
+    lock_guard<mutex> l(pimpl->errorMutex);
+    pimpl->error = e;
+}
+
+void Serial::setReadCallback(
+    const std::function<void(const char *, size_t)> &callback) {
+    pimpl->callback = callback;
+}
+
+void Serial::clearReadCallback() {
+    std::function<void(const char *, size_t)> empty;
+    pimpl->callback.swap(empty);
+}
+
+Serial::Serial() : Serial() {}
+
+Serial::Serial(const std::string &devname, unsigned int baud_rate,
+               asio::serial_port_base::parity opt_parity,
+               asio::serial_port_base::character_size opt_csize,
+               asio::serial_port_base::flow_control opt_flow,
+               asio::serial_port_base::stop_bits opt_stop)
+    : Serial(devname, baud_rate, opt_parity, opt_csize, opt_flow, opt_stop) {}
+
+void Serial::setCallback(
+    const std::function<void(const char *, size_t)> &callback) {
+    setReadCallback(callback);
+}
+
+void Serial::clearCallback() { clearReadCallback(); }
 
 Serial *Serial::fromMessage(const std::string &messageContent,
                             unsigned int baud_rate,
@@ -225,8 +254,8 @@ Serial *Serial::fromMessage(const std::string &messageContent,
                             asio::serial_port_base::character_size opt_csize,
                             asio::serial_port_base::flow_control opt_flow,
                             asio::serial_port_base::stop_bits opt_stop) {
-    std::vector<boost::thread> threads;
-    boost::mutex mutex;
+    std::vector<thread> threads;
+    std::mutex mutex;
     Serial *foundSerial;
     bool success = false;
     std::vector<std::string> availablePorts = getAvailablePorts();
@@ -245,25 +274,22 @@ Serial *Serial::fromMessage(const std::string &messageContent,
             try {
                 Serial *serial = new Serial(port, baud_rate, opt_parity,
                                             opt_csize, opt_flow, opt_stop);
-                serial->setTimeout(boost::posix_time::seconds(2));
-
-                for (int i = 0; i < 50; ++i) { // Try to read up to 10 messages
-                    try {
-                        std::string message = serial->readStringUntil("\r\n");
-                        if (message.find(messageContent) != std::string::npos) {
-                            boost::lock_guard<boost::mutex> lock(mutex);
-                            std::cout << "Found serial port " << port
-                                      << " with message: " << messageContent
-                                      << std::endl;
-                            foundSerial = serial;
-                            success = true;
-                            return;
-                        }
-                    } catch (const timeout_exception &) {
-                        std::cerr << "Timeout reading port " << port
+                serial->setCallback([&serial, &success, &foundSerial,
+                                     &messageContent, &mutex,
+                                     &port](const char *data, size_t size) {
+                    std::string msg(data, size);
+                    if (msg.find(messageContent) != std::string::npos) {
+                        lock_guard<std::mutex> lock(mutex);
+                        std::cout << "Found serial port " << port
+                                  << " with message: " << messageContent
                                   << std::endl;
+                        foundSerial = serial;
+                        success = true;
+                        return;
                     }
-                }
+                });
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                serial->clearCallback();
                 serial->close();
                 delete serial;
             } catch (const std::exception &) {
