@@ -11,22 +11,8 @@ using namespace boost::asio;
 
 class SerialImpl;
 
-/**
- * Serial port class, with timeout on read operations.
- */
 class Serial : private boost::noncopyable {
   public:
-    /**
-     * Constructor. Creates and opens a serial device.
-     * \param devname serial device name, example "/dev/ttyS0" or "COM1"
-     * \param baud_rate serial baud rate
-     * \param opt_parity serial parity, default none
-     * \param opt_csize serial character size, default 8bit
-     * \param opt_flow serial flow control, default none
-     * \param opt_stop serial stop bits, default 1
-     * \throws boost::system::system_error if cannot open the
-     * serial device
-     */
     Serial(boost::asio::io_context &io_context, const std::string &devname,
            unsigned int baud_rate,
            serial_port_base::parity opt_parity =
@@ -38,18 +24,6 @@ class Serial : private boost::noncopyable {
                    serial_port_base::flow_control::none),
            serial_port_base::stop_bits opt_stop =
                serial_port_base::stop_bits(serial_port_base::stop_bits::one));
-
-    /**
-     * Opens a serial device from a message content.
-     * \param messageContent message content
-     * \param baud_rate serial baud rate
-     * \param opt_parity serial parity, default none
-     * \param opt_csize serial character size, default 8bit
-     * \param opt_flow serial flow control, default none
-     * \param opt_stop serial stop bits, default 1
-     * \throws boost::system::system_error if cannot open the
-     * serial device
-     */
     static Serial *
     fromMessage(boost::asio::io_context &io_context,
                 const std::string &messageContent, unsigned int baud_rate,
@@ -65,102 +39,24 @@ class Serial : private boost::noncopyable {
                         boost::asio::serial_port_base::stop_bits::one));
 
     ~Serial();
-
-    /**
-     * Set the read callback, the callback will be called from a thread
-     * owned by the CallbackAsyncSerial class when data arrives from the
-     * serial port.
-     * \param callback the receive callback
-     */
     void setCallback(const std::function<void(const char *, size_t)> &callback);
-
-    /**
-     * Removes the callback. Any data received after this function call will
-     * be lost.
-     */
     void clearCallback();
-
-    /**
-     * \return true if serial device is open
-     */
     bool isOpen() const;
-
-    /**
-     * \return true if error were found
-     */
     bool errorStatus() const;
-
-    /**
-     * Close the serial device
-     * \throws boost::system::system_error if any error
-     */
     void close();
-
-    /**
-     * Write data asynchronously. Returns immediately.
-     * \param data array of char to be sent through the serial device
-     * \param size array size
-     */
     void write(const char *data, size_t size);
-
-    /**
-     * Write data asynchronously. Returns immediately.
-     * \param data to be sent through the serial device
-     */
     void write(const std::vector<char> &data);
-
-    /**
-     * Write a string asynchronously. Returns immediately.
-     * Can be used to send ASCII data to the serial device.
-     * To send binary data, use write()
-     * \param s string to send
-     */
     void writeString(const std::string &s);
-
-    /**
-     * Read buffer maximum size
-     */
     static const int readBufferSize = 512;
 
   private:
-    /**
-     * Callback called to start an asynchronous read operation.
-     * This callback is called by the io_service in the spawned thread.
-     */
     void doRead();
-
-    /**
-     * Callback called at the end of the asynchronous operation.
-     * This callback is called by the io_service in the spawned thread.
-     */
     void readEnd(const boost::system::error_code &error,
                  size_t bytes_transferred);
-
-    /**
-     * Callback called to start an asynchronous write operation.
-     * If it is already in progress, does nothing.
-     * This callback is called by the io_service in the spawned thread.
-     */
     void doWrite();
-
-    /**
-     * Callback called at the end of an asynchronuous write operation,
-     * if there is more data to write, restarts a new write operation.
-     * This callback is called by the io_service in the spawned thread.
-     */
     void writeEnd(const boost::system::error_code &error);
-
-    /**
-     * Callback to close serial port
-     */
     void doClose();
-
-    /**
-     * To allow derived classes to report errors
-     * \param e error status
-     */
     void setErrorStatus(bool e);
-
     static std::vector<std::string> getAvailablePorts();
 
     std::shared_ptr<SerialImpl> pimpl;
