@@ -185,7 +185,7 @@ void http_session::run() { do_read(); }
 // Report a failure
 void http_session::fail(beast::error_code ec, char const *what) {
     // Don't report on canceled operations
-    if (ec == net::error::operation_aborted)
+    if (ec == boost::asio::error::operation_aborted)
         return;
 
     std::cerr << what << ": " << ec.message() << "\n";

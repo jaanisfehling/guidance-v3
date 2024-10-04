@@ -1,4 +1,3 @@
-#include "clients/antenna.hpp"
 #include "clients/imu.hpp"
 #include "clients/odometer.hpp"
 #include "server/listener.hpp"
@@ -10,16 +9,16 @@
 
 int main(int argc, char **argv) {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
-
-    // Check if mock run
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
+
+    boost::asio::io_context ioc;
 
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
 
     // Find the GNSS Antenna
-    Serial *antenna = Serial::fromMessage("GNGGA", 9600);
+    Serial *antenna = Serial::fromMessage(ioc, "GNGGA", 9600);
 
     // Create the shared states
     boost::shared_ptr<websocket_state> const &ws_state =
@@ -29,7 +28,7 @@ int main(int argc, char **argv) {
 
     // Connect to the IMU
     std::unique_ptr<IMU> const &imu =
-        std::make_unique<IMU>(nav_state, ws_state);
+        std::make_unique<IMU>(ioc, nav_state, odometer, antenna);
     if (mock_run_path.empty()) {
         imu->run();
     } else {
@@ -37,12 +36,9 @@ int main(int argc, char **argv) {
     }
 
     // Websocket Server
-    auto const address = net::ip::make_address("0.0.0.0");
+    auto const address = boost::asio::ip::make_address("0.0.0.0");
     auto const port = 9000;
     auto const threads = 1;
-
-    // The io_context is required for all I/O
-    net::io_context ioc;
 
     // Create and launch a listening port
     boost::make_shared<listener>(ioc, tcp::endpoint{address, port}, ws_state,
@@ -50,7 +46,7 @@ int main(int argc, char **argv) {
         ->run();
 
     // Capture SIGINT and SIGTERM to perform a clean shutdown
-    net::signal_set signals(ioc, SIGINT, SIGTERM);
+    boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
     signals.async_wait([&ioc](boost::system::error_code const &, int) {
         // Stop the io_context. This will cause run()
         // to return immediately, eventually destroying the

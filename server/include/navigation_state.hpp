@@ -25,7 +25,6 @@ class NavigationState {
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock
     int imu_connection_status = -1;
-    int antenna_connection_status = -1;
     // Dead Reckoning
     int total_steps_on_previous_state = 0;
     std::chrono::steady_clock::time_point last_update;

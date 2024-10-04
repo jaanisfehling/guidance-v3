@@ -2,13 +2,18 @@
 #define HTTP_SESSION_HPP
 
 #include "navigation_state.hpp"
-#include "server/beast.hpp"
-#include "server/net.hpp"
 #include "server/websocket_state.hpp"
+#include <boost/asio.hpp>
+#include <boost/beast.hpp>
 #include <boost/optional.hpp>
 #include <boost/smart_ptr.hpp>
 #include <cstdlib>
 #include <memory>
+
+using tcp = boost::asio::ip::tcp;
+namespace beast = boost::beast;
+namespace http = beast::http;
+namespace websocket = beast::websocket;
 
 /** Represents an established HTTP connection
  */

@@ -7,11 +7,9 @@
 
 IMU::IMU(boost::asio::io_context &io_context,
          boost::shared_ptr<NavigationState> const &nav_state,
-         boost::shared_ptr<websocket_state> const &ws_state,
          boost::shared_ptr<Odometer> const &odometer, Serial *antenna)
     : io_context(io_context) {
     this->nav_state = nav_state;
-    this->ws_state = ws_state;
     this->odometer = odometer;
     this->antenna = antenna;
 }

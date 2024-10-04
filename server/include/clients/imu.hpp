@@ -1,9 +1,9 @@
 #ifndef IMU_HPP
 #define IMU_HPP
 
-#include "clients/antenna.hpp"
 #include "clients/odometer.hpp"
 #include "navigation_state.hpp"
+#include "serial.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/asio.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
@@ -12,7 +12,6 @@ class IMU {
   public:
     IMU(boost::asio::io_context &io_context,
         boost::shared_ptr<NavigationState> const &nav_state,
-        boost::shared_ptr<websocket_state> const &ws_state,
         boost::shared_ptr<Odometer> const &odometer, Serial *antenna);
 
     void run();
@@ -20,7 +19,6 @@ class IMU {
 
   private:
     boost::asio::io_context &io_context;
-    boost::shared_ptr<websocket_state> ws_state;
     boost::shared_ptr<NavigationState> nav_state;
     boost::shared_ptr<Odometer> odometer;
     Serial *antenna;

@@ -34,7 +34,6 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(GeographicLib)
 
 add_library(NavigationServerLib
-    ${PROJECT_SOURCE_DIR}/src/clients/antenna.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp

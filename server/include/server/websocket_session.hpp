@@ -2,13 +2,17 @@
 #define WEBSOCKET_SESSION_HPP
 
 #include "navigation_state.hpp"
-#include "server/beast.hpp"
-#include "server/net.hpp"
 #include "server/websocket_state.hpp"
+#include <boost/asio.hpp>
+#include <boost/beast.hpp>
 #include <cstdlib>
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace beast = boost::beast;
+namespace http = beast::http;
+namespace websocket = beast::websocket;
 
 // Forward declaration
 class websocket_state;

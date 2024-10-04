@@ -7,6 +7,8 @@
 #include <memory>
 #include <vector>
 
+using namespace boost::asio;
+
 class SerialImpl;
 
 /**
@@ -14,10 +16,8 @@ class SerialImpl;
  */
 class Serial : private boost::noncopyable {
   public:
-    Serial();
-
     /**
-     * Opens a serial device. By default timeout is disabled.
+     * Constructor. Creates and opens a serial device.
      * \param devname serial device name, example "/dev/ttyS0" or "COM1"
      * \param baud_rate serial baud rate
      * \param opt_parity serial parity, default none
@@ -27,42 +27,17 @@ class Serial : private boost::noncopyable {
      * \throws boost::system::system_error if cannot open the
      * serial device
      */
-    Serial(const std::string &devname, unsigned int baud_rate,
-           boost::asio::serial_port_base::parity opt_parity =
-               boost::asio::serial_port_base::parity(
-                   boost::asio::serial_port_base::parity::none),
-           boost::asio::serial_port_base::character_size opt_csize =
-               boost::asio::serial_port_base::character_size(8),
-           boost::asio::serial_port_base::flow_control opt_flow =
-               boost::asio::serial_port_base::flow_control(
-                   boost::asio::serial_port_base::flow_control::none),
-           boost::asio::serial_port_base::stop_bits opt_stop =
-               boost::asio::serial_port_base::stop_bits(
-                   boost::asio::serial_port_base::stop_bits::one));
-
-    /**
-     * Opens a serial device.
-     * \param devname serial device name, example "/dev/ttyS0" or "COM1"
-     * \param baud_rate serial baud rate
-     * \param opt_parity serial parity, default none
-     * \param opt_csize serial character size, default 8bit
-     * \param opt_flow serial flow control, default none
-     * \param opt_stop serial stop bits, default 1
-     * \throws boost::system::system_error if cannot open the
-     * serial device
-     */
-    void open(const std::string &devname, unsigned int baud_rate,
-              boost::asio::serial_port_base::parity opt_parity =
-                  boost::asio::serial_port_base::parity(
-                      boost::asio::serial_port_base::parity::none),
-              boost::asio::serial_port_base::character_size opt_csize =
-                  boost::asio::serial_port_base::character_size(8),
-              boost::asio::serial_port_base::flow_control opt_flow =
-                  boost::asio::serial_port_base::flow_control(
-                      boost::asio::serial_port_base::flow_control::none),
-              boost::asio::serial_port_base::stop_bits opt_stop =
-                  boost::asio::serial_port_base::stop_bits(
-                      boost::asio::serial_port_base::stop_bits::one));
+    Serial(boost::asio::io_context &io_context, const std::string &devname,
+           unsigned int baud_rate,
+           serial_port_base::parity opt_parity =
+               serial_port_base::parity(serial_port_base::parity::none),
+           serial_port_base::character_size opt_csize =
+               serial_port_base::character_size(8),
+           serial_port_base::flow_control opt_flow =
+               serial_port_base::flow_control(
+                   serial_port_base::flow_control::none),
+           serial_port_base::stop_bits opt_stop =
+               serial_port_base::stop_bits(serial_port_base::stop_bits::one));
 
     /**
      * Opens a serial device from a message content.
@@ -76,13 +51,13 @@ class Serial : private boost::noncopyable {
      * serial device
      */
     static Serial *
-    fromMessage(const std::string &messageContent, unsigned int baud_rate,
-                boost::asio::serial_port_base::parity opt_parity =
-                    boost::asio::serial_port_base::parity(
-                        boost::asio::serial_port_base::parity::none),
-                boost::asio::serial_port_base::character_size opt_csize =
-                    boost::asio::serial_port_base::character_size(8),
-                boost::asio::serial_port_base::flow_control opt_flow =
+    fromMessage(boost::asio::io_context &io_context,
+                const std::string &messageContent, unsigned int baud_rate,
+                serial_port_base::parity opt_parity =
+                    serial_port_base::parity(serial_port_base::parity::none),
+                serial_port_base::character_size opt_csize =
+                    serial_port_base::character_size(8),
+                serial_port_base::flow_control opt_flow =
                     boost::asio::serial_port_base::flow_control(
                         boost::asio::serial_port_base::flow_control::none),
                 boost::asio::serial_port_base::stop_bits opt_stop =
@@ -180,28 +155,15 @@ class Serial : private boost::noncopyable {
      */
     void doClose();
 
-    std::shared_ptr<SerialImpl> pimpl;
-
     /**
      * To allow derived classes to report errors
      * \param e error status
      */
     void setErrorStatus(bool e);
 
-    /**
-     * To allow derived classes to set a read callback
-     */
-    void
-    setReadCallback(const std::function<void(const char *, size_t)> &callback);
-
-    /**
-     * To unregister the read callback in the derived class destructor so it
-     * does not get called after the derived class destructor but before the
-     * base class destructor
-     */
-    void clearReadCallback();
-
     static std::vector<std::string> getAvailablePorts();
+
+    std::shared_ptr<SerialImpl> pimpl;
 };
 
 #endif

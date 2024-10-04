@@ -18,15 +18,15 @@
 #include <IOKit/serial/IOSerialKeys.h>
 #endif
 
-using namespace std;
 using namespace boost;
 
 class SerialImpl : private boost::noncopyable {
   public:
-    SerialImpl()
-        : io(), port(io), backgroundThread(), open(false), error(false) {}
+    SerialImpl(boost::asio::io_context &io_context)
+        : ioc(io_context), port(io_context), backgroundThread(), open(false),
+          error(false) {}
 
-    boost::asio::io_service io;    ///< Io service object
+    boost::asio::io_context &ioc;  ///< Io service object
     boost::asio::serial_port port; ///< Serial port object
     std::thread backgroundThread;  ///< Thread that runs read/write operations
     bool open;                     ///< True if port open
@@ -44,25 +44,13 @@ class SerialImpl : private boost::noncopyable {
     std::function<void(const char *, size_t)> callback;
 };
 
-Serial::Serial() : pimpl(new SerialImpl) {}
-
-Serial::Serial(const std::string &devname, unsigned int baud_rate,
+Serial::Serial(asio::io_context &io_context, const std::string &devname,
+               unsigned int baud_rate,
                asio::serial_port_base::parity opt_parity,
                asio::serial_port_base::character_size opt_csize,
                asio::serial_port_base::flow_control opt_flow,
                asio::serial_port_base::stop_bits opt_stop)
-    : pimpl(new SerialImpl) {
-    open(devname, baud_rate, opt_parity, opt_csize, opt_flow, opt_stop);
-}
-
-void Serial::open(const std::string &devname, unsigned int baud_rate,
-                  asio::serial_port_base::parity opt_parity,
-                  asio::serial_port_base::character_size opt_csize,
-                  asio::serial_port_base::flow_control opt_flow,
-                  asio::serial_port_base::stop_bits opt_stop) {
-    if (isOpen())
-        close();
-
+    : pimpl(new SerialImpl(io_context)) {
     setErrorStatus(true); // If an exception is thrown, error_ remains true
     pimpl->port.open(devname);
     pimpl->port.set_option(asio::serial_port_base::baud_rate(baud_rate));
@@ -72,9 +60,9 @@ void Serial::open(const std::string &devname, unsigned int baud_rate,
     pimpl->port.set_option(opt_stop);
 
     // This gives some work to the io_service before it is started
-    pimpl->io.post(boost::bind(&Serial::doRead, this));
+    pimpl->ioc.post(boost::bind(&Serial::doRead, this));
 
-    thread t(boost::bind(&asio::io_service::run, &pimpl->io));
+    std::thread t(boost::bind(&asio::io_service::run, &pimpl->ioc));
     pimpl->backgroundThread.swap(t);
     setErrorStatus(false); // If we get here, no error
     pimpl->open = true;    // Port is now open
@@ -83,7 +71,7 @@ void Serial::open(const std::string &devname, unsigned int baud_rate,
 bool Serial::isOpen() const { return pimpl->open; }
 
 bool Serial::errorStatus() const {
-    lock_guard<mutex> l(pimpl->errorMutex);
+    std::lock_guard<std::mutex> l(pimpl->errorMutex);
     return pimpl->error;
 }
 
@@ -92,9 +80,9 @@ void Serial::close() {
         return;
 
     pimpl->open = false;
-    pimpl->io.post(boost::bind(&Serial::doClose, this));
+    pimpl->ioc.post(boost::bind(&Serial::doClose, this));
     pimpl->backgroundThread.join();
-    pimpl->io.reset();
+    pimpl->ioc.reset();
     if (errorStatus()) {
         throw(boost::system::system_error(boost::system::error_code(),
                                           "Error while closing the device"));
@@ -103,27 +91,27 @@ void Serial::close() {
 
 void Serial::write(const char *data, size_t size) {
     {
-        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        std::lock_guard<std::mutex> l(pimpl->writeQueueMutex);
         pimpl->writeQueue.insert(pimpl->writeQueue.end(), data, data + size);
     }
-    pimpl->io.post(boost::bind(&Serial::doWrite, this));
+    pimpl->ioc.post(boost::bind(&Serial::doWrite, this));
 }
 
 void Serial::write(const std::vector<char> &data) {
     {
-        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        std::lock_guard<std::mutex> l(pimpl->writeQueueMutex);
         pimpl->writeQueue.insert(pimpl->writeQueue.end(), data.begin(),
                                  data.end());
     }
-    pimpl->io.post(boost::bind(&Serial::doWrite, this));
+    pimpl->ioc.post(boost::bind(&Serial::doWrite, this));
 }
 
 void Serial::writeString(const std::string &s) {
     {
-        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        std::lock_guard<std::mutex> l(pimpl->writeQueueMutex);
         pimpl->writeQueue.insert(pimpl->writeQueue.end(), s.begin(), s.end());
     }
-    pimpl->io.post(boost::bind(&Serial::doWrite, this));
+    pimpl->ioc.post(boost::bind(&Serial::doWrite, this));
 }
 
 Serial::~Serial() {
@@ -170,7 +158,7 @@ void Serial::readEnd(const boost::system::error_code &error,
 void Serial::doWrite() {
     // If a write operation is already in progress, do nothing
     if (pimpl->writeBuffer == 0) {
-        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        std::lock_guard<std::mutex> l(pimpl->writeQueueMutex);
         pimpl->writeBufferSize = pimpl->writeQueue.size();
         pimpl->writeBuffer.reset(new char[pimpl->writeQueue.size()]);
         copy(pimpl->writeQueue.begin(), pimpl->writeQueue.end(),
@@ -185,7 +173,7 @@ void Serial::doWrite() {
 
 void Serial::writeEnd(const boost::system::error_code &error) {
     if (!error) {
-        lock_guard<mutex> l(pimpl->writeQueueMutex);
+        std::lock_guard<std::mutex> l(pimpl->writeQueueMutex);
         if (pimpl->writeQueue.empty()) {
             pimpl->writeBuffer.reset();
             pimpl->writeBufferSize = 0;
@@ -218,43 +206,28 @@ void Serial::doClose() {
 }
 
 void Serial::setErrorStatus(bool e) {
-    lock_guard<mutex> l(pimpl->errorMutex);
+    std::lock_guard<std::mutex> l(pimpl->errorMutex);
     pimpl->error = e;
 }
 
-void Serial::setReadCallback(
+void Serial::setCallback(
     const std::function<void(const char *, size_t)> &callback) {
     pimpl->callback = callback;
 }
 
-void Serial::clearReadCallback() {
+void Serial::clearCallback() {
     std::function<void(const char *, size_t)> empty;
     pimpl->callback.swap(empty);
 }
 
-Serial::Serial() : Serial() {}
-
-Serial::Serial(const std::string &devname, unsigned int baud_rate,
-               asio::serial_port_base::parity opt_parity,
-               asio::serial_port_base::character_size opt_csize,
-               asio::serial_port_base::flow_control opt_flow,
-               asio::serial_port_base::stop_bits opt_stop)
-    : Serial(devname, baud_rate, opt_parity, opt_csize, opt_flow, opt_stop) {}
-
-void Serial::setCallback(
-    const std::function<void(const char *, size_t)> &callback) {
-    setReadCallback(callback);
-}
-
-void Serial::clearCallback() { clearReadCallback(); }
-
-Serial *Serial::fromMessage(const std::string &messageContent,
+Serial *Serial::fromMessage(boost::asio::io_context &io_context,
+                            const std::string &messageContent,
                             unsigned int baud_rate,
                             asio::serial_port_base::parity opt_parity,
                             asio::serial_port_base::character_size opt_csize,
                             asio::serial_port_base::flow_control opt_flow,
                             asio::serial_port_base::stop_bits opt_stop) {
-    std::vector<thread> threads;
+    std::vector<std::thread> threads;
     std::mutex mutex;
     Serial *foundSerial;
     bool success = false;
@@ -272,14 +245,15 @@ Serial *Serial::fromMessage(const std::string &messageContent,
     for (const auto &port : availablePorts) {
         threads.emplace_back([&, port]() {
             try {
-                Serial *serial = new Serial(port, baud_rate, opt_parity,
-                                            opt_csize, opt_flow, opt_stop);
+                Serial *serial =
+                    new Serial(io_context, port, baud_rate, opt_parity,
+                               opt_csize, opt_flow, opt_stop);
                 serial->setCallback([&serial, &success, &foundSerial,
                                      &messageContent, &mutex,
                                      &port](const char *data, size_t size) {
                     std::string msg(data, size);
                     if (msg.find(messageContent) != std::string::npos) {
-                        lock_guard<std::mutex> lock(mutex);
+                        std::lock_guard<std::mutex> lock(mutex);
                         std::cout << "Found serial port " << port
                                   << " with message: " << messageContent
                                   << std::endl;
