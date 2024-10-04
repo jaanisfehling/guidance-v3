@@ -5,11 +5,13 @@
 #include "clients/odometer.hpp"
 #include "navigation_state.hpp"
 #include "server/websocket_state.hpp"
+#include <boost/asio.hpp>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
 
 class IMU {
   public:
-    IMU(boost::shared_ptr<NavigationState> const &nav_state,
+    IMU(boost::asio::io_context &io_context,
+        boost::shared_ptr<NavigationState> const &nav_state,
         boost::shared_ptr<websocket_state> const &ws_state,
         boost::shared_ptr<Odometer> const &odometer,
         boost::shared_ptr<Antenna> const &antenna);
@@ -18,6 +20,7 @@ class IMU {
     void mock_run(std::string);
 
   private:
+    boost::asio::io_context &io_context;
     boost::shared_ptr<websocket_state> ws_state;
     boost::shared_ptr<NavigationState> nav_state;
     boost::shared_ptr<Odometer> odometer;
@@ -29,8 +32,8 @@ class IMU {
     std::string gnss_port;
 
     void receive_nav_data();
-    void send_odometer();
-    void send_gnss();
+    void send_odometer_data();
+    void send_gnss_data();
     void on_frame();
 };
 

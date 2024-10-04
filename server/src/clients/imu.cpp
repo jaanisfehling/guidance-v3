@@ -1,24 +1,16 @@
 #include "clients/imu.hpp"
-#include "imu_state.hpp"
 #include "utils.hpp"
-#include <array>
-#include <boost/asio.hpp>
-#include <boost/json.hpp>
-#include <format>
+#include <clients/tcp.hpp>
 #include <fstream>
-#include <iomanip>
 #include <iostream>
-#include <limits>
-#include <list>
 #include <string>
 
-using boost::asio::ip::tcp;
-using namespace boost::json;
-
-IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
+IMU::IMU(boost::asio::io_context &io_context,
+         boost::shared_ptr<NavigationState> const &nav_state,
          boost::shared_ptr<websocket_state> const &ws_state,
          boost::shared_ptr<Odometer> const &odometer,
-         boost::shared_ptr<Antenna> const &antenna) {
+         boost::shared_ptr<Antenna> const &antenna)
+    : io_context(io_context) {
     this->nav_state = nav_state;
     this->ws_state = ws_state;
     this->odometer = odometer;
@@ -40,48 +32,36 @@ void IMU::on_frame() {
 
 void IMU::run() {
     receive_nav_data();
-    send_odometer();
-    send_gnss();
+    send_odometer_data();
+    send_gnss_data();
 }
 
 void IMU::receive_nav_data() {
-    std::thread thread([this]() {
-        boost::asio::io_service io;
-        std::cout << "Resolving TCP server " << imu_host << " on port "
-                  << nav_data_port << std::endl;
-        tcp::resolver resolver(io);
-        tcp::resolver::query query(tcp::v4(), imu_host, nav_data_port);
-        tcp::resolver::iterator iterator = resolver.resolve(query);
-        std::array<uint8_t, 9000> buffer;
+    TCP client(io_context, imu_host, nav_data_port);
 
+    client.setOnConnectCallback(
+        [this]() { nav_state->set_imu_connection_status(1); });
+    client.setOnReceiveCallback([this](const std::vector<uint8_t> &data) {
+        decoder.addNewData(data);
+        while (decoder.parseNextFrame()) {
+            on_frame();
+        }
+    });
+    client.setOnDisconnectCallback(
+        [this]() { nav_state->set_imu_connection_status(3); });
+
+    nav_state->set_imu_connection_status(0);
+    client.connect();
+}
+
+void IMU::send_odometer_data() {
+    TCP client(io_context, imu_host, odometer_port);
+
+    std::thread thread([this, &client]() {
         while (true) {
-            tcp::socket socket{io};
-            std::cout << "Connecting to IMU server " << imu_host << " on port "
-                      << nav_data_port << std::endl;
-            nav_state->set_imu_connection_status(0);
-
-            try {
-                boost::asio::connect(socket, iterator);
-                nav_state->set_imu_connection_status(1);
-                std::cout << "Successfully connected" << std::endl;
-
-                while (true) {
-                    const auto bytesRead =
-                        socket.read_some(boost::asio::buffer(buffer));
-                    decoder.addNewData(buffer.data(), bytesRead);
-                    while (decoder.parseNextFrame()) {
-                        on_frame();
-                    }
-                }
-            } catch (const boost::system::system_error &e) {
-                std::cerr << "Connection error: " << e.what() << '\n';
-            } catch (const std::runtime_error &e) {
-                std::cerr << "Parser error: " << e.what() << '\n';
-            }
-
-            nav_state->set_imu_connection_status(3);
-            std::cout << "Reconnecting to IMU in 5 seconds...\n";
-            std::this_thread::sleep_for(std::chrono::seconds(5));
+            client.send("");
+            // TODO: Calculate pulses per second and assemble NMEA Frame
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
     });
     thread.detach();

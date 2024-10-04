@@ -39,6 +39,7 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/serial.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/tcp.cpp
     ${PROJECT_SOURCE_DIR}/src/server/http_session.cpp
     ${PROJECT_SOURCE_DIR}/src/server/listener.cpp
     ${PROJECT_SOURCE_DIR}/src/server/websocket_session.cpp
