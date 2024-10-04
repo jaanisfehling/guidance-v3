@@ -65,7 +65,20 @@ void IMU::send_odometer_data() {
     thread.detach();
 }
 
-void IMU::send_gnss_data() {}
+void IMU::send_gnss_data() {
+    if (antenna == nullptr) {
+        return;
+    }
+
+    TCP client(io_context, imu_host, gnss_port);
+
+    antenna->setCallback([&client](const char *data, size_t size) {
+        std::string msg(data, size);
+        if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
+            client.send(msg);
+        }
+    });
+}
 
 void IMU::mock_run(std::string filepath) {
     std::thread thread([this, filepath]() {
