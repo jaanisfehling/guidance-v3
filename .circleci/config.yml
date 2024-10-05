@@ -27,6 +27,7 @@ jobs:
       - run:
           name: Build and run unit tests
           command: |
+            cd server
             mkdir build
             cd build
             cmake ..
