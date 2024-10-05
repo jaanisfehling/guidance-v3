@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-find_package(Boost 1.82.0 COMPONENTS thread REQUIRED)
+find_package(Boost 1.82.0 REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 
 find_package(SQLite3 REQUIRED)
@@ -51,7 +51,6 @@ add_library(NavigationServerLib
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
 target_link_libraries(NavigationServerLib GeographicLib)
 target_link_libraries(NavigationServerLib ${SQLite3_LIBRARIES})
-target_link_libraries(NavigationServerLib Boost::thread)
 if(APPLE)
   target_link_libraries(NavigationServerLib
   "-framework Foundation"
@@ -61,3 +60,13 @@ endif()
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)
+
+
+# Unit testing
+enable_testing()
+add_executable(test_utils
+    ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
+)
+target_link_libraries(test_utils NavigationServerLib)
+
+add_test(Name test_utils COMMAND test_utils)

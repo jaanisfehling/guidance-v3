@@ -14,7 +14,7 @@ WORKDIR /app
 
 COPY ./server .
 
-RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev boost-thread
+RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev
 RUN rm -rf build && mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF .. && make
 
 
@@ -22,7 +22,7 @@ FROM alpine:3.20
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-thread
+RUN apk update && apk add --no-cache libstdc++ sqlite-libs
 
 COPY --from=vite-builder /app/dist www/
 COPY --from=cpp-builder /app/build/NavigationServerExec .

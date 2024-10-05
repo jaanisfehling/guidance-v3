@@ -1,7 +1,7 @@
 version: 2.1
 
 jobs:
-  lint:
+  format:
     docker:
       - image: cimg/base:stable
     steps:
@@ -14,6 +14,24 @@ jobs:
           name: Run clang-format
           command: |
             find server/ -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format --dry-run --Werror -style=file
+
+  unit-test:
+    docker:
+      - image: alpine:3.20
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: |
+            apk update && apk add g++ cmake make git boost-dev sqlite-dev
+      - run:
+          name: Build and run unit tests
+          command: |
+            mkdir build
+            cd build
+            cmake ..
+            make
+            ctest
 
   build-and-push:
     machine:
@@ -42,7 +60,7 @@ jobs:
               docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
             fi
 
-  test:
+  mock-run:
     machine:
       image: ubuntu-2204:current
     resource_class: arm.medium
@@ -63,10 +81,13 @@ jobs:
 
 workflows:
   version: 2
+  lint:
+    jobs:
+      - format
   build-test:
     jobs:
-      - lint
+      - unit-test
       - build-and-push
-      - test:
+      - mock-run:
           requires:
             - build-and-push
