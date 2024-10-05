@@ -67,7 +67,7 @@ char *Odometer::find_device() {
 }
 #endif
 
-void run() {
+void Odometer::run() {
 #ifdef __linux__
     std::thread thread([this]() {
         struct input_event ie;
