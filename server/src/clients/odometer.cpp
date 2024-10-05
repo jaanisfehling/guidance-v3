@@ -74,29 +74,29 @@ void Odometer::run() {
             struct input_event ie;
             while (true) {
                 if (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
-                    if (ie.type == EV_ABS && ie.code == ABS_X) {
-                        steps.store(ie.value);
+                    if (ie.type == EV_REL && ie.code == REL_X) {
+                        steps.fetch_add(ie.value);
                     }
                 }
-            }
-        });
-        thread.detach();
+            });
+            thread.detach();
     }
 #endif
-}
+    }
 
-int Odometer::total_steps() { return steps.load(); }
+    int Odometer::total_steps() { return steps.load(); }
 
-std::tuple<float, int> Odometer::total_distance() {
-    int steps = total_steps();
-    return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
-            steps};
-}
+    std::tuple<float, int> Odometer::total_distance() {
+        int steps = total_steps();
+        return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
+                steps};
+    }
 
-std::tuple<float, float, int> Odometer::distance_since(int total_steps_before) {
-    int steps = total_steps();
-    return {(steps - total_steps_before) * M_PI * diameter_in_mm /
-                pulses_per_revolution / 1000,
-            steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
-            steps};
-}
+    std::tuple<float, float, int> Odometer::distance_since(
+        int total_steps_before) {
+        int steps = total_steps();
+        return {(steps - total_steps_before) * M_PI * diameter_in_mm /
+                    pulses_per_revolution / 1000,
+                steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
+                steps};
+    }
