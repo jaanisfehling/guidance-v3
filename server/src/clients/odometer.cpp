@@ -8,6 +8,7 @@
 #include <linux/input.h>
 #include <unistd.h>
 #endif
+#include <thread>
 
 Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->diameter_in_mm = diameter_in_mm;
@@ -66,20 +67,33 @@ char *Odometer::find_device() {
 }
 #endif
 
-int Odometer::total_steps() {
+void run() {
 #ifdef __linux__
-    input_event ie;
-    // Read events until we get an ABS_X event
-    while (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
-        if (ie.type == EV_ABS && ie.code == ABS_X) {
-            return ie.value;
+    std::thread thread({this}() {
+        struct input_event ie;
+        while (true) {
+            if (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
+                if (ie.type == EV_ABS && ie.code == ABS_X) {
+                    steps.store(ie.value);
+                }
+            }
         }
-    }
-    return 0;
-#else
-    return 0;
+    });
+    thread.detach();
 #endif
 }
+
+void Odometer::mock_run() {
+    std::thread thread([this]() {
+        while (true) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            steps.fetch_add(pulses_per_revolution / 100);
+        }
+    });
+    thread.detach();
+}
+
+int Odometer::total_steps() { return steps.load(); }
 
 std::tuple<float, int> Odometer::total_distance() {
     int steps = total_steps();

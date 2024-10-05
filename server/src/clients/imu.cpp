@@ -80,6 +80,7 @@ void IMU::send_odometer_data() {
             next += interval;
         }
     });
+    thread.detach();
 }
 
 void IMU::send_gnss_data() {
