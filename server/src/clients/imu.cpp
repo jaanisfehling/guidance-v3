@@ -60,21 +60,26 @@ void IMU::send_odometer_data() {
     auto [_, steps_last] = odometer->total_distance();
     auto interval = std::chrono::milliseconds(500);
     auto next = std::chrono::steady_clock::now() + interval;
-    while (true) {
-        std::this_thread::sleep_until(next);
 
-        auto [_, __, steps_total] = odometer->distance_since(steps_last);
-        int steps_per_sec = (steps_total - steps_last) / 2.0;
+    std::thread thread([this, &client, steps_last, &interval, &next]() {
+        while (true) {
+            std::this_thread::sleep_until(next);
 
-        // Build NMEA Frame
-        std::string c = (steps_per_sec >= 0) ? "+" : "";
-        std::string sentence =
-            "YDXDR,ODO,1," + c + std::to_string(steps_per_sec);
-        std::string checksum = nmea_checksum(sentence);
-        sentence = "$" + sentence + "*" + checksum + "\r\n";
+            auto [_, __, steps_total] = odometer->distance_since(steps_last);
+            int steps_per_sec = (steps_total - steps_last) / 2.0;
 
-        client.send(sentence);
-    }
+            // Build NMEA Frame
+            std::string c = (steps_per_sec >= 0) ? "+" : "";
+            std::string sentence =
+                "YDXDR,ODO,1," + c + std::to_string(steps_per_sec);
+            std::string checksum = nmea_checksum(sentence);
+            sentence = "$" + sentence + "*" + checksum + "\r\n";
+
+            client.send(sentence);
+
+            next += interval;
+        }
+    });
 }
 
 void IMU::send_gnss_data() {
