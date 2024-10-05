@@ -85,9 +85,11 @@ workflows:
   lint:
     jobs:
       - format
-  build-test:
+  test:
     jobs:
       - unit-test
+  build:
+    jobs:
       - build-and-push
       - mock-run:
           requires:
