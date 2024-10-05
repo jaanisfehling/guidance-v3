@@ -69,28 +69,20 @@ char *Odometer::find_device() {
 
 void Odometer::run() {
 #ifdef __linux__
-    std::thread thread([this]() {
-        struct input_event ie;
-        while (true) {
-            if (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
-                if (ie.type == EV_ABS && ie.code == ABS_X) {
-                    steps.store(ie.value);
+    if (fd != -1) {
+        std::thread thread([this]() {
+            struct input_event ie;
+            while (true) {
+                if (read(fd, &ie, sizeof(input_event)) == sizeof(input_event)) {
+                    if (ie.type == EV_ABS && ie.code == ABS_X) {
+                        steps.store(ie.value);
+                    }
                 }
             }
-        }
-    });
-    thread.detach();
+        });
+        thread.detach();
+    }
 #endif
-}
-
-void Odometer::mock_run() {
-    std::thread thread([this]() {
-        while (true) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            steps.fetch_add(pulses_per_revolution / 100);
-        }
-    });
-    thread.detach();
 }
 
 int Odometer::total_steps() { return steps.load(); }
