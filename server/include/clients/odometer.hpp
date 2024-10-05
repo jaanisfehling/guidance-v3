@@ -21,7 +21,7 @@ class Odometer {
 
     std::tuple<float, int> total_distance(); // distance in m, total steps
     std::tuple<float, float, int>
-    distance_since(int total_steps_before); // distance since n m, total
+    distance_since(int total_steps_before); // distance since in m, total
                                             // distance, total steps
 };
 
