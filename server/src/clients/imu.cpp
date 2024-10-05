@@ -113,6 +113,9 @@ void IMU::mock_run(std::string filepath) {
                                          std::chrono::system_clock::now()) +
                                  ": Received frame, sleeping 1 second"
                           << std::endl;
+                auto [total_dist, _] = odometer->total_distance();
+                std::cout << "Total odometer distance: " << total_dist << " m"
+                          << std::endl;
 
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
