@@ -1,6 +1,7 @@
 #include "utils.hpp"
 #include <format>
 #include <iostream>
+#include <stdint.h>
 
 std::string getenv_default(const std::string &key,
                            const std::string &default_value) {
