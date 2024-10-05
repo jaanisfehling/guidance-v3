@@ -1,6 +1,7 @@
 #ifndef ODOMETER_HPP
 #define ODOMETER_HPP
 
+#include <string>
 #include <tuple>
 
 class Odometer {
@@ -10,6 +11,9 @@ class Odometer {
     int fd;
 
     int total_steps();
+#ifdef __linux__
+    static char *find_device();
+#endif
 
   public:
     Odometer(float diameter_in_mm, int pulses_per_revolution);

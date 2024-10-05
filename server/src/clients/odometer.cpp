@@ -2,6 +2,8 @@
 #include <cmath>
 #include <iostream>
 #ifdef __linux__
+#include <cstring>
+#include <dirent.h>
 #include <fcntl.h>
 #include <linux/input.h>
 #include <unistd.h>
@@ -11,7 +13,7 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->diameter_in_mm = diameter_in_mm;
     this->pulses_per_revolution = pulses_per_revolution;
 #ifdef __linux__
-    const char *device = "/dev/input/event6";
+    const char *device = find_device();
     fd = open(device, O_RDONLY);
     if (fd == -1) {
         std::cerr << "Failed to open odometer at " << device << std::endl;
@@ -26,6 +28,38 @@ Odometer::~Odometer() {
     }
 #endif
 }
+
+#ifdef __linux__
+char *Odometer::find_device() {
+    DIR *dir;
+    struct dirent *ent;
+    static char devicePath[256]; // Static to ensure it remains valid after
+                                 // function returns
+    dir = opendir("/dev/input");
+    if (dir != NULL) {
+        while ((ent = readdir(dir)) != NULL) {
+            if (strncmp(ent->d_name, "event", 5) == 0) {
+                snprintf(devicePath, sizeof(devicePath), "/dev/input/%s",
+                         ent->d_name);
+                int fd = open(devicePath, O_RDONLY);
+                if (fd == -1)
+                    continue;
+
+                char name[256] = "Unknown";
+                ioctl(fd, EVIOCGNAME(sizeof(name)), name);
+                close(fd);
+
+                if (strstr(name, "rotary") != NULL) {
+                    closedir(dir);
+                    return devicePath;
+                }
+            }
+        }
+        closedir(dir);
+    }
+    return NULL;
+}
+#endif
 
 int Odometer::total_steps() {
 #ifdef __linux__
