@@ -14,6 +14,11 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->pulses_per_revolution = pulses_per_revolution;
 #ifdef __linux__
     const char *device = find_device();
+    if (device == NULL) {
+        std::cerr << "Failed to find odometer device" << std::endl;
+        return;
+    }
+    std::cout << "Found odometer at " << device << std::endl;
     fd = open(device, O_RDONLY);
     if (fd == -1) {
         std::cerr << "Failed to open odometer at " << device << std::endl;
