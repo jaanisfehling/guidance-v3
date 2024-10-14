@@ -33,7 +33,7 @@ class NavigationState {
                     boost::shared_ptr<Odometer> const &odometer);
     void on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav);
     void dead_reckoning(IMUState &previous);
-    void ins();
+    void ins(IMUState &previous);
     void set_imu_connection_status(int status);
     std::string state_update_message();
     std::string imu_connection_status_message();

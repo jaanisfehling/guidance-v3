@@ -22,10 +22,10 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
         start = current;
     } else {
         // AHRS/Dead reckoning
-        if (!previous.is_null()) {
+        if (!previous.is_null() && !target.is_null()) {
             dead_reckoning(previous);
         }
-        ins();
+        ins(previous);
     }
 
     std::string msg = state_update_message();
@@ -39,7 +39,8 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     current.dead_reckoning(previous, distance_since_previous_state, start);
     total_steps_on_previous_state = total_steps;
 
-    current.set_ahrs_horizontal_deviation(start, total_distance);
+    current.set_ahrs_horizontal_deviation(target, previous,
+                                          distance_since_previous_state);
 
     auto now = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
@@ -51,15 +52,20 @@ void NavigationState::dead_reckoning(IMUState &previous) {
             .count(); // m/s
 }
 
-void NavigationState::ins() {
+void NavigationState::ins(IMUState &previous) {
     current.set_tunneled_distance(start);
     if (target.is_null()) {
         std::cout << "Setting default target position to 100m ahead\n";
         target = IMUState(start, 100, start.heading, 0);
-        target_tunnel_heading = start.calculate_target_tunnel_heading(target);
+        // the optimal heading
+        target_tunnel_heading =
+            previous.calculate_target_tunnel_heading(target);
     } else {
         current.set_remaining_distance(target);
-        current.set_horizontal_deviation(start, target_tunnel_heading);
+        target_tunnel_heading =
+            previous.calculate_target_tunnel_heading(target);
+        // h dev from the optimal point that could be reached
+        current.set_horizontal_deviation(previous, target_tunnel_heading);
     }
 }
 

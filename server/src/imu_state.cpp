@@ -78,12 +78,16 @@ double IMUState::calculate_target_tunnel_heading(IMUState &target) {
 
 // TODO: Calculate distance to trajectory and not to the last point on
 // trajectory Calculate distance from current point to point on optimal path
-void IMUState::set_horizontal_deviation(IMUState &start,
-                                        double target_tunnel_heading) {
+void IMUState::set_horizontal_deviation(IMUState &prev,
+                                        double prev_optimal_heading) {
     // Calculate point on optimal path with current distance
     double optimal_lat, optimal_lon, optimal_azi;
-    Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading,
-                             distance, optimal_lat, optimal_lon, optimal_azi);
+    // instaed of calculating the optimal point from the start, calculate the
+    // optimal point from the PREVIOUS State
+
+    Geodesic::WGS84().Direct(prev.lat, prev.lon, prev_optimal_heading, distance,
+                             optimal_lat, optimal_lon, optimal_azi);
+
     optimal_azi = to_0_360_range(optimal_azi);
 
     // Calcuate distance between optimal point and current point (and save in
@@ -123,22 +127,29 @@ void IMUState::dead_reckoning(IMUState &previous,
     ahrs_z = previous.ahrs_z + delta_z;
 }
 
-void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
-                                             float distance_total) {
-    // Calculate horizontal deviation
-    float start_heading_rad = to_radians(start.heading);
-    float start_pitch_rad = to_radians(start.pitch);
+void IMUState::set_ahrs_horizontal_deviation(
+    IMUState &target, IMUState &previous, float distance_since_previous_state) {
+    // target: the end desired destination
+    // previous: the last state of the TBM
+    // distance_since_previous_state
 
-    // TODO: this is BS
-    // Gerade zwischen startpunkt und endpunkt ermittlen
-    // Distanz zu gerade bestimmen
-    // distance_total rausschmeißen, stattdessen referenz zum endpunkt
-    float target_x = start.ahrs_x + distance_total * cos(start_heading_rad) *
-                                        cos(start_pitch_rad);
-    float target_y = start.ahrs_y + distance_total * sin(start_heading_rad) *
-                                        cos(start_pitch_rad);
+    previous.set_ahrs_remaining_distance(target);
+    float prop = distance_since_previous_state / previous.distance_remaining;
 
-    ahrs_h_dev = sqrt(pow(target_x - ahrs_x, 2) + pow(target_y - ahrs_y, 2));
+    double optimal_x, optimal_y, optimal_z;
+    optimal_x = previous.ahrs_x + (target.ahrs_x - previous.ahrs_x) * prop;
+    optimal_y = previous.ahrs_y + (target.ahrs_y - previous.ahrs_y) * prop;
+    optimal_z = previous.ahrs_z + (target.ahrs_z - previous.ahrs_z) * prop;
+
+    ahrs_h_dev =
+        sqrt(pow(optimal_x - ahrs_x, 2) +
+             pow(optimal_y - ahrs_y,
+                 2)); //+ pow(optimal_z - ahrs_z, 2)); bc horizontal deviation
+}
+void IMUState::set_ahrs_remaining_distance(IMUState &target) {
+    distance_remaining = sqrt(
+        pow(target.ahrs_x - ahrs_x, 2) +
+        pow(target.ahrs_y - ahrs_y, 2)); //+pow(target.ahrs_z -ahrs_z , 2));
 }
 
 float IMUState::to_0_360_range(float degrees) {

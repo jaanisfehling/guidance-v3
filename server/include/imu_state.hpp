@@ -38,11 +38,12 @@ class IMUState {
     void set_tunneled_distance(IMUState &start);
     void set_remaining_distance(IMUState &target);
     double calculate_target_tunnel_heading(IMUState &target);
-    void set_horizontal_deviation(IMUState &start,
-                                  double target_tunnel_heading);
+    void set_horizontal_deviation(IMUState &prev, double prev_optimal_heading);
     void dead_reckoning(IMUState &previous, float distance_since_previous_state,
                         IMUState &start);
-    void set_ahrs_horizontal_deviation(IMUState &start, float distance_total);
+    void set_ahrs_horizontal_deviation(IMUState &target, IMUState &previous,
+                                       float distance_since_previous_state);
+    void set_ahrs_remaining_distance(IMUState &target);
 
   private:
     static float to_0_360_range(float degrees);
@@ -91,7 +92,11 @@ IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
     state.ahrs_x = obj.at("ahrs_x").as_double();
     state.ahrs_y = obj.at("ahrs_y").as_double();
     state.ahrs_z = obj.at("ahrs_z").as_double();
-    state.ahrs_h_dev = obj.at("ahrs_h_dev").as_double();
+    if (obj.at("ahrs_h_dev").is_null()) {
+        state.ahrs_h_dev = 0.0f; // Set a default value for null
+    } else {
+        state.ahrs_h_dev = obj.at("ahrs_h_dev").as_double();
+    }
     state.ahrs_speed = obj.at("ahrs_speed").as_double();
     return state;
 }
