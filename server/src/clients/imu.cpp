@@ -63,9 +63,6 @@ void IMU::send_odometer_data() {
     odometer_client = std::make_unique<TCP>(ioc, imu_host, odometer_port);
     odometer_client->connect();
 
-    std::thread ioc_thread([this]() { ioc.run(); });
-    ioc_thread.detach();
-
     std::thread thread([this]() {
         auto [_, steps_last] = odometer->total_distance();
         auto interval = std::chrono::milliseconds(1000);
@@ -91,6 +88,9 @@ void IMU::send_odometer_data() {
         }
     });
     thread.detach();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 }
 
 void IMU::send_gnss_data() {
@@ -100,16 +100,19 @@ void IMU::send_gnss_data() {
     antenna_client = std::make_unique<TCP>(ioc, imu_host, antenna_port);
     antenna_client->connect();
 
+    std::thread thread([this] {
+        antenna->setCallback([this](const char *data, size_t size) {
+            std::string msg(data, size);
+            if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
+                std::cout << "Antenna: " << msg << std::endl;
+                antenna_client->send(msg);
+            }
+        });
+    });
+    thread.detach();
+
     std::thread ioc_thread([this]() { ioc.run(); });
     ioc_thread.detach();
-
-    antenna->setCallback([this](const char *data, size_t size) {
-        std::string msg(data, size);
-        if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
-            std::cout << "Antenna: " << msg << std::endl;
-            antenna_client->send(msg);
-        }
-    });
 }
 
 void IMU::mock_run(std::string filepath) {
