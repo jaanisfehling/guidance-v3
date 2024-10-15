@@ -11,16 +11,13 @@ int main(int argc, char **argv) {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
 
-    boost::asio::io_context server_ioc;
-    boost::asio::io_context clients_ioc;
-    boost::asio::io_context serial_ioc;
-
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
     odometer->run();
 
     // Find the GNSS Antenna
+    boost::asio::io_context serial_ioc;
     Serial *antenna = Serial::fromMessage(serial_ioc, "GNGGA", 9600);
 
     // Create the shared states
@@ -31,7 +28,7 @@ int main(int argc, char **argv) {
 
     // Connect to the IMU
     std::unique_ptr<IMU> const &imu =
-        std::make_unique<IMU>(clients_ioc, nav_state, odometer, antenna);
+        std::make_unique<IMU>(nav_state, odometer, antenna);
     if (mock_run_path.empty()) {
         imu->run();
     } else {
@@ -44,6 +41,7 @@ int main(int argc, char **argv) {
     auto const threads = 1;
 
     // Create and launch a listening port
+    boost::asio::io_context server_ioc;
     boost::make_shared<listener>(server_ioc, tcp::endpoint{address, port},
                                  ws_state, nav_state)
         ->run();

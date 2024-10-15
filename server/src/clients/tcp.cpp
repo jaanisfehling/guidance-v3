@@ -47,9 +47,7 @@ void TCP::send(const std::string &message) {
     boost::asio::async_write(
         socket_, boost::asio::buffer(message),
         [this](boost::system::error_code ec, std::size_t /*length*/) {
-            if (!ec) {
-                std::cout << "Message sent" << std::endl;
-            } else {
+            if (ec) {
                 std::cerr << "(" + host_ + ", " + port_ + ") " + "Send failed: "
                           << ec.message() << std::endl;
                 connected_ = false;

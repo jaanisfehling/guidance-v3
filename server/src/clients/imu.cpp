@@ -6,10 +6,8 @@
 #include <string>
 #include <thread>
 
-IMU::IMU(boost::asio::io_context &io_context,
-         boost::shared_ptr<NavigationState> const &nav_state,
-         boost::shared_ptr<Odometer> const &odometer, Serial *antenna)
-    : io_context(io_context) {
+IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
+         boost::shared_ptr<Odometer> const &odometer, Serial *antenna) {
     this->nav_state = nav_state;
     this->odometer = odometer;
     this->antenna = antenna;
@@ -36,8 +34,7 @@ void IMU::run() {
 }
 
 void IMU::receive_nav_data() {
-    nav_data_client =
-        std::make_unique<TCP>(io_context, imu_host, nav_data_port);
+    nav_data_client = std::make_unique<TCP>(ioc, imu_host, nav_data_port);
 
     nav_data_client->setOnConnectCallback(
         [this]() { nav_state->set_imu_connection_status(1); });
@@ -57,11 +54,17 @@ void IMU::receive_nav_data() {
 
     nav_state->set_imu_connection_status(0);
     nav_data_client->connect();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 }
 
 void IMU::send_odometer_data() {
-    odometer_client =
-        std::make_unique<TCP>(io_context, imu_host, odometer_port);
+    odometer_client = std::make_unique<TCP>(ioc, imu_host, odometer_port);
+    odometer_client->connect();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 
     std::thread thread([this]() {
         auto [_, steps_last] = odometer->total_distance();
@@ -94,8 +97,11 @@ void IMU::send_gnss_data() {
     if (antenna == nullptr) {
         return;
     }
-    antenna_client = std::make_unique<TCP>(io_context, imu_host, antenna_port);
+    antenna_client = std::make_unique<TCP>(ioc, imu_host, antenna_port);
     antenna_client->connect();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 
     antenna->setCallback([this](const char *data, size_t size) {
         std::string msg(data, size);

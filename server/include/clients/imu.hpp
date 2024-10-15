@@ -11,15 +11,14 @@
 
 class IMU {
   public:
-    IMU(boost::asio::io_context &io_context,
-        boost::shared_ptr<NavigationState> const &nav_state,
+    IMU(boost::shared_ptr<NavigationState> const &nav_state,
         boost::shared_ptr<Odometer> const &odometer, Serial *antenna);
 
     void run();
     void mock_run(std::string);
 
   private:
-    boost::asio::io_context &io_context;
+    boost::asio::io_context ioc;
     boost::shared_ptr<NavigationState> nav_state;
     boost::shared_ptr<Odometer> odometer;
     Serial *antenna;
