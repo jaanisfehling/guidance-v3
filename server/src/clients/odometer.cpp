@@ -15,7 +15,7 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->pulses_per_revolution = pulses_per_revolution;
 #ifdef __linux__
     std::string device = find_device();
-    if (device == NULL) {
+    if (device.empty()) {
         std::cerr << "Failed to find odometer device" << std::endl;
         return;
     }
