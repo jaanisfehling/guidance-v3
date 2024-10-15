@@ -1,14 +1,15 @@
 #ifndef TCP_HPP
 #define TCP_HPP
 
+#include <atomic>
 #include <boost/asio.hpp>
 #include <functional>
 #include <string>
 
 class TCP {
   public:
-    TCP(boost::asio::io_context &io_context, const std::string &host,
-        const std::string &port);
+    TCP(boost::asio::io_context &io_context, const std::string host,
+        const std::string port);
 
     void connect();
     void send(const std::string &message);
@@ -28,6 +29,7 @@ class TCP {
     std::function<void(const std::vector<uint8_t> &)> on_receive_callback_;
     std::function<void()> on_connect_callback_;
     std::function<void()> on_disconnect_callback_;
+    std::atomic<bool> connected_{false};
 
     void doConnect();
     void doRead();

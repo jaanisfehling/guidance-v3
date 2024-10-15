@@ -1,6 +1,5 @@
 #include "clients/imu.hpp"
 #include "utils.hpp"
-#include <clients/tcp.hpp>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -30,38 +29,41 @@ void IMU::run() {
     imu_host = getenv_default("IMU_HOST", "192.168.36.160");
     nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
     odometer_port = getenv_default("ODOMETER_PORT", "8112");
-    gnss_port = getenv_default("GNSS_PORT", "8113");
+    antenna_port = getenv_default("GNSS_PORT", "8113");
     receive_nav_data();
     send_odometer_data();
     send_gnss_data();
 }
 
 void IMU::receive_nav_data() {
-    TCP client(io_context, imu_host, nav_data_port);
+    nav_data_client =
+        std::make_unique<TCP>(io_context, imu_host, nav_data_port);
 
-    client.setOnConnectCallback(
+    nav_data_client->setOnConnectCallback(
         [this]() { nav_state->set_imu_connection_status(1); });
-    client.setOnReceiveCallback([this](const std::vector<uint8_t> &data) {
-        decoder.addNewData(data);
-        while (decoder.parseNextFrame()) {
-            on_frame();
-        }
-    });
-    client.setOnDisconnectCallback(
+    nav_data_client->setOnReceiveCallback(
+        [this](const std::vector<uint8_t> &data) {
+            decoder.addNewData(data);
+            while (decoder.parseNextFrame()) {
+                on_frame();
+            }
+        });
+    nav_data_client->setOnDisconnectCallback(
         [this]() { nav_state->set_imu_connection_status(3); });
 
     nav_state->set_imu_connection_status(0);
-    client.connect();
+    nav_data_client->connect();
 }
 
 void IMU::send_odometer_data() {
-    TCP client(io_context, imu_host, odometer_port);
+    odometer_client =
+        std::make_unique<TCP>(io_context, imu_host, odometer_port);
 
     auto [_, steps_last] = odometer->total_distance();
     auto interval = std::chrono::milliseconds(500);
     auto next = std::chrono::steady_clock::now() + interval;
 
-    std::thread thread([this, &client, steps_last, &interval, &next]() {
+    std::thread thread([this, steps_last, &interval, &next]() {
         while (true) {
             std::this_thread::sleep_until(next);
 
@@ -75,7 +77,7 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
-            client.send(sentence);
+            odometer_client->send(sentence);
 
             next += interval;
         }
@@ -87,12 +89,13 @@ void IMU::send_gnss_data() {
     if (antenna == nullptr) {
         return;
     }
-    TCP client(io_context, imu_host, gnss_port);
+    antenna_client = std::make_unique<TCP>(io_context, imu_host, antenna_port);
+    antenna_client->connect();
 
-    antenna->setCallback([&client](const char *data, size_t size) {
+    antenna->setCallback([this](const char *data, size_t size) {
         std::string msg(data, size);
         if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
-            client.send(msg);
+            antenna_client->send(msg);
         }
     });
 }

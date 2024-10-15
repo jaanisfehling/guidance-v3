@@ -2,6 +2,7 @@
 #define IMU_HPP
 
 #include "clients/odometer.hpp"
+#include "clients/tcp.hpp"
 #include "navigation_state.hpp"
 #include "serial.hpp"
 #include "server/websocket_state.hpp"
@@ -26,7 +27,10 @@ class IMU {
     std::string imu_host;
     std::string nav_data_port;
     std::string odometer_port;
-    std::string gnss_port;
+    std::string antenna_port;
+    std::unique_ptr<TCP> nav_data_client;
+    std::unique_ptr<TCP> odometer_client;
+    std::unique_ptr<TCP> antenna_client;
 
     void receive_nav_data();
     void send_odometer_data();
