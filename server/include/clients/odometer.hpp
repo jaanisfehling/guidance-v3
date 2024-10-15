@@ -14,7 +14,7 @@ class Odometer {
 
     int total_steps();
 #ifdef __linux__
-    static char *find_device();
+    std::string find_device();
 #endif
 
   public:
