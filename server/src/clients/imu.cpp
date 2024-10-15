@@ -45,6 +45,10 @@ void IMU::receive_nav_data() {
         [this](const std::vector<uint8_t> &data) {
             decoder.addNewData(data);
             while (decoder.parseNextFrame()) {
+                std::cout << std::format("{:%FT%TZ}",
+                                         std::chrono::system_clock::now()) +
+                                 ": Received frame"
+                          << std::endl;
                 on_frame();
             }
         });
@@ -60,7 +64,7 @@ void IMU::send_odometer_data() {
         std::make_unique<TCP>(io_context, imu_host, odometer_port);
 
     auto [_, steps_last] = odometer->total_distance();
-    auto interval = std::chrono::milliseconds(500);
+    auto interval = std::chrono::milliseconds(1000);
     auto next = std::chrono::steady_clock::now() + interval;
 
     std::thread thread([this, steps_last, &interval, &next]() {
@@ -68,7 +72,7 @@ void IMU::send_odometer_data() {
             std::this_thread::sleep_until(next);
 
             auto [_, __, steps_total] = odometer->distance_since(steps_last);
-            int steps_per_sec = (steps_total - steps_last) / 2.0;
+            int steps_per_sec = (steps_total - steps_last);
 
             // Build NMEA Frame
             std::string c = (steps_per_sec >= 0) ? "+" : "";
@@ -77,6 +81,7 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
+            std::cout << "Odometer: " << sentence << std::endl;
             odometer_client->send(sentence);
 
             next += interval;
@@ -95,6 +100,7 @@ void IMU::send_gnss_data() {
     antenna->setCallback([this](const char *data, size_t size) {
         std::string msg(data, size);
         if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
+            std::cout << "Antenna: " << msg << std::endl;
             antenna_client->send(msg);
         }
     });
