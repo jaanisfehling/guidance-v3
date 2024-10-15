@@ -11,7 +11,9 @@ int main(int argc, char **argv) {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
 
-    boost::asio::io_context ioc;
+    boost::asio::io_context server_ioc;
+    boost::asio::io_context clients_ioc;
+    boost::asio::io_context serial_ioc;
 
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
@@ -19,7 +21,7 @@ int main(int argc, char **argv) {
     odometer->run();
 
     // Find the GNSS Antenna
-    Serial *antenna = Serial::fromMessage(ioc, "GNGGA", 9600);
+    Serial *antenna = Serial::fromMessage(serial_ioc, "GNGGA", 9600);
 
     // Create the shared states
     boost::shared_ptr<websocket_state> const &ws_state =
@@ -29,7 +31,7 @@ int main(int argc, char **argv) {
 
     // Connect to the IMU
     std::unique_ptr<IMU> const &imu =
-        std::make_unique<IMU>(ioc, nav_state, odometer, antenna);
+        std::make_unique<IMU>(clients_ioc, nav_state, odometer, antenna);
     if (mock_run_path.empty()) {
         imu->run();
     } else {
@@ -42,25 +44,25 @@ int main(int argc, char **argv) {
     auto const threads = 1;
 
     // Create and launch a listening port
-    boost::make_shared<listener>(ioc, tcp::endpoint{address, port}, ws_state,
-                                 nav_state)
+    boost::make_shared<listener>(server_ioc, tcp::endpoint{address, port},
+                                 ws_state, nav_state)
         ->run();
 
     // Capture SIGINT and SIGTERM to perform a clean shutdown
-    boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
-    signals.async_wait([&ioc](boost::system::error_code const &, int) {
+    boost::asio::signal_set signals(server_ioc, SIGINT, SIGTERM);
+    signals.async_wait([&server_ioc](boost::system::error_code const &, int) {
         // Stop the io_context. This will cause run()
         // to return immediately, eventually destroying the
         // io_context and any remaining handlers in it.
-        ioc.stop();
+        server_ioc.stop();
     });
 
     // Run the I/O service on the requested number of threads
     std::vector<std::thread> v;
     v.reserve(threads - 1);
     for (auto i = threads - 1; i > 0; --i)
-        v.emplace_back([&ioc] { ioc.run(); });
-    ioc.run();
+        v.emplace_back([&server_ioc] { server_ioc.run(); });
+    server_ioc.run();
 
     // (If we get here, it means we got a SIGINT or SIGTERM)
     antenna->close();

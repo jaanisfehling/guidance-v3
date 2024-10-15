@@ -63,11 +63,11 @@ void IMU::send_odometer_data() {
     odometer_client =
         std::make_unique<TCP>(io_context, imu_host, odometer_port);
 
-    auto [_, steps_last] = odometer->total_distance();
-    auto interval = std::chrono::milliseconds(1000);
-    auto next = std::chrono::steady_clock::now() + interval;
+    std::thread thread([this]() {
+        auto [_, steps_last] = odometer->total_distance();
+        auto interval = std::chrono::milliseconds(1000);
+        auto next = std::chrono::steady_clock::now() + interval;
 
-    std::thread thread([this, steps_last, &interval, &next]() {
         while (true) {
             std::this_thread::sleep_until(next);
 
@@ -81,7 +81,7 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
-            std::cout << "Odometer: " << sentence << std::endl;
+            std::cout << "Odometer: " << sentence;
             odometer_client->send(sentence);
 
             next += interval;
