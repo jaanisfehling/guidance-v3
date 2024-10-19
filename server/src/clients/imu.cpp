@@ -73,6 +73,7 @@ void IMU::send_odometer_data() {
 
             auto [_, __, steps_total] = odometer->distance_since(steps_last);
             int steps_per_sec = (steps_total - steps_last);
+            steps_last = steps_total;
 
             // Build NMEA Frame
             std::string c = (steps_per_sec >= 0) ? "+" : "";
