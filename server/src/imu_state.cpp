@@ -91,8 +91,6 @@ void IMUState::set_horizontal_deviation(IMUState &prev,
     double optimal_lat, optimal_lon, optimal_azi;
     // instaed of calculating the optimal point from the start, calculate the
     // optimal point from the PREVIOUS State
-
-    //////////////////!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! IS IT IN RAD ??????
     double prev_azi = to_radians(90 - prev_optimal_heading);
     Geodesic::WGS84().Direct(prev.lat, prev.lon, prev_azi, distance,
                              optimal_lat, optimal_lon, optimal_azi);
