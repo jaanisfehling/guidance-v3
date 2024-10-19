@@ -65,8 +65,8 @@ void Database::write_imu_state(IMUState &state) {
     last_id++;
     std::string json_str = serialize(value_from(state));
 
-    // first create std::string and later convert to char* to avoid weird
-    // segfault
+    // first create std::string and later convert to char* to avoid string
+    // getting destroyed before sqlite3_exec
     std::string query = "INSERT INTO state (id, data) VALUES (" +
                         std::to_string(last_id) + ", '" + json_str + "');";
     int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);

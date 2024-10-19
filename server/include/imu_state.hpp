@@ -81,18 +81,32 @@ template <typename value>
 IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
     object const &obj = jv.as_object();
     IMUState state = IMUState(
-        obj.at("lat").as_double(), obj.at("lon").as_double(),
-        obj.at("alt").as_double(), obj.at("heading").as_double(),
-        obj.at("roll").as_double(), obj.at("pitch").as_double(),
-        obj.at("speed").as_double(), obj.at("heading_std_dev").as_double());
-    state.distance = obj.at("distance").as_double();
-    state.distance_remaining = obj.at("distance_remaining").as_double();
-    state.h_dev = obj.at("h_dev").as_double();
-    state.ahrs_x = obj.at("ahrs_x").as_double();
-    state.ahrs_y = obj.at("ahrs_y").as_double();
-    state.ahrs_z = obj.at("ahrs_z").as_double();
-    state.ahrs_h_dev = obj.at("ahrs_h_dev").as_double();
-    state.ahrs_speed = obj.at("ahrs_speed").as_double();
+        obj.at("lat").is_null() ? 0.0 : obj.at("lat").as_double(),
+        obj.at("lon").is_null() ? 0.0 : obj.at("lon").as_double(),
+        obj.at("alt").is_null() ? 0.0 : obj.at("alt").as_double(),
+        obj.at("heading").is_null() ? 0.0 : obj.at("heading").as_double(),
+        obj.at("roll").is_null() ? 0.0 : obj.at("roll").as_double(),
+        obj.at("pitch").is_null() ? 0.0 : obj.at("pitch").as_double(),
+        obj.at("speed").is_null() ? 0.0 : obj.at("speed").as_double(),
+        obj.at("heading_std_dev").is_null()
+            ? 0.0
+            : obj.at("heading_std_dev").as_double());
+    state.distance =
+        obj.at("distance").is_null() ? 0.0 : obj.at("distance").as_double();
+    state.distance_remaining = obj.at("distance_remaining").is_null()
+                                   ? 0.0
+                                   : obj.at("distance_remaining").as_double();
+    state.h_dev = obj.at("h_dev").is_null() ? 0.0 : obj.at("h_dev").as_double();
+    state.ahrs_x =
+        obj.at("ahrs_x").is_null() ? 0.0 : obj.at("ahrs_x").as_double();
+    state.ahrs_y =
+        obj.at("ahrs_y").is_null() ? 0.0 : obj.at("ahrs_y").as_double();
+    state.ahrs_z =
+        obj.at("ahrs_z").is_null() ? 0.0 : obj.at("ahrs_z").as_double();
+    state.ahrs_h_dev =
+        obj.at("ahrs_h_dev").is_null() ? 0.0 : obj.at("ahrs_h_dev").as_double();
+    state.ahrs_speed =
+        obj.at("ahrs_speed").is_null() ? 0.0 : obj.at("ahrs_speed").as_double();
     return state;
 }
 

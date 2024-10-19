@@ -13,6 +13,7 @@
 Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->diameter_in_mm = diameter_in_mm;
     this->pulses_per_revolution = pulses_per_revolution;
+    steps = 0;
 #ifdef __linux__
     std::string device = find_device();
     if (device.empty()) {
