@@ -38,7 +38,7 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
     Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon,
                              azi2);
     alt = start.alt - depth;
-    heading = to_0_360_range(azi2);
+    heading = 90 - to_0_360_range(azi2);
     roll = 0.0;
     pitch = 0.0;
     speed = 0.0;
@@ -72,20 +72,29 @@ double IMUState::calculate_target_tunnel_heading(IMUState &target) {
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1,
                               azi2);
     azi1 = to_0_360_range(azi1);
-    std::cout << "Tunnel heading set to: " << azi1 << std::endl;
-    return azi1;
+    double target_tunnel_heading = 90 - azi1;
+    std::cout << "Tunnel heading set to: " << target_tunnel_heading
+              << std::endl;
+    return target_tunnel_heading;
 }
 
 // TODO: Calculate distance to trajectory and not to the last point on
 // trajectory Calculate distance from current point to point on optimal path
 void IMUState::set_horizontal_deviation(IMUState &prev,
                                         double prev_optimal_heading) {
+    // this func is called after calling calculate_target_tunnel_heading
+    // the value that the function calculate_target_tunnel_heading return is the
+    // prev_optimal_heading
+    //=> prev_optimal_heading is in degrees
+
     // Calculate point on optimal path with current distance
     double optimal_lat, optimal_lon, optimal_azi;
     // instaed of calculating the optimal point from the start, calculate the
     // optimal point from the PREVIOUS State
 
-    Geodesic::WGS84().Direct(prev.lat, prev.lon, prev_optimal_heading, distance,
+    //////////////////!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! IS IT IN RAD ??????
+    double prev_azi = to_radians(90 - prev_optimal_heading);
+    Geodesic::WGS84().Direct(prev.lat, prev.lon, prev_azi, distance,
                              optimal_lat, optimal_lon, optimal_azi);
 
     optimal_azi = to_0_360_range(optimal_azi);
@@ -98,7 +107,8 @@ void IMUState::set_horizontal_deviation(IMUState &prev,
 
     // Calculate if the shortest path is to the left or right of the optimal
     // path
-    float diff = optimal_azi - heading;
+    double optimal_heading = 90 - optimal_azi;
+    float diff = optimal_heading - heading;
     if (diff > 180)
         diff -= 360;
     else if (diff < -180)
@@ -110,11 +120,9 @@ void IMUState::set_horizontal_deviation(IMUState &prev,
 void IMUState::dead_reckoning(IMUState &previous,
                               float distance_since_previous_state,
                               IMUState &start) {
-    float offset_heading = normalize_heading(previous.heading - start.heading);
-    float offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
-    float heading_rad = to_radians(offset_heading);
-    float pitch_rad = to_radians(offset_pitch);
+    float heading_rad = to_radians(previous.heading); // rotation around z axis
+    float pitch_rad = to_radians(previous.pitch); // rotation around the y axis
 
     float delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);

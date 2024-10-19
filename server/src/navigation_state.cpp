@@ -56,7 +56,10 @@ void NavigationState::ins(IMUState &previous) {
     current.set_tunneled_distance(start);
     if (target.is_null()) {
         std::cout << "Setting default target position to 100m ahead\n";
-        target = IMUState(start, 100, start.heading, 0);
+        // calling : IMUState(IMUState &start, double distance, double
+        // azimuth,double depth) azimuth= rad(90-heading)
+        double start_azimuth = (90 - start.heading) * (M_PI / 180);
+        target = IMUState(start, 100, start_azimuth, 0);
         // the optimal heading
         target_tunnel_heading =
             previous.calculate_target_tunnel_heading(target);
