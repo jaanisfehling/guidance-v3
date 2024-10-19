@@ -30,9 +30,7 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
         dead_reckoning(previous);
     }
 
-    std::string msg = state_update_message();
-    std::cout << msg << std::endl;
-    ws_state->broadcast(msg);
+    ws_state->broadcast(state_update_message());
     database.write_imu_state(current);
 }
 
