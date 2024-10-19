@@ -60,7 +60,7 @@ void TCP::send(const std::string &message) {
 }
 
 void TCP::setOnReceiveCallback(
-    std::function<void(const std::vector<uint8_t> &)> callback) {
+    std::function<void(const uint8_t *, std::size_t)> callback) {
     on_receive_callback_ = std::move(callback);
 }
 
@@ -78,9 +78,7 @@ void TCP::doRead() {
         [this](boost::system::error_code ec, std::size_t length) {
             if (!ec) {
                 if (on_receive_callback_) {
-                    on_receive_callback_(
-                        std::vector<uint8_t>(receive_buffer_.begin(),
-                                             receive_buffer_.begin() + length));
+                    on_receive_callback_(receive_buffer_.data(), length);
                 }
                 doRead(); // Continue reading
             } else {

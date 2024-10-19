@@ -39,8 +39,8 @@ void IMU::receive_nav_data() {
     nav_data_client->setOnConnectCallback(
         [this]() { nav_state->set_imu_connection_status(1); });
     nav_data_client->setOnReceiveCallback(
-        [this](const std::vector<uint8_t> &data) {
-            decoder.addNewData(data);
+        [this](const uint8_t *data, std::size_t length) {
+            decoder.addNewData(data, length);
             while (decoder.parseNextFrame()) {
                 std::cout << std::format("{:%FT%TZ}",
                                          std::chrono::system_clock::now()) +
