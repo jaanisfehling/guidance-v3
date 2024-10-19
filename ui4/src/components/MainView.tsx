@@ -52,10 +52,14 @@ export default function MainView() {
 
     useEffect(() => {
         if (canvasRef.current && state?.currentState) {
-            draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, state.history?.[0]);
+            if (state.navMode == "ins") {
+                draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, state.history?.[0]);
+            } else {
+                draw(canvasRef.current, state.currentState.ahrs_h_dev, state.currentState.alt, state.history?.[0]);
+            }
         }
     }, [state?.currentState]);
-    
+
     return (
         <div className="h-[400px] w-[400px] border-2 box-content">
             <canvas ref={canvasRef} />
