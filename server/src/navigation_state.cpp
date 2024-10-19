@@ -49,7 +49,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
         distance_since_previous_state /
         std::chrono::duration_cast<std::chrono::seconds>(duration)
             .count(); // m/s
-    if (isnan(current.ahrs_speed)) {
+    if (std::isnan(current.ahrs_speed)) {
         current.ahrs_speed = 0.0;
     }
 }
