@@ -71,10 +71,8 @@ double IMUState::calculate_target_tunnel_heading(IMUState &target) {
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1,
                               azi2);
     azi1 = to_0_360_range(azi1);
-    double target_tunnel_heading = 90 - azi1;
-    std::cout << "Tunnel heading set to: " << target_tunnel_heading
-              << std::endl;
-    return target_tunnel_heading;
+    std::cout << "Tunnel heading set to: " << azi1 << std::endl;
+    return azi1;
 }
 
 // TODO: Calculate distance to trajectory and not to the last point on
@@ -95,8 +93,7 @@ void IMUState::set_horizontal_deviation(IMUState &start,
 
     // Calculate if the shortest path is to the left or right of the optimal
     // path
-    double optimal_heading = 90 - optimal_azi;
-    float diff = optimal_heading - heading;
+    float diff = optimal_azi - heading;
     if (diff > 180)
         diff -= 360;
     else if (diff < -180)
@@ -109,8 +106,8 @@ void IMUState::dead_reckoning(IMUState &previous,
                               float distance_since_previous_state,
                               IMUState &start) {
 
-    float heading_rad = to_radians(previous.heading); // rotation around z axis
-    float pitch_rad = to_radians(previous.pitch); // rotation around the y axis
+    float heading_rad = to_radians(previous.heading);
+    float pitch_rad = to_radians(previous.pitch);
 
     float delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
