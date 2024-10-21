@@ -22,7 +22,7 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
         std::cout << "Setting INS start position" << std::endl;
         start = current;
     } else {
-        ins(previous);
+        ins();
     }
 
     // AHRS
