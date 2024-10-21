@@ -1,4 +1,5 @@
 #include "imu_state.hpp"
+#include "point.hpp"
 #include <GeographicLib/Geodesic.hpp>
 #include <cmath>
 #include <iostream>
@@ -29,16 +30,13 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
     this->heading_std_dev = heading_std_dev;
 }
 
-// Constructor for the target state
-// TODO: rename azimuth into "delta from start heading"
-// TODO: set ahrs position
 IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
     double azi2;
     Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon,
                              azi2);
     alt = start.alt - depth;
-    heading = 90 - to_0_360_range(azi2);
+    heading = to_0_360_range(azi2);
     roll = 0.0;
     pitch = 0.0;
     speed = 0.0;
@@ -134,29 +132,13 @@ void IMUState::dead_reckoning(IMUState &previous,
     ahrs_z = previous.ahrs_z + delta_z;
 }
 
-void IMUState::set_ahrs_horizontal_deviation(
-    IMUState &target, IMUState &previous, float distance_since_previous_state) {
-    // target: the end desired destination
-    // previous: the last state of the TBM
-    // distance_since_previous_state
+void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
+                                             IMUState &target) {
+    Point line_vector = Point(target) - Point(start);
+    Point point_vector = Point(*this) - Point(start);
 
-    previous.set_ahrs_remaining_distance(target);
-    float prop = distance_since_previous_state / previous.distance_remaining;
-
-    double optimal_x, optimal_y, optimal_z;
-    optimal_x = previous.ahrs_x + (target.ahrs_x - previous.ahrs_x) * prop;
-    optimal_y = previous.ahrs_y + (target.ahrs_y - previous.ahrs_y) * prop;
-    optimal_z = previous.ahrs_z + (target.ahrs_z - previous.ahrs_z) * prop;
-
-    ahrs_h_dev =
-        sqrt(pow(optimal_x - ahrs_x, 2) +
-             pow(optimal_y - ahrs_y,
-                 2)); //+ pow(optimal_z - ahrs_z, 2)); bc horizontal deviation
-}
-void IMUState::set_ahrs_remaining_distance(IMUState &target) {
-    distance_remaining = sqrt(
-        pow(target.ahrs_x - ahrs_x, 2) +
-        pow(target.ahrs_y - ahrs_y, 2)); //+pow(target.ahrs_z -ahrs_z , 2));
+    Point cross_product = line_vector.cross(point_vector);
+    ahrs_h_dev = cross_product.magnitude() / line_vector.magnitude();
 }
 
 float IMUState::to_0_360_range(float degrees) {

@@ -41,8 +41,7 @@ class IMUState {
     void set_horizontal_deviation(IMUState &prev, double prev_optimal_heading);
     void dead_reckoning(IMUState &previous, float distance_since_previous_state,
                         IMUState &start);
-    void set_ahrs_horizontal_deviation(IMUState &target, IMUState &previous,
-                                       float distance_since_previous_state);
+    void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
     void set_ahrs_remaining_distance(IMUState &target);
 
   private:

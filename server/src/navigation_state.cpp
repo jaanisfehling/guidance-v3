@@ -40,8 +40,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     current.dead_reckoning(previous, distance_since_previous_state, start);
     total_steps_on_previous_state = total_steps;
 
-    current.set_ahrs_horizontal_deviation(target, previous,
-                                          distance_since_previous_state);
+    current.set_ahrs_horizontal_deviation(start, target);
 
     auto now = std::chrono::steady_clock::now();
     auto duration = now - last_update;
