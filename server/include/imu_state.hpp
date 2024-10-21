@@ -42,7 +42,6 @@ class IMUState {
     void dead_reckoning(IMUState &previous, float distance_since_previous_state,
                         IMUState &start);
     void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
-    void set_ahrs_remaining_distance(IMUState &target);
 
   private:
     static float to_0_360_range(float degrees);
