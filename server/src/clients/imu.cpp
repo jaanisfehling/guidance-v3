@@ -1,16 +1,13 @@
 #include "clients/imu.hpp"
 #include "utils.hpp"
-#include <clients/tcp.hpp>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <string>
 #include <thread>
 
-IMU::IMU(boost::asio::io_context &io_context,
-         boost::shared_ptr<NavigationState> const &nav_state,
-         boost::shared_ptr<Odometer> const &odometer, Serial *antenna)
-    : io_context(io_context) {
+IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
+         boost::shared_ptr<Odometer> const &odometer, Serial *antenna) {
     this->nav_state = nav_state;
     this->odometer = odometer;
     this->antenna = antenna;
@@ -30,43 +27,53 @@ void IMU::run() {
     imu_host = getenv_default("IMU_HOST", "192.168.36.160");
     nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
     odometer_port = getenv_default("ODOMETER_PORT", "8112");
-    gnss_port = getenv_default("GNSS_PORT", "8113");
+    antenna_port = getenv_default("GNSS_PORT", "8113");
     receive_nav_data();
     send_odometer_data();
     send_gnss_data();
 }
 
 void IMU::receive_nav_data() {
-    TCP client(io_context, imu_host, nav_data_port);
+    nav_data_client = std::make_unique<TCP>(ioc, imu_host, nav_data_port);
 
-    client.setOnConnectCallback(
+    nav_data_client->setOnConnectCallback(
         [this]() { nav_state->set_imu_connection_status(1); });
-    client.setOnReceiveCallback([this](const std::vector<uint8_t> &data) {
-        decoder.addNewData(data);
-        while (decoder.parseNextFrame()) {
-            on_frame();
-        }
-    });
-    client.setOnDisconnectCallback(
+    nav_data_client->setOnReceiveCallback(
+        [this](const uint8_t *data, std::size_t length) {
+            decoder.addNewData(data, length);
+            while (decoder.parseNextFrame()) {
+                std::cout << std::format("{:%FT%TZ}",
+                                         std::chrono::system_clock::now()) +
+                                 ": Received frame"
+                          << std::endl;
+                on_frame();
+            }
+        });
+    nav_data_client->setOnDisconnectCallback(
         [this]() { nav_state->set_imu_connection_status(3); });
 
     nav_state->set_imu_connection_status(0);
-    client.connect();
+    nav_data_client->connect();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 }
 
 void IMU::send_odometer_data() {
-    TCP client(io_context, imu_host, odometer_port);
+    odometer_client = std::make_unique<TCP>(ioc, imu_host, odometer_port);
+    odometer_client->connect();
 
-    auto [_, steps_last] = odometer->total_distance();
-    auto interval = std::chrono::milliseconds(500);
-    auto next = std::chrono::steady_clock::now() + interval;
+    std::thread thread([this]() {
+        auto [_, steps_last] = odometer->total_distance();
+        auto interval = std::chrono::milliseconds(1000);
+        auto next = std::chrono::steady_clock::now() + interval;
 
-    std::thread thread([this, &client, steps_last, &interval, &next]() {
         while (true) {
             std::this_thread::sleep_until(next);
 
             auto [_, __, steps_total] = odometer->distance_since(steps_last);
-            int steps_per_sec = (steps_total - steps_last) / 2.0;
+            int steps_per_sec = (steps_total - steps_last);
+            steps_last = steps_total;
 
             // Build NMEA Frame
             std::string c = (steps_per_sec >= 0) ? "+" : "";
@@ -75,26 +82,38 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
-            client.send(sentence);
+            std::cout << "Odometer: " << sentence;
+            odometer_client->send(sentence);
 
             next += interval;
         }
     });
     thread.detach();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 }
 
 void IMU::send_gnss_data() {
     if (antenna == nullptr) {
         return;
     }
-    TCP client(io_context, imu_host, gnss_port);
+    antenna_client = std::make_unique<TCP>(ioc, imu_host, antenna_port);
+    antenna_client->connect();
 
-    antenna->setCallback([&client](const char *data, size_t size) {
-        std::string msg(data, size);
-        if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
-            client.send(msg);
-        }
+    std::thread thread([this] {
+        antenna->setCallback([this](const char *data, size_t size) {
+            std::string msg(data, size);
+            if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
+                std::cout << "Antenna: " << msg << std::endl;
+                antenna_client->send(msg);
+            }
+        });
     });
+    thread.detach();
+
+    std::thread ioc_thread([this]() { ioc.run(); });
+    ioc_thread.detach();
 }
 
 void IMU::mock_run(std::string filepath) {

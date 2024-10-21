@@ -17,19 +17,20 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
                        nav.courseSpeedoverGround->speed_over_ground,
                        nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
+    // INS
     if (start.is_null()) {
-        std::cout << "Setting default start position\n";
+        std::cout << "Setting INS start position" << std::endl;
         start = current;
     } else {
-        // AHRS/Dead reckoning
-        if (!previous.is_null() && !target.is_null()) {
-            dead_reckoning(previous);
-        }
         ins(previous);
     }
 
-    std::string msg = state_update_message();
-    ws_state->broadcast(msg);
+    // AHRS
+    if (!previous.is_null()) {
+        dead_reckoning(previous);
+    }
+
+    ws_state->broadcast(state_update_message());
     database.write_imu_state(current);
 }
 
@@ -43,19 +44,21 @@ void NavigationState::dead_reckoning(IMUState &previous) {
                                           distance_since_previous_state);
 
     auto now = std::chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
-        now - last_update);
+    auto duration = now - last_update;
     last_update = now;
     current.ahrs_speed =
         distance_since_previous_state /
         std::chrono::duration_cast<std::chrono::seconds>(duration)
             .count(); // m/s
+    if (std::isnan(current.ahrs_speed)) {
+        current.ahrs_speed = 0.0;
+    }
 }
 
 void NavigationState::ins(IMUState &previous) {
     current.set_tunneled_distance(start);
     if (target.is_null()) {
-        std::cout << "Setting default target position to 100m ahead\n";
+        std::cout << "Setting INS target position to 100m ahead" << std::endl;
         // calling : IMUState(IMUState &start, double distance, double
         // azimuth,double depth) azimuth= rad(90-heading)
         double start_azimuth = (90 - start.heading) * (M_PI / 180);

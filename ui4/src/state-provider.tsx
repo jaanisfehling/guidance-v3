@@ -35,7 +35,7 @@ export type StateContextType = {
 export const StateContext = createContext<StateContextType>(null);
 
 export default function StateProvider({ children }: { children?: ReactNode }) {
-    const { lastJsonMessage, sendJsonMessage, readyState } = useWebSocket<any>("ws://localhost:9000", {
+    const { lastJsonMessage, sendJsonMessage, readyState } = useWebSocket<any>("ws://" + window.location.host, {
         shouldReconnect: () => true,
         retryOnError: true,
         reconnectAttempts: 9999,

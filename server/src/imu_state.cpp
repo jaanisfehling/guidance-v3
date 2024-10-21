@@ -51,7 +51,8 @@ bool IMUState::is_null() {
     return lat == 0.0 && lon == 0.0 && alt == 0.0 && heading == 0.0 &&
            roll == 0.0 && pitch == 0.0 && speed == 0.0 && distance == 0.0 &&
            distance_remaining == 0.0 && h_dev == 0.0 && ahrs_x == 0.0 &&
-           ahrs_y == 0.0 && ahrs_z == 0.0 && ahrs_h_dev == 0.0;
+           ahrs_y == 0.0 && ahrs_z == 0.0 && ahrs_h_dev == 0.0 &&
+           ahrs_speed == 0.0 && heading_std_dev == 0.0;
 }
 
 void IMUState::set_tunneled_distance(IMUState &start) {

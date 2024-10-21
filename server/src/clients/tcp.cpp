@@ -2,14 +2,16 @@
 #include <chrono>
 #include <iostream>
 
-TCP::TCP(boost::asio::io_context &io_context, const std::string &host,
-         const std::string &port)
+TCP::TCP(boost::asio::io_context &io_context, const std::string host,
+         const std::string port)
     : io_context_(io_context), socket_(io_context), resolver_(io_context),
       reconnect_timer_(io_context), host_(host), port_(port) {}
 
 void TCP::connect() { doConnect(); }
 
 void TCP::doConnect() {
+    std::cout << "(" + host_ + ", " + port_ + ") " + "Connecting to server"
+              << std::endl;
     auto endpoints = resolver_.resolve(host_, port_);
     boost::asio::async_connect(socket_, endpoints,
                                [this](boost::system::error_code ec,
@@ -19,6 +21,7 @@ void TCP::doConnect() {
                                            << "(" + host_ + ", " + port_ +
                                                   ") " + "Connected to server "
                                            << std::endl;
+                                       connected_ = true;
                                        if (on_connect_callback_) {
                                            on_connect_callback_();
                                        }
@@ -28,6 +31,7 @@ void TCP::doConnect() {
                                            << "(" + host_ + ", " + port_ +
                                                   ") " + "Connect failed: "
                                            << ec.message() << std::endl;
+                                       connected_ = false;
                                        if (on_disconnect_callback_) {
                                            on_disconnect_callback_();
                                        }
@@ -37,14 +41,16 @@ void TCP::doConnect() {
 }
 
 void TCP::send(const std::string &message) {
+    if (!connected_) {
+        return;
+    }
     boost::asio::async_write(
         socket_, boost::asio::buffer(message),
         [this](boost::system::error_code ec, std::size_t /*length*/) {
-            if (!ec) {
-                std::cout << "Message sent" << std::endl;
-            } else {
+            if (ec) {
                 std::cerr << "(" + host_ + ", " + port_ + ") " + "Send failed: "
                           << ec.message() << std::endl;
+                connected_ = false;
                 if (on_disconnect_callback_) {
                     on_disconnect_callback_();
                 }
@@ -54,7 +60,7 @@ void TCP::send(const std::string &message) {
 }
 
 void TCP::setOnReceiveCallback(
-    std::function<void(const std::vector<uint8_t> &)> callback) {
+    std::function<void(const uint8_t *, std::size_t)> callback) {
     on_receive_callback_ = std::move(callback);
 }
 
@@ -72,14 +78,13 @@ void TCP::doRead() {
         [this](boost::system::error_code ec, std::size_t length) {
             if (!ec) {
                 if (on_receive_callback_) {
-                    on_receive_callback_(
-                        std::vector<uint8_t>(receive_buffer_.begin(),
-                                             receive_buffer_.begin() + length));
+                    on_receive_callback_(receive_buffer_.data(), length);
                 }
                 doRead(); // Continue reading
             } else {
                 std::cerr << "(" + host_ + ", " + port_ + ") " + "Read failed: "
                           << ec.message() << std::endl;
+                connected_ = false;
                 if (on_disconnect_callback_) {
                     on_disconnect_callback_();
                 }
@@ -93,7 +98,7 @@ void TCP::scheduleReconnect() {
     reconnect_timer_.async_wait([this](const boost::system::error_code &ec) {
         if (!ec) {
             std::cout << "(" + host_ + ", " + port_ + ") " +
-                             "Attempting to reconnect in 5 seconds"
+                             "Attempting to reconnect..."
                       << std::endl;
             socket_.close();
             doConnect();

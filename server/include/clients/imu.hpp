@@ -2,6 +2,7 @@
 #define IMU_HPP
 
 #include "clients/odometer.hpp"
+#include "clients/tcp.hpp"
 #include "navigation_state.hpp"
 #include "serial.hpp"
 #include "server/websocket_state.hpp"
@@ -10,15 +11,14 @@
 
 class IMU {
   public:
-    IMU(boost::asio::io_context &io_context,
-        boost::shared_ptr<NavigationState> const &nav_state,
+    IMU(boost::shared_ptr<NavigationState> const &nav_state,
         boost::shared_ptr<Odometer> const &odometer, Serial *antenna);
 
     void run();
     void mock_run(std::string);
 
   private:
-    boost::asio::io_context &io_context;
+    boost::asio::io_context ioc;
     boost::shared_ptr<NavigationState> nav_state;
     boost::shared_ptr<Odometer> odometer;
     Serial *antenna;
@@ -26,7 +26,10 @@ class IMU {
     std::string imu_host;
     std::string nav_data_port;
     std::string odometer_port;
-    std::string gnss_port;
+    std::string antenna_port;
+    std::unique_ptr<TCP> nav_data_client;
+    std::unique_ptr<TCP> odometer_client;
+    std::unique_ptr<TCP> antenna_client;
 
     void receive_nav_data();
     void send_odometer_data();
