@@ -1,4 +1,5 @@
 #include "imu_state.hpp"
+#include "point.hpp"
 #include <GeographicLib/Geodesic.hpp>
 #include <cmath>
 #include <iostream>
@@ -29,9 +30,6 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
     this->heading_std_dev = heading_std_dev;
 }
 
-// Constructor for the target state
-// TODO: rename azimuth into "delta from start heading"
-// TODO: set ahrs position
 IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
     double azi2;
@@ -107,11 +105,9 @@ void IMUState::set_horizontal_deviation(IMUState &start,
 void IMUState::dead_reckoning(IMUState &previous,
                               float distance_since_previous_state,
                               IMUState &start) {
-    float offset_heading = normalize_heading(previous.heading - start.heading);
-    float offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
-    float heading_rad = to_radians(offset_heading);
-    float pitch_rad = to_radians(offset_pitch);
+    float heading_rad = to_radians(previous.heading);
+    float pitch_rad = to_radians(previous.pitch);
 
     float delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
@@ -125,21 +121,12 @@ void IMUState::dead_reckoning(IMUState &previous,
 }
 
 void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
-                                             float distance_total) {
-    // Calculate horizontal deviation
-    float start_heading_rad = to_radians(start.heading);
-    float start_pitch_rad = to_radians(start.pitch);
+                                             IMUState &target) {
+    Point line_vector = Point(target) - Point(start);
+    Point point_vector = Point(*this) - Point(start);
 
-    // TODO: this is BS
-    // Gerade zwischen startpunkt und endpunkt ermittlen
-    // Distanz zu gerade bestimmen
-    // distance_total rausschmeißen, stattdessen referenz zum endpunkt
-    float target_x = start.ahrs_x + distance_total * cos(start_heading_rad) *
-                                        cos(start_pitch_rad);
-    float target_y = start.ahrs_y + distance_total * sin(start_heading_rad) *
-                                        cos(start_pitch_rad);
-
-    ahrs_h_dev = sqrt(pow(target_x - ahrs_x, 2) + pow(target_y - ahrs_y, 2));
+    Point cross_product = line_vector.cross(point_vector);
+    ahrs_h_dev = cross_product.magnitude() / line_vector.magnitude();
 }
 
 float IMUState::to_0_360_range(float degrees) {

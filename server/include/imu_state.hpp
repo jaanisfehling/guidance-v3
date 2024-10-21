@@ -38,11 +38,10 @@ class IMUState {
     void set_tunneled_distance(IMUState &start);
     void set_remaining_distance(IMUState &target);
     double calculate_target_tunnel_heading(IMUState &target);
-    void set_horizontal_deviation(IMUState &start,
-                                  double target_tunnel_heading);
+    void set_horizontal_deviation(IMUState &prev, double prev_optimal_heading);
     void dead_reckoning(IMUState &previous, float distance_since_previous_state,
                         IMUState &start);
-    void set_ahrs_horizontal_deviation(IMUState &start, float distance_total);
+    void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
 
   private:
     static float to_0_360_range(float degrees);
