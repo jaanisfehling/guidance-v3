@@ -79,21 +79,12 @@ double IMUState::calculate_target_tunnel_heading(IMUState &target) {
 
 // TODO: Calculate distance to trajectory and not to the last point on
 // trajectory Calculate distance from current point to point on optimal path
-void IMUState::set_horizontal_deviation(IMUState &prev,
-                                        double prev_optimal_heading) {
-    // this func is called after calling calculate_target_tunnel_heading
-    // the value that the function calculate_target_tunnel_heading return is the
-    // prev_optimal_heading
-    //=> prev_optimal_heading is in degrees
-
+void IMUState::set_horizontal_deviation(IMUState &start,
+                                        double target_tunnel_heading) {
     // Calculate point on optimal path with current distance
     double optimal_lat, optimal_lon, optimal_azi;
-    // instaed of calculating the optimal point from the start, calculate the
-    // optimal point from the PREVIOUS State
-    double prev_azi = to_radians(90 - prev_optimal_heading);
-    Geodesic::WGS84().Direct(prev.lat, prev.lon, prev_azi, distance,
-                             optimal_lat, optimal_lon, optimal_azi);
-
+    Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading,
+                             distance, optimal_lat, optimal_lon, optimal_azi);
     optimal_azi = to_0_360_range(optimal_azi);
 
     // Calcuate distance between optimal point and current point (and save in

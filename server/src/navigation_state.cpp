@@ -54,23 +54,15 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     }
 }
 
-void NavigationState::ins(IMUState &previous) {
+void NavigationState::ins() {
     current.set_tunneled_distance(start);
     if (target.is_null()) {
         std::cout << "Setting INS target position to 100m ahead" << std::endl;
-        // calling : IMUState(IMUState &start, double distance, double
-        // azimuth,double depth) azimuth= rad(90-heading)
-        double start_azimuth = (90 - start.heading) * (M_PI / 180);
-        target = IMUState(start, 100, start_azimuth, 0);
-        // the optimal heading
-        target_tunnel_heading =
-            previous.calculate_target_tunnel_heading(target);
+        target = IMUState(start, 100, start.heading, 0);
+        target_tunnel_heading = start.calculate_target_tunnel_heading(target);
     } else {
         current.set_remaining_distance(target);
-        target_tunnel_heading =
-            previous.calculate_target_tunnel_heading(target);
-        // h dev from the optimal point that could be reached
-        current.set_horizontal_deviation(previous, target_tunnel_heading);
+        current.set_horizontal_deviation(start, target_tunnel_heading);
     }
 }
 
