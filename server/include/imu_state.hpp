@@ -26,7 +26,6 @@ class IMUState {
     float ahrs_speed;
     // Status info
     float heading_std_dev;
-    // TODO: add optimal heading and pitch
 
     IMUState();
     IMUState(double lat, double lon, float alt, float heading, float roll,
@@ -39,8 +38,8 @@ class IMUState {
     void set_remaining_distance(IMUState &target);
     double calculate_target_tunnel_heading(IMUState &target);
     void set_horizontal_deviation(IMUState &prev, double prev_optimal_heading);
-    void dead_reckoning(IMUState &previous, float distance_since_previous_state,
-                        IMUState &start);
+    void dead_reckoning(IMUState &previous,
+                        float distance_since_previous_state);
     void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
 
   private:

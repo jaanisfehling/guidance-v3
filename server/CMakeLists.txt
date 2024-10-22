@@ -7,7 +7,9 @@ project(
     LANGUAGES CXX
 )
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
@@ -33,6 +35,12 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GeographicLib)
 
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/b514bdc898e2951020cbdca1304b75f5950d1f59.zip
+)
+FetchContent_MakeAvailable(googletest)
+
 add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
@@ -44,7 +52,6 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/server/websocket_session.cpp
     ${PROJECT_SOURCE_DIR}/src/server/websocket_state.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
-    ${PROJECT_SOURCE_DIR}/src/main.cpp
     ${PROJECT_SOURCE_DIR}/src/navigation_state.cpp
     ${PROJECT_SOURCE_DIR}/src/point.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
@@ -65,9 +72,14 @@ target_link_libraries(NavigationServerExec NavigationServerLib)
 
 # Unit testing
 enable_testing()
-add_executable(test_utils
-    ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
-)
-target_link_libraries(test_utils NavigationServerLib)
+include(GoogleTest)
 
-add_test(Name test_utils COMMAND test_utils)
+add_executable(tests
+    ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
+    ${PROJECT_SOURCE_DIR}/tests/test_imu_state.cpp
+    ${PROJECT_SOURCE_DIR}/tests/test_point.cpp
+)
+target_link_libraries(tests GTest::gtest_main NavigationServerLib)
+
+include(GoogleTest)
+gtest_discover_tests(tests)

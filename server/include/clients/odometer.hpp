@@ -12,7 +12,6 @@ class Odometer {
     int fd;
     std::atomic<int> steps;
 
-    int total_steps();
 #ifdef __linux__
     std::string find_device();
 #endif
@@ -22,7 +21,7 @@ class Odometer {
     ~Odometer();
 
     void run();
-    void mock_run();
+    int total_steps();
     std::tuple<float, int> total_distance(); // distance in m, total steps
     std::tuple<float, float, int>
     distance_since(int total_steps_before); // distance since in m, total

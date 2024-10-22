@@ -8,7 +8,24 @@
 
 using namespace GeographicLib;
 
-IMUState::IMUState() {}
+IMUState::IMUState() {
+    lat = 0.0;
+    lon = 0.0;
+    alt = 0.0;
+    heading = 0.0;
+    roll = 0.0;
+    pitch = 0.0;
+    speed = 0.0;
+    distance = 0.0;
+    distance_remaining = 0.0;
+    h_dev = 0.0;
+    ahrs_x = 0.0;
+    ahrs_y = 0.0;
+    ahrs_z = 0.0;
+    ahrs_h_dev = 0.0;
+    ahrs_speed = 0.0;
+    heading_std_dev = 0.0;
+}
 
 IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
                    float pitch, float speed, float heading_std_dev) {
@@ -103,8 +120,7 @@ void IMUState::set_horizontal_deviation(IMUState &start,
 }
 
 void IMUState::dead_reckoning(IMUState &previous,
-                              float distance_since_previous_state,
-                              IMUState &start) {
+                              float distance_since_previous_state) {
 
     float heading_rad = to_radians(previous.heading);
     float pitch_rad = to_radians(previous.pitch);
