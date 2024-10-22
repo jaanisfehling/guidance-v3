@@ -60,6 +60,14 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
     set_tunneled_distance(start);
     distance_remaining = 0.0;
     std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
+    h_dev = 0.0;
+    ahrs_x = 0.0;
+    ahrs_y = 0.0;
+    ahrs_z = 0.0;
+    ahrs_h_dev = 0.0;
+    ahrs_speed = 0.0;
+    heading_std_dev = 0.0;
+    dead_reckoning(start, distance);
 }
 
 bool IMUState::is_null() {
