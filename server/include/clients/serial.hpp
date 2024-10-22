@@ -45,7 +45,6 @@ class Serial : private boost::noncopyable {
     void write(const char *data, size_t size);
     void write(const std::vector<char> &data);
     void writeString(const std::string &s);
-    static const int readBufferSize = 512;
 
   private:
     void doRead();
