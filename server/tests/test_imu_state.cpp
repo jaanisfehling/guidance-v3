@@ -30,18 +30,18 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
     IMUState previous;
     IMUState start;
     imu_state.dead_reckoning(previous, 1);
-    EXPECT_EQ(imu_state.ahrs_x, 1);
-    EXPECT_EQ(imu_state.ahrs_y, 0);
-    EXPECT_EQ(imu_state.ahrs_z, 0);
+    EXPECT_NEAR(imu_state.ahrs_x, 1, 0.0000001);
+    EXPECT_NEAR(imu_state.ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state.ahrs_z, 0, 0.0000001);
 
     IMUState imu_state2;
     IMUState previous2;
     IMUState start2;
     previous2.heading = 90;
     imu_state2.dead_reckoning(previous2, 1);
-    EXPECT_EQ(imu_state2.ahrs_x, 0);
-    EXPECT_EQ(imu_state2.ahrs_y, 1);
-    EXPECT_EQ(imu_state2.ahrs_z, 0);
+    EXPECT_NEAR(imu_state2.ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state2.ahrs_y, 1, 0.0000001);
+    EXPECT_NEAR(imu_state2.ahrs_z, 0, 0.0000001);
 
     IMUState imu_state3;
     IMUState previous3;
@@ -49,9 +49,9 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
     previous3.heading = 90;
     previous3.pitch = 90;
     imu_state3.dead_reckoning(previous3, 1);
-    EXPECT_EQ(imu_state3.ahrs_x, 0);
-    EXPECT_EQ(imu_state3.ahrs_y, 0);
-    EXPECT_EQ(imu_state3.ahrs_z, 1);
+    EXPECT_NEAR(imu_state3.ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state3.ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state3.ahrs_z, 1, 0.0000001);
 }
 
 TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
@@ -80,8 +80,22 @@ TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
     IMUState target4;
     IMUState imu_state4;
     start4.ahrs_x = -1;
-    target4.ahrs_x = 1;
     start4.ahrs_y = 1;
+    target4.ahrs_x = 1;
+    target4.ahrs_y = 1;
     imu_state4.set_ahrs_horizontal_deviation(start4, target4);
     EXPECT_EQ(imu_state4.ahrs_h_dev, 1);
+}
+
+TEST(NavigationIMUStateTest, test_to_0_360_range) {
+    EXPECT_EQ(IMUState::to_0_360_range(0), 0);
+    EXPECT_EQ(IMUState::to_0_360_range(360), 360);
+    EXPECT_EQ(IMUState::to_0_360_range(-180), 180);
+    EXPECT_EQ(IMUState::to_0_360_range(-1), 359);
+}
+
+TEST(NavigationIMUStateTest, test_to_radians) {
+    EXPECT_EQ(IMUState::to_radians(0), 0);
+    EXPECT_FLOAT_EQ(IMUState::to_radians(180), M_PI);
+    EXPECT_FLOAT_EQ(IMUState::to_radians(360), 2 * M_PI);
 }

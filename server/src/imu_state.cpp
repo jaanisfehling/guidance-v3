@@ -139,10 +139,16 @@ void IMUState::dead_reckoning(IMUState &previous,
 void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
                                              IMUState &target) {
     Point line_vector = Point(target) - Point(start);
-    Point point_vector = Point(*this) - Point(start);
+    float line_length = line_vector.magnitude();
+    if (line_length < std::numeric_limits<double>::epsilon()) {
+        ahrs_h_dev = (Point(*this) - Point(start)).magnitude();
+        return;
+    }
 
-    Point cross_product = line_vector.cross(point_vector);
-    ahrs_h_dev = cross_product.magnitude() / line_vector.magnitude();
+    Point point_vector = Point(*this) - Point(start);
+    Point cross_product = point_vector.cross(line_vector);
+
+    ahrs_h_dev = cross_product.magnitude() / line_length;
 }
 
 float IMUState::to_0_360_range(float degrees) {
@@ -150,27 +156,3 @@ float IMUState::to_0_360_range(float degrees) {
 }
 
 float IMUState::to_radians(float degrees) { return degrees * (M_PI / 180); }
-
-float IMUState::normalize_heading(float degrees) {
-    while (degrees < 0)
-        degrees += 360;
-    while (degrees > 360)
-        degrees -= 360;
-    return degrees;
-}
-
-float IMUState::normalize_roll(float degrees) {
-    while (degrees < -180)
-        degrees += 360;
-    while (degrees > 180)
-        degrees -= 360;
-    return degrees;
-}
-
-float IMUState::normalize_pitch(float degrees) {
-    while (degrees < -90)
-        degrees += 180;
-    while (degrees > 90)
-        degrees -= 180;
-    return degrees;
-}

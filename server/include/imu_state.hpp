@@ -41,13 +41,8 @@ class IMUState {
     void dead_reckoning(IMUState &previous,
                         float distance_since_previous_state);
     void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
-
-  private:
     static float to_0_360_range(float degrees);
     static float to_radians(float degrees);
-    static float normalize_heading(float degrees);
-    static float normalize_roll(float degrees);
-    static float normalize_pitch(float degrees);
 };
 
 namespace boost {
