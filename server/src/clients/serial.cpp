@@ -18,42 +18,40 @@
 #include <IOKit/serial/IOSerialKeys.h>
 #endif
 
-using namespace boost;
-
 class SerialImpl : private boost::noncopyable {
   public:
     SerialImpl(boost::asio::io_context &io_context)
         : ioc(io_context), port(io_context), backgroundThread(), open(false),
           error(false) {}
 
-    boost::asio::io_context &ioc;  ///< Io service object
-    boost::asio::serial_port port; ///< Serial port object
-    std::thread backgroundThread;  ///< Thread that runs read/write operations
-    bool open;                     ///< True if port open
-    bool error;                    ///< Error flag
-    mutable std::mutex errorMutex; ///< Mutex for access to error
+    boost::asio::io_context &ioc;
+    boost::asio::serial_port port;
+    std::thread backgroundThread;
+    bool open;
+    bool error;
+    mutable std::mutex errorMutex;
 
     /// Data are queued here before they go in writeBuffer
     std::vector<char> writeQueue;
-    boost::shared_array<char> writeBuffer;   ///< Data being written
-    size_t writeBufferSize;                  ///< Size of writeBuffer
-    std::mutex writeQueueMutex;              ///< Mutex for access to writeQueue
-    char readBuffer[Serial::readBufferSize]; ///< data being read
+    boost::shared_array<char> writeBuffer;
+    size_t writeBufferSize;
+    std::mutex writeQueueMutex;
+    boost::asio::streambuf readBuffer;
 
     /// Read complete callback
-    std::function<void(const char *, size_t)> callback;
+    std::function<void(std::string &)> callback;
 };
 
-Serial::Serial(asio::io_context &io_context, const std::string &devname,
+Serial::Serial(boost::asio::io_context &io_context, const std::string &devname,
                unsigned int baud_rate,
-               asio::serial_port_base::parity opt_parity,
-               asio::serial_port_base::character_size opt_csize,
-               asio::serial_port_base::flow_control opt_flow,
-               asio::serial_port_base::stop_bits opt_stop)
+               boost::asio::serial_port_base::parity opt_parity,
+               boost::asio::serial_port_base::character_size opt_csize,
+               boost::asio::serial_port_base::flow_control opt_flow,
+               boost::asio::serial_port_base::stop_bits opt_stop)
     : pimpl(new SerialImpl(io_context)) {
     setErrorStatus(true); // If an exception is thrown, error_ remains true
     pimpl->port.open(devname);
-    pimpl->port.set_option(asio::serial_port_base::baud_rate(baud_rate));
+    pimpl->port.set_option(boost::asio::serial_port_base::baud_rate(baud_rate));
     pimpl->port.set_option(opt_parity);
     pimpl->port.set_option(opt_csize);
     pimpl->port.set_option(opt_flow);
@@ -62,7 +60,7 @@ Serial::Serial(asio::io_context &io_context, const std::string &devname,
     // This gives some work to the io_service before it is started
     pimpl->ioc.post(boost::bind(&Serial::doRead, this));
 
-    std::thread t(boost::bind(&asio::io_service::run, &pimpl->ioc));
+    std::thread t(boost::bind(&boost::asio::io_service::run, &pimpl->ioc));
     pimpl->backgroundThread.swap(t);
     setErrorStatus(false); // If we get here, no error
     pimpl->open = true;    // Port is now open
@@ -125,10 +123,10 @@ Serial::~Serial() {
 }
 
 void Serial::doRead() {
-    pimpl->port.async_read_some(
-        asio::buffer(pimpl->readBuffer, readBufferSize),
-        boost::bind(&Serial::readEnd, this, asio::placeholders::error,
-                    asio::placeholders::bytes_transferred));
+    boost::asio::async_read_until(
+        pimpl->port, pimpl->readBuffer, '\n',
+        boost::bind(&Serial::readEnd, this, boost::asio::placeholders::error,
+                    boost::asio::placeholders::bytes_transferred));
 }
 
 void Serial::readEnd(const boost::system::error_code &error,
@@ -149,8 +147,14 @@ void Serial::readEnd(const boost::system::error_code &error,
             setErrorStatus(true);
         }
     } else {
-        if (pimpl->callback)
-            pimpl->callback(pimpl->readBuffer, bytes_transferred);
+        if (pimpl->callback) {
+            std::string line;
+            std::istream is(&pimpl->readBuffer);
+            std::getline(is, line);
+            if (!line.empty() && line[line.size() - 1] == '\r')
+                line.erase(line.size() - 1);
+            pimpl->callback(line);
+        }
         doRead();
     }
 }
@@ -164,10 +168,11 @@ void Serial::doWrite() {
         copy(pimpl->writeQueue.begin(), pimpl->writeQueue.end(),
              pimpl->writeBuffer.get());
         pimpl->writeQueue.clear();
-        async_write(
-            pimpl->port,
-            asio::buffer(pimpl->writeBuffer.get(), pimpl->writeBufferSize),
-            boost::bind(&Serial::writeEnd, this, asio::placeholders::error));
+        async_write(pimpl->port,
+                    boost::asio::buffer(pimpl->writeBuffer.get(),
+                                        pimpl->writeBufferSize),
+                    boost::bind(&Serial::writeEnd, this,
+                                boost::asio::placeholders::error));
     }
 }
 
@@ -185,10 +190,11 @@ void Serial::writeEnd(const boost::system::error_code &error) {
         copy(pimpl->writeQueue.begin(), pimpl->writeQueue.end(),
              pimpl->writeBuffer.get());
         pimpl->writeQueue.clear();
-        async_write(
-            pimpl->port,
-            asio::buffer(pimpl->writeBuffer.get(), pimpl->writeBufferSize),
-            boost::bind(&Serial::writeEnd, this, asio::placeholders::error));
+        async_write(pimpl->port,
+                    boost::asio::buffer(pimpl->writeBuffer.get(),
+                                        pimpl->writeBufferSize),
+                    boost::bind(&Serial::writeEnd, this,
+                                boost::asio::placeholders::error));
     } else {
         setErrorStatus(true);
         doClose();
@@ -210,23 +216,22 @@ void Serial::setErrorStatus(bool e) {
     pimpl->error = e;
 }
 
-void Serial::setCallback(
-    const std::function<void(const char *, size_t)> &callback) {
+void Serial::setCallback(const std::function<void(std::string &)> &callback) {
     pimpl->callback = callback;
 }
 
 void Serial::clearCallback() {
-    std::function<void(const char *, size_t)> empty;
+    std::function<void(std::string &)> empty;
     pimpl->callback.swap(empty);
 }
 
-Serial *Serial::fromMessage(boost::asio::io_context &io_context,
-                            const std::string &messageContent,
-                            unsigned int baud_rate,
-                            asio::serial_port_base::parity opt_parity,
-                            asio::serial_port_base::character_size opt_csize,
-                            asio::serial_port_base::flow_control opt_flow,
-                            asio::serial_port_base::stop_bits opt_stop) {
+Serial *
+Serial::fromMessage(boost::asio::io_context &io_context,
+                    const std::string &messageContent, unsigned int baud_rate,
+                    boost::asio::serial_port_base::parity opt_parity,
+                    boost::asio::serial_port_base::character_size opt_csize,
+                    boost::asio::serial_port_base::flow_control opt_flow,
+                    boost::asio::serial_port_base::stop_bits opt_stop) {
     std::vector<std::thread> threads;
     std::mutex mutex;
     Serial *foundSerial;
@@ -250,22 +255,20 @@ Serial *Serial::fromMessage(boost::asio::io_context &io_context,
                                opt_csize, opt_flow, opt_stop);
                 serial->setCallback([&serial, &success, &foundSerial,
                                      &messageContent, &mutex,
-                                     &port](const char *data, size_t size) {
-                    std::string msg(data, size);
-                    if (msg.find(messageContent) != std::string::npos) {
+                                     &port](std::string &line) {
+                    if (line.find(messageContent) != std::string::npos) {
                         std::lock_guard<std::mutex> lock(mutex);
                         std::cout << "Found serial port " << port
                                   << " with message: " << messageContent
                                   << std::endl;
                         foundSerial = serial;
                         success = true;
-                        return;
+                        serial->clearCallback();
                     }
                 });
                 std::this_thread::sleep_for(std::chrono::seconds(5));
-                serial->clearCallback();
-                serial->close();
-                delete serial;
+                // TODO: Here is a memory leak because of dynamic allocation
+                // Not all created serial objects are actually used
             } catch (const std::exception &) {
                 std::cerr << "Failed to open port " << port << std::endl;
             }

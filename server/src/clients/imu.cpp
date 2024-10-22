@@ -101,16 +101,12 @@ void IMU::send_gnss_data() {
     antenna_client = std::make_unique<TCP>(ioc, imu_host, antenna_port);
     antenna_client->connect();
 
-    std::thread thread([this] {
-        antenna->setCallback([this](const char *data, size_t size) {
-            std::string msg(data, size);
-            if (msg.starts_with("$GNGGA") || msg.starts_with("$GNGST")) {
-                std::cout << "Antenna: " << msg << std::endl;
-                antenna_client->send(msg);
-            }
-        });
+    antenna->setCallback([this](std::string &line) {
+        if (line.starts_with("$GNGGA") || line.starts_with("$GNGST")) {
+            std::cout << "Antenna: " << line << std::endl;
+            antenna_client->send(line + "\r\n");
+        }
     });
-    thread.detach();
 
     std::thread ioc_thread([this]() { ioc.run(); });
     ioc_thread.detach();

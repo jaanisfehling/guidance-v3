@@ -37,7 +37,7 @@ class Serial : private boost::noncopyable {
         serial_port_base::stop_bits opt_stop =
             serial_port_base::stop_bits(serial_port_base::stop_bits::one));
     ~Serial();
-    void setCallback(const std::function<void(const char *, size_t)> &callback);
+    void setCallback(const std::function<void(std::string &)> &callback);
     void clearCallback();
     bool isOpen() const;
     bool errorStatus() const;
