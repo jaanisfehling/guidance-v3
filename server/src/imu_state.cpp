@@ -8,44 +8,20 @@
 
 using namespace GeographicLib;
 
-IMUState::IMUState() {
-    lat = 0.0;
-    lon = 0.0;
-    alt = 0.0;
-    heading = 0.0;
-    roll = 0.0;
-    pitch = 0.0;
-    speed = 0.0;
-    distance = 0.0;
-    distance_remaining = 0.0;
-    h_dev = 0.0;
-    ahrs_x = 0.0;
-    ahrs_y = 0.0;
-    ahrs_z = 0.0;
-    ahrs_h_dev = 0.0;
-    ahrs_speed = 0.0;
-    heading_std_dev = 0.0;
-}
+IMUState::IMUState()
+    : lat(0.0), lon(0.0), alt(0.0), heading(0.0), roll(0.0), pitch(0.0),
+      ins_speed(0.0), ins_distance(0.0), ins_distance_remaining(0.0),
+      ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
+      ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
+      heading_std_dev(0.0) {}
 
 IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
-                   float pitch, float speed, float heading_std_dev) {
-    this->lat = lat;
-    this->lon = lon;
-    this->alt = alt;
-    this->heading = heading;
-    this->roll = roll;
-    this->pitch = pitch;
-    this->speed = speed;
-    distance = 0.0;
-    distance_remaining = 0.0;
-    h_dev = 0.0;
-    ahrs_x = 0.0;
-    ahrs_y = 0.0;
-    ahrs_z = 0.0;
-    ahrs_h_dev = 0.0;
-    ahrs_speed = 0.0;
-    this->heading_std_dev = heading_std_dev;
-}
+                   float pitch, float speed, float heading_std_dev)
+    : lat(lat), lon(lon), alt(alt), heading(heading), roll(roll), pitch(pitch),
+      ins_speed(speed), ins_distance(0.0), ins_distance_remaining(0.0),
+      ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
+      ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
+      heading_std_dev(heading_std_dev) {}
 
 IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
@@ -56,38 +32,42 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
     heading = to_0_360_range(azi2);
     roll = 0.0;
     pitch = 0.0;
-    speed = 0.0;
+    ins_speed = 0.0;
     set_tunneled_distance(start);
-    distance_remaining = 0.0;
+    ins_distance_remaining = 0.0;
     std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
-    h_dev = 0.0;
+    ins_h_dev = 0.0;
     ahrs_x = 0.0;
     ahrs_y = 0.0;
     ahrs_z = 0.0;
     ahrs_h_dev = 0.0;
     ahrs_speed = 0.0;
+    odometer_distance = 0.0;
+    ahrs_surface_distance = 0.0;
     heading_std_dev = 0.0;
     dead_reckoning(start, distance);
 }
 
 bool IMUState::is_null() {
     return lat == 0.0 && lon == 0.0 && alt == 0.0 && heading == 0.0 &&
-           roll == 0.0 && pitch == 0.0 && speed == 0.0 && distance == 0.0 &&
-           distance_remaining == 0.0 && h_dev == 0.0 && ahrs_x == 0.0 &&
-           ahrs_y == 0.0 && ahrs_z == 0.0 && ahrs_h_dev == 0.0 &&
-           ahrs_speed == 0.0 && heading_std_dev == 0.0;
+           roll == 0.0 && pitch == 0.0 && ins_speed == 0.0 &&
+           ins_distance == 0.0 && ins_distance_remaining == 0.0 &&
+           ins_h_dev == 0.0 && ahrs_x == 0.0 && ahrs_y == 0.0 &&
+           ahrs_z == 0.0 && ahrs_h_dev == 0.0 && ahrs_speed == 0.0 &&
+           odometer_distance == 0.0 && ahrs_surface_distance == 0.0 &&
+           heading_std_dev == 0.0;
 }
 
 void IMUState::set_tunneled_distance(IMUState &start) {
     double azi1, azi2;
-    Geodesic::WGS84().Inverse(start.lat, start.lon, lat, lon, distance, azi1,
-                              azi2);
+    Geodesic::WGS84().Inverse(start.lat, start.lon, lat, lon, ins_distance,
+                              azi1, azi2);
 }
 
 void IMUState::set_remaining_distance(IMUState &target) {
     double azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon,
-                              distance_remaining, azi1, azi2);
+                              ins_distance_remaining, azi1, azi2);
 }
 
 // Research difference between azimuth1 and azimuth2
@@ -107,14 +87,15 @@ void IMUState::set_horizontal_deviation(IMUState &start,
     // Calculate point on optimal path with current distance
     double optimal_lat, optimal_lon, optimal_azi;
     Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading,
-                             distance, optimal_lat, optimal_lon, optimal_azi);
+                             ins_distance, optimal_lat, optimal_lon,
+                             optimal_azi);
     optimal_azi = to_0_360_range(optimal_azi);
 
-    // Calcuate distance between optimal point and current point (and save in
-    // h_dev)
+    // Calcuate distance between optimal point and current point (and save
+    // in h_dev)
     double azi1, azi2;
-    Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, h_dev, azi1,
-                              azi2);
+    Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, ins_h_dev,
+                              azi1, azi2);
 
     // Calculate if the shortest path is to the left or right of the optimal
     // path
@@ -124,12 +105,11 @@ void IMUState::set_horizontal_deviation(IMUState &start,
     else if (diff < -180)
         diff += 360;
     if (diff < 0)
-        h_dev *= -1;
+        ins_h_dev *= -1;
 }
 
 void IMUState::dead_reckoning(IMUState &previous,
                               float distance_since_previous_state) {
-
     float heading_rad = to_radians(previous.heading);
     float pitch_rad = to_radians(previous.pitch);
 

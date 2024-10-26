@@ -14,16 +14,18 @@ class IMUState {
     float heading; // 0 - 360
     float roll;    // -180 - 180
     float pitch;   // -90 - 90
-    float speed;
-    double distance;
-    double distance_remaining;
-    double h_dev;
+    float ins_speed;
+    double ins_distance;
+    double ins_distance_remaining;
+    double ins_h_dev;
     // Dead reckoning/AHRS mode
     float ahrs_x;
     float ahrs_y;
     float ahrs_z;
     float ahrs_h_dev;
     float ahrs_speed;
+    float odometer_distance;
+    float ahrs_surface_distance;
     // Status info
     float heading_std_dev;
 
@@ -57,15 +59,17 @@ void tag_invoke(const value_from_tag &, value &jv, IMUState const &state) {
     json["heading"] = state.heading;
     json["roll"] = state.roll;
     json["pitch"] = state.pitch;
-    json["speed"] = state.speed;
-    json["distance"] = state.distance;
-    json["distance_remaining"] = state.distance_remaining;
-    json["h_dev"] = state.h_dev;
+    json["ins_speed"] = state.speed;
+    json["ins_distance"] = state.distance;
+    json["ins_distance_remaining"] = state.distance_remaining;
+    json["ins_h_dev"] = state.h_dev;
     json["ahrs_x"] = state.ahrs_x;
     json["ahrs_y"] = state.ahrs_y;
     json["ahrs_z"] = state.ahrs_z;
     json["ahrs_h_dev"] = state.ahrs_h_dev;
     json["ahrs_speed"] = state.ahrs_speed;
+    json["odometer_distance"] = state.odometer_distance;
+    json["ahrs_surface_distance"] = state.ahrs_surface_distance;
     json["heading_std_dev"] = state.heading_std_dev;
     jv = json;
 }
@@ -100,6 +104,13 @@ IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
         obj.at("ahrs_h_dev").is_null() ? 0.0 : obj.at("ahrs_h_dev").as_double();
     state.ahrs_speed =
         obj.at("ahrs_speed").is_null() ? 0.0 : obj.at("ahrs_speed").as_double();
+    state.odometer_distance = obj.at("odometer_distance").is_null()
+                                  ? 0.0
+                                  : obj.at("odometer_distance").as_double();
+    state.ahrs_surface_distance =
+        obj.at("ahrs_surface_distance").is_null()
+            ? 0.0
+            : obj.at("ahrs_surface_distance").as_double();
     return state;
 }
 
