@@ -52,8 +52,9 @@ std::string Odometer::find_device() {
                 if (fd == -1)
                     continue;
 
-                char name[256] = "Unknown";
-                ioctl(fd, (unsigned long)EVIOCGNAME(sizeof(name)), name);
+#define MAXNAMELEN 256
+                char name[MAXNAMELEN] = "Unknown";
+                ioctl(fd, EVIOCGNAME(MAXNAMELEN), name);
                 close(fd);
 
                 if (strstr(name, "rotary") != NULL) {
