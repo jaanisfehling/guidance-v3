@@ -132,7 +132,8 @@ void IMUState::dead_reckoning(IMUState &previous,
     ahrs_y = previous.ahrs_y + delta_y;
     ahrs_z = previous.ahrs_z + delta_z;
 
-    ahrs_surface_distance += sqrt(pow(delta_x, 2) + pow(delta_y, 2));
+    ahrs_surface_distance = previous.ahrs_surface_distance +
+                            sqrt(pow(delta_x, 2) + pow(delta_y, 2));
 }
 
 void IMUState::offset_dead_reckoning(IMUState &previous,
