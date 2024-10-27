@@ -39,9 +39,12 @@ void NavigationState::dead_reckoning(IMUState &previous) {
         odometer->distance_since(total_steps_on_previous_state);
     total_steps_on_previous_state = total_steps;
     current.dead_reckoning(previous, distance_since_previous_state);
-
     current.set_ahrs_horizontal_deviation(start, target);
+    current.offset_dead_reckoning(previous, distance_since_previous_state,
+                                  start);
+    current.set_ahrs_surface_distance_remaining(target);
 
+    // Speed
     auto now = std::chrono::steady_clock::now();
     auto duration = now - last_update;
     last_update = now;
@@ -55,14 +58,15 @@ void NavigationState::dead_reckoning(IMUState &previous) {
 }
 
 void NavigationState::ins() {
-    current.set_tunneled_distance(start);
+    current.set_ins_tunneled_distance(start);
     if (target.is_null()) {
         std::cout << "Setting INS target position to 100m ahead" << std::endl;
         target = IMUState(start, 100, start.heading, 0);
-        target_tunnel_heading = start.calculate_target_tunnel_heading(target);
+        target_tunnel_heading =
+            start.calculate_ins_target_tunnel_heading(target);
     } else {
-        current.set_remaining_distance(target);
-        current.set_horizontal_deviation(start, target_tunnel_heading);
+        current.set_ins_remaining_distance(target);
+        current.set_ins_horizontal_deviation(start, target_tunnel_heading);
     }
 }
 

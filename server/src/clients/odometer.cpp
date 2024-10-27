@@ -86,6 +86,16 @@ void Odometer::run() {
 #endif
 }
 
+void Odometer::mock_run() {
+    std::thread thread([this]() {
+        while (true) {
+            steps.fetch_add(50);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    });
+    thread.detach();
+}
+
 int Odometer::total_steps() { return steps.load(); }
 
 std::tuple<float, int> Odometer::total_distance() {

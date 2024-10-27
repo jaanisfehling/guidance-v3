@@ -67,6 +67,10 @@ export default function Setup() {
                         <label htmlFor="ahrs">AHRS Mode (Dead Reckoning)</label>
                     </div>
                     <div>
+                        <input id="offset_ahrs" type="radio" className="mr-1" checked={state?.navMode == "offset_ahrs"} onChange={() => state?.setNavMode("offset_ahrs")}></input>
+                        <label htmlFor="ins">AHRS Mode (Offset Dead Reckoning)</label>
+                    </div>
+                    <div>
                         <input id="ins" type="radio" className="mr-1" checked={state?.navMode == "ins"} onChange={() => state?.setNavMode("ins")}></input>
                         <label htmlFor="ins">INS Mode</label>
                     </div>

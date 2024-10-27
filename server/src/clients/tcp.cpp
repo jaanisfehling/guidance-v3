@@ -4,8 +4,8 @@
 
 TCP::TCP(boost::asio::io_context &io_context, const std::string host,
          const std::string port)
-    : io_context_(io_context), socket_(io_context), resolver_(io_context),
-      reconnect_timer_(io_context), host_(host), port_(port) {}
+    : socket_(io_context), resolver_(io_context), reconnect_timer_(io_context),
+      host_(host), port_(port) {}
 
 void TCP::connect() { doConnect(); }
 

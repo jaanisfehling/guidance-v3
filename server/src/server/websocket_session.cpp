@@ -78,7 +78,7 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         // Calculate new target tunnel heading
         if (!nav_state_->target.is_null())
             nav_state_->target_tunnel_heading =
-                nav_state_->start.calculate_target_tunnel_heading(
+                nav_state_->start.calculate_ins_target_tunnel_heading(
                     nav_state_->target);
 
     } else if (jv.at("action").as_string() == "set_target") {
@@ -94,7 +94,7 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
 
         // Calculate new target tunnel heading
         nav_state_->target_tunnel_heading =
-            nav_state_->start.calculate_target_tunnel_heading(
+            nav_state_->start.calculate_ins_target_tunnel_heading(
                 nav_state_->target);
     }
 

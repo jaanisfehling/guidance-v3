@@ -1,16 +1,42 @@
 import { useContext } from 'react';
 import Plot from 'react-plotly.js';
-import { StateContext } from '../state-provider';
+import { StateContext, StateContextType } from '../state-provider';
+
+function getX(state: StateContextType): number[] {
+    if (!state)
+        return [];
+    if (state.navMode == "ins") {
+        return state.history.map(s => s.ins_distance);
+    } else if (state.navMode == "ahrs") {
+        return state.history.map(s => s.ahrs_surface_distance);
+    } else if (state.navMode == "offset_ahrs") {
+        return state.history.map(s => s.offset_ahrs_x);
+    }
+    return [];
+}
+
+function getY(state: StateContextType): number[] {
+    if (!state)
+        return [];
+    if (state.navMode == "ins") {
+        return state.history.map(s => s.ins_h_dev);
+    } else if (state.navMode == "ahrs") {
+        return state.history.map(s => s.ahrs_h_dev);
+    } else if (state.navMode == "offset_ahrs") {
+        return state.history.map(s => s.offset_ahrs_y);
+    }
+    return [];
+}
 
 export default function HDevOverDistance() {
     const state = useContext(StateContext);
 
     return (
         <Plot data={[{
-                x: state?.history.map(s => state?.navMode == "ins" ? s.distance : s.ahrs_x) || [],
-                y: state?.history.map(s => state?.navMode == "ins" ? s.h_dev : s.ahrs_h_dev) || [],
-                type: 'scatter',
-            }]}
+            x: getX(state),
+            y: getY(state),
+            type: 'scatter',
+        }]}
             layout={{
                 margin: {
                     l: 0,

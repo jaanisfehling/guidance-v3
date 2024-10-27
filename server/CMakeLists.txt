@@ -10,7 +10,6 @@ project(
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 find_package(Boost 1.82.0 REQUIRED)
@@ -65,9 +64,11 @@ if(APPLE)
   "-framework IOKit"
   )
 endif()
+target_compile_options(NavigationServerLib PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 add_executable(NavigationServerExec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(NavigationServerExec NavigationServerLib)
+target_compile_options(NavigationServerExec PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 
 # Unit testing
@@ -80,6 +81,7 @@ add_executable(tests
     ${PROJECT_SOURCE_DIR}/tests/test_point.cpp
 )
 target_link_libraries(tests GTest::gtest_main NavigationServerLib)
+target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 include(GoogleTest)
 gtest_discover_tests(tests)

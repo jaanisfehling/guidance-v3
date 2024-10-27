@@ -8,19 +8,27 @@ export type State = {
     heading: number,
     roll: number,
     pitch: number,
-    speed: number,
-    distance: number,
-    distance_remaining: number,
-    h_dev: number,
+    ins_speed: number,
+    ins_distance: number,
+    ins_distance_remaining: number,
+    ins_h_dev: number,
     ahrs_x: number,
     ahrs_y: number,
     ahrs_z: number,
     ahrs_h_dev: number,
     ahrs_speed: number,
+    odometer_distance: number,
+    ahrs_surface_distance: number,
+    ahrs_surface_distance_remaining: number,
+    offset_ahrs_x: number,
+    offset_ahrs_y: number,
+    offset_ahrs_z: number,
     heading_std_dev: number,
 }
 
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
+
+export type NavMode = "ins" | "ahrs" | "offset_ahrs";
 
 export type StateContextType = {
     currentState: State | undefined,
@@ -28,14 +36,19 @@ export type StateContextType = {
     sendJsonMessage: (m: object) => void,
     readyState: ReadyState,
     imuReadyState: ReadyState,
-    navMode: "ins" | "ahrs",
-    setNavMode: (mode: "ins" | "ahrs") => void,
+    navMode: NavMode,
+    setNavMode: (mode: NavMode) => void,
 } | null
 
 export const StateContext = createContext<StateContextType>(null);
 
+let address = "ws://" + window.location.host;
+if (window.location.hostname === "localhost" && window.location.port === "5173") // Vite dev server
+    address = "ws://localhost:9000";
+
+
 export default function StateProvider({ children }: { children?: ReactNode }) {
-    const { lastJsonMessage, sendJsonMessage, readyState } = useWebSocket<any>("ws://" + window.location.host, {
+    const { lastJsonMessage, sendJsonMessage, readyState } = useWebSocket<any>(address, {
         shouldReconnect: () => true,
         retryOnError: true,
         reconnectAttempts: 9999,
@@ -44,7 +57,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     const [currentState, setCurrentState] = useState<State>();
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
-    const [navMode, setNavMode] = useState<"ins" | "ahrs">("ahrs");
+    const [navMode, setNavMode] = useState<NavMode>("ahrs");
 
     useEffect(() => {
         if (lastJsonMessage) {

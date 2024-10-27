@@ -53,9 +53,11 @@ export default function MainView() {
     useEffect(() => {
         if (canvasRef.current && state?.currentState) {
             if (state.navMode == "ins") {
-                draw(canvasRef.current, state.currentState.h_dev, state.currentState.alt, state.history?.[0]);
-            } else {
-                draw(canvasRef.current, state.currentState.ahrs_h_dev, state.currentState.alt, state.history?.[0]);
+                draw(canvasRef.current, state.currentState.ins_h_dev, state.currentState.alt, state.history?.[0]);
+            } else if (state.navMode == "ahrs") {
+                draw(canvasRef.current, state.currentState.ahrs_h_dev, state.currentState.ahrs_z, state.history?.[0]);
+            } else if (state.navMode == "offset_ahrs") {
+                draw(canvasRef.current, state.currentState.offset_ahrs_y, state.currentState.offset_ahrs_z, state.history?.[0]);
             }
         }
     }, [state?.currentState]);

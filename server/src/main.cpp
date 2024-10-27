@@ -7,14 +7,17 @@
 #include <iostream>
 #include <thread>
 
-int main(int argc, char **argv) {
+int main() {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
 
     // Capture the Odometer signals
     boost::shared_ptr<Odometer> const &odometer =
         boost::make_shared<Odometer>(64.0, 10000);
-    odometer->run();
+    if (mock_run_path.empty())
+        odometer->run();
+    else
+        odometer->mock_run();
 
     // Find the GNSS Antenna
     boost::asio::io_context serial_ioc;
@@ -29,11 +32,10 @@ int main(int argc, char **argv) {
     // Connect to the IMU
     std::unique_ptr<IMU> const &imu =
         std::make_unique<IMU>(nav_state, odometer, antenna);
-    if (mock_run_path.empty()) {
+    if (mock_run_path.empty())
         imu->run();
-    } else {
+    else
         imu->mock_run(mock_run_path);
-    }
 
     // Websocket Server
     auto const address = boost::asio::ip::make_address("0.0.0.0");

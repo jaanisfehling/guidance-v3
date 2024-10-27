@@ -1,5 +1,5 @@
 import Map from "../components/Map";
-import DepthOverDistance from "../components/DepthOverDistance";
+import AltOverDistance from "../components/AltOverDistance";
 import HDevOverDistance from "../components/HDevOverDistance";
 import MainView from "../components/MainView";
 import { useContext } from "react";
@@ -13,10 +13,10 @@ export default function Home() {
         <>
             <div className="h-[400px] grid grid-cols-3 gap-4 m-4">
                 <div>
-                    <p className="text-sm">Distance: {state?.currentState?.distance.toFixed(3)} m</p>
-                    <p className="text-sm">Distance remaining: {state?.currentState?.distance_remaining.toFixed(3)} m</p>
+                    <p className="text-sm">Distance: {state?.navMode == "ins" ? state?.currentState?.ins_distance.toFixed(3) : state?.currentState?.ahrs_surface_distance.toFixed(3)} m</p>
+                    <p className="text-sm">Distance remaining: {state?.navMode == "ins" ? state?.currentState?.ins_distance_remaining.toFixed(3) : state?.currentState?.ahrs_surface_distance_remaining.toFixed(3)} m</p>
                     <p className="text-sm">Altitude: {state?.navMode == "ins" ? state?.currentState?.alt.toFixed(3) : state?.currentState?.ahrs_z.toFixed(3)} m</p>
-                    <p className="text-sm">Speed: {state?.navMode == "ins" ? state?.currentState?.speed.toFixed(3) : state?.currentState?.ahrs_speed.toFixed(3)} m/s</p>
+                    <p className="text-sm">Speed: {state?.navMode == "ins" ? state?.currentState?.ins_speed.toFixed(3) : state?.currentState?.ahrs_speed.toFixed(3)} m/s</p>
                 </div>
                 <MainView />
                 <div>
@@ -28,7 +28,7 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-2 gap-4 m-4">
                 <div>
-                    <DepthOverDistance />
+                    <AltOverDistance />
                 </div>
                 <div>
                     <HDevOverDistance />

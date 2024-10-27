@@ -14,7 +14,7 @@ TEST(NavigationIMUStateTest, test_constructor) {
     EXPECT_EQ(imu_state.heading, 4);
     EXPECT_EQ(imu_state.roll, 5);
     EXPECT_EQ(imu_state.pitch, 6);
-    EXPECT_EQ(imu_state.speed, 7);
+    EXPECT_EQ(imu_state.ins_speed, 7);
     EXPECT_EQ(imu_state.heading_std_dev, 8);
 }
 

@@ -130,7 +130,7 @@ void Serial::doRead() {
 }
 
 void Serial::readEnd(const boost::system::error_code &error,
-                     size_t bytes_transferred) {
+                     __attribute__((unused)) size_t bytes_transferred) {
     if (error) {
 #ifdef __APPLE__
         if (error.value() == 45) {

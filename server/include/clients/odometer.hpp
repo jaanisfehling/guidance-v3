@@ -6,6 +6,17 @@
 #include <tuple>
 
 class Odometer {
+  public:
+    Odometer(float diameter_in_mm, int pulses_per_revolution);
+    ~Odometer();
+
+    void run();
+    void mock_run();
+    int total_steps();
+    std::tuple<float, int> total_distance(); // distance in m, total steps
+    std::tuple<float, float, int>
+    distance_since(int total_steps_before); // distance since in m, total
+                                            // distance, total steps
   private:
     float diameter_in_mm;
     int pulses_per_revolution;
@@ -15,17 +26,6 @@ class Odometer {
 #ifdef __linux__
     std::string find_device();
 #endif
-
-  public:
-    Odometer(float diameter_in_mm, int pulses_per_revolution);
-    ~Odometer();
-
-    void run();
-    int total_steps();
-    std::tuple<float, int> total_distance(); // distance in m, total steps
-    std::tuple<float, float, int>
-    distance_since(int total_steps_before); // distance since in m, total
-                                            // distance, total steps
 };
 
 #endif
