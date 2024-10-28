@@ -1,13 +1,13 @@
 import { useContext, useEffect, useRef } from "react";
-import { State, StateContext } from "../state-provider";
+import { StateContext, StateContextType } from "../state-provider";
 
 const canvas_width = 400;
 const canvas_height = 400;
 const max_width_in_m = 5;
 const max_height_in_m = 5;
 
-function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number, firstState?: State) {
-    if (canvas && firstState) {
+function draw(canvas: HTMLCanvasElement, state: StateContextType) {
+    if (state?.currentState && state?.history?.[0]) {
         canvas.width = canvas_width;
         canvas.height = canvas_height;
         const ctx = canvas.getContext("2d");
@@ -25,8 +25,21 @@ function draw(canvas: HTMLCanvasElement, h_dev: number, alt: number, firstState?
             ctx.lineTo(canvas_width / 2, canvas_height);
             ctx.stroke();
 
-            const x = - h_dev * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
-            const y = - (alt - firstState.alt) * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
+            let x = 0;
+            let y = 0;
+            if (state.navMode == "ins") {
+                x = - state.currentState.ins_h_dev;
+                y = - (state.currentState.alt - state.history[0].alt);
+            } else if (state.navMode == "ahrs") {
+                x = - state.currentState.ahrs_h_dev;
+                y = - state.currentState.ahrs_z;
+            } else if (state.navMode == "offset_ahrs") {
+                x = - state.currentState.offset_ahrs_y;
+                y = - state.currentState.offset_ahrs_z;
+            }
+            x = - x * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
+            y = - y * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
+
             // console.log("x, y: ", x, y)
 
             // Circle
@@ -51,16 +64,10 @@ export default function MainView() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
-        if (canvasRef.current && state?.currentState) {
-            if (state.navMode == "ins") {
-                draw(canvasRef.current, state.currentState.ins_h_dev, state.currentState.alt, state.history?.[0]);
-            } else if (state.navMode == "ahrs") {
-                draw(canvasRef.current, state.currentState.ahrs_h_dev, state.currentState.ahrs_z, state.history?.[0]);
-            } else if (state.navMode == "offset_ahrs") {
-                draw(canvasRef.current, state.currentState.offset_ahrs_y, state.currentState.offset_ahrs_z, state.history?.[0]);
-            }
+        if (canvasRef.current) {
+            draw(canvasRef.current, state);
         }
-    }, [state?.currentState]);
+    }, [state?.currentState, state?.navMode]);
 
     return (
         <div className="h-[400px] w-[400px] border-2 box-content">

@@ -30,6 +30,7 @@ class IMUState {
     float offset_ahrs_x;
     float offset_ahrs_y;
     float offset_ahrs_z;
+    float offset_ahrs_surface_distance_remaining;
     // Status info
     float heading_std_dev;
 
@@ -87,6 +88,8 @@ void tag_invoke(const value_from_tag &, value &jv, IMUState const &state) {
     json["offset_ahrs_x"] = state.offset_ahrs_x;
     json["offset_ahrs_y"] = state.offset_ahrs_y;
     json["offset_ahrs_z"] = state.offset_ahrs_z;
+    json["offset_ahrs_surface_distance_remaining"] =
+        state.offset_ahrs_surface_distance_remaining;
     json["heading_std_dev"] = state.heading_std_dev;
     jv = json;
 }
@@ -144,6 +147,10 @@ IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
     state.offset_ahrs_z = obj.at("offset_ahrs_z").is_null()
                               ? 0.0
                               : obj.at("offset_ahrs_z").as_double();
+    state.offset_ahrs_surface_distance_remaining =
+        obj.at("offset_ahrs_surface_distance_remaining").is_null()
+            ? 0.0
+            : obj.at("offset_ahrs_surface_distance_remaining").as_double();
     return state;
 }
 

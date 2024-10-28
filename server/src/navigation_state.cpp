@@ -17,6 +17,11 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
                        nav.courseSpeedoverGround->speed_over_ground,
                        nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
+    std::cout << "FOG temp: " << nav.temperatures->mean_temp_fog << std::endl;
+    std::cout << "ACC temp: " << nav.temperatures->mean_temp_acc << std::endl;
+    std::cout << "Board temp: " << nav.temperatures->board_temperature
+              << std::endl;
+
     // INS
     if (start.is_null()) {
         std::cout << "Setting INS start position" << std::endl;

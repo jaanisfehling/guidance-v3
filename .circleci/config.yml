@@ -88,7 +88,7 @@ workflows:
   test:
     jobs:
       - unit-test
-  build--and-mock-run:
+  build-and-mock-run:
     jobs:
       - build-and-push
       - mock-run:

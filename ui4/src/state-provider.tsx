@@ -23,6 +23,7 @@ export type State = {
     offset_ahrs_x: number,
     offset_ahrs_y: number,
     offset_ahrs_z: number,
+    offset_ahrs_surface_distance_remaining: number,
     heading_std_dev: number,
 }
 

@@ -14,7 +14,8 @@ IMUState::IMUState()
       ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
       ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
       ahrs_surface_distance_remaining(0.0), offset_ahrs_x(0.0),
-      offset_ahrs_y(0.0), offset_ahrs_z(0.0), heading_std_dev(0.0) {}
+      offset_ahrs_y(0.0), offset_ahrs_z(0.0),
+      offset_ahrs_surface_distance_remaining(0.0), heading_std_dev(0.0) {}
 
 IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
                    float pitch, float ins_speed, float heading_std_dev)
@@ -23,8 +24,9 @@ IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
       ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
       ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
       ahrs_surface_distance_remaining(0.0), offset_ahrs_x(0.0),
-      offset_ahrs_y(0.0), offset_ahrs_z(0.0), heading_std_dev(heading_std_dev) {
-}
+      offset_ahrs_y(0.0), offset_ahrs_z(0.0),
+      offset_ahrs_surface_distance_remaining(0.0),
+      heading_std_dev(heading_std_dev) {}
 
 IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
@@ -51,8 +53,10 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
     offset_ahrs_x = 0.0;
     offset_ahrs_y = 0.0;
     offset_ahrs_z = 0.0;
+    offset_ahrs_surface_distance_remaining = 0.0;
     heading_std_dev = 0.0;
     dead_reckoning(start, distance);
+    offset_dead_reckoning(start, distance, start);
 }
 
 bool IMUState::is_null() {
@@ -182,6 +186,9 @@ void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
 void IMUState::set_ahrs_surface_distance_remaining(IMUState &target) {
     ahrs_surface_distance_remaining =
         sqrt(pow(target.ahrs_x - ahrs_x, 2) + pow(target.ahrs_y - ahrs_y, 2));
+    offset_ahrs_surface_distance_remaining =
+        sqrt(pow(target.offset_ahrs_x - offset_ahrs_x, 2) +
+             pow(target.offset_ahrs_y - offset_ahrs_y, 2));
 }
 
 float IMUState::to_0_360_range(float degrees) {
