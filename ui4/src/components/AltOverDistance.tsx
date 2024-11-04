@@ -1,6 +1,7 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import Plot from 'react-plotly.js';
 import { StateContext, StateContextType } from '../state-provider';
+import Warning from './Warning';
 
 function getX(state: StateContextType): number[] {
     if (!state)
@@ -27,39 +28,59 @@ function getY(state: StateContextType): number[] {
     }
     return [];
 }
+function getCurrentZ(state: StateContextType): number {
+    let z_dev = 0;
+    if (!state) {
+        z_dev = 0;
+    }
+    else if (state.currentState && state.navMode == "ins") {
+        z_dev = state.currentState.alt;
+    } else if (state.currentState && state.navMode == "ahrs") {
+        z_dev = state.currentState.ahrs_z;
+    } else if (state.currentState && state.navMode == "offset_ahrs") {
+        z_dev = state.currentState.offset_ahrs_z;
+    }
+    return z_dev;
 
+}
 
 export default function AltOverDistance() {
     const state = useContext(StateContext);
-
+    const [warningVisible, setWarningVisible] = useState(false);
     return (
-        <Plot data={[{
-            x: getX(state),
-            y: getY(state),
-            type: 'scatter',
-        }]}
-            layout={{
-                margin: {
-                    l: 0,
-                    r: 0,
-                    b: 0,
-                    t: 0
-                },
-                xaxis: {
-                    title: "Distance (m)",
-                    autorange: true,
-                    autorangeoptions: {
-                        include: 5
-                    }
-                },
-                yaxis: {
-                    title: "Altitude (m)",
-                    autorange: true,
-                    autorangeoptions: {
-                        include: -5
-                    }
-                },
-            }}
-        />
+        <>
+            {(getCurrentZ(state) > 0.15 || getCurrentZ(state) < -0.15) != warningVisible ? setWarningVisible(!warningVisible) : null}
+            {warningVisible && <Warning>
+                Warning: The current vertical deviation {getCurrentZ(state)} exceeds the optimal range
+            </Warning>}
+            <Plot data={[{
+                x: getX(state),
+                y: getY(state),
+                type: 'scatter',
+            }]}
+                layout={{
+                    margin: {
+                        l: 40,
+                        r: 40,
+                        b: 40,
+                        t: 40
+                    },
+                    xaxis: {
+                        title: "Distance (m)",
+                        autorange: true,
+                        autorangeoptions: {
+                            include: 5
+                        }
+                    },
+                    yaxis: {
+                        title: "Altitude (m)",
+                        autorange: true,
+                        autorangeoptions: {
+                            include: -5
+                        }
+                    },
+                }}
+            />
+        </>
     )
 }

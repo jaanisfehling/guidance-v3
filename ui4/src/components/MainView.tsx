@@ -15,6 +15,7 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
             ctx.fillStyle = "#eeeeee";
             ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
+            //Draw the axes
             ctx.beginPath();
             ctx.moveTo(0, canvas_height / 2);
             ctx.lineTo(canvas_width, canvas_height / 2);
@@ -24,6 +25,33 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
             ctx.moveTo(canvas_width / 2, 0);
             ctx.lineTo(canvas_width / 2, canvas_height);
             ctx.stroke();
+
+            // Set font for tick labels
+            ctx.font = "10px Arial";
+            ctx.fillStyle = "black";
+            for (let i = -max_width_in_m; i <= max_width_in_m; i++) {
+                const xPos = (i * canvas_width) / (max_width_in_m * 2) + canvas_width / 2;
+
+
+                ctx.beginPath();
+                ctx.moveTo(xPos, canvas_height / 2);
+                ctx.lineTo(xPos, canvas_height / 2);
+                ctx.stroke();
+                ctx.fillText(i.toString(), xPos - 5, canvas_height / 2 + 15);
+            }
+            // Add tick marks and labels for y-axis (vertical scale)
+            for (let j = -max_height_in_m; j <= max_height_in_m; j++) {
+                const yPos = canvas_height / 2 - (j * canvas_height) / (max_height_in_m * 2);
+
+                // Draw tick mark on y-axis
+                ctx.beginPath();
+                ctx.moveTo(canvas_width / 2 - 5, yPos);
+                ctx.lineTo(canvas_width / 2 + 5, yPos);
+                ctx.stroke();
+
+                // Draw label for y-axis tick
+                ctx.fillText(j.toString(), canvas_width / 2 + 10, yPos + 3);
+            }
 
             let x = 0;
             let y = 0;
