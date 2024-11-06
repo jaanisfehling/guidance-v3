@@ -1,8 +1,8 @@
 import { useContext, useEffect, useRef } from "react";
 import { StateContext, StateContextType } from "../state-provider";
 
-const canvas_width = 400;
-const canvas_height = 400;
+const canvas_width = 600;
+const canvas_height = 600;
 const max_width_in_m = 5;
 const max_height_in_m = 5;
 
@@ -98,7 +98,7 @@ export default function MainView() {
     }, [state?.currentState, state?.navMode]);
 
     return (
-        <div className="h-[400px] w-[400px] border-2 box-content">
+        <div className="h-[600px] w-[600px] border-2 box-content">
             <canvas ref={canvasRef} />
         </div>
     )

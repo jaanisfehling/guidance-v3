@@ -30,6 +30,8 @@ export default function Setup() {
         console.log("Set target", e.target.distance.value, e.target.azimuth.value, e.target.depth.value);
     }
 
+
+
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
             <div className="flex flex-col items-center justify-center space-y-8">
@@ -59,23 +61,7 @@ export default function Setup() {
                     </div>
                 </Modal>
             </div>
-            <div className="flex flex-col items-center justify-center space-y-8">
-                <div>
-                    <p>Navigation Mode:</p>
-                    <div>
-                        <input id="ahrs" type="radio" className="mr-1" checked={state?.navMode == "ahrs"} onChange={() => state?.setNavMode("ahrs")}></input>
-                        <label htmlFor="ahrs">AHRS Mode (Dead Reckoning)</label>
-                    </div>
-                    <div>
-                        <input id="offset_ahrs" type="radio" className="mr-1" checked={state?.navMode == "offset_ahrs"} onChange={() => state?.setNavMode("offset_ahrs")}></input>
-                        <label htmlFor="ins">AHRS Mode (Offset Dead Reckoning)</label>
-                    </div>
-                    <div>
-                        <input id="ins" type="radio" className="mr-1" checked={state?.navMode == "ins"} onChange={() => state?.setNavMode("ins")}></input>
-                        <label htmlFor="ins">INS Mode</label>
-                    </div>
-                </div>
-            </div>
+
         </div>
     )
 }

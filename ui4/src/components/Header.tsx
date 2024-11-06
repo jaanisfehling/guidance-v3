@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { StateContext } from "../state-provider";
+import NavModeSelection from "../routes/NavModeSelection";
 
 
 function getTextAndColor(readyState: number | undefined) {
@@ -56,10 +57,15 @@ export default function Header() {
                         <p>IMU: {imuReadyState}</p>
                     </div>
                 </div>
+                <div>
+                    <NavModeSelection />
+                </div>
                 <div className="flex space-x-10 mr-4">
                     <Link to="/setup">Setup</Link>
                     <a href="http://192.168.36.160" target="_blank">IMU</a>
                 </div>
+
+
             </div>
         </header>
     )

@@ -40,7 +40,7 @@ export default function Home() {
 
     return (
         <>
-            <div className="h-[400px] grid grid-cols-3 gap-4 m-4">
+            <div className="h-[600px] grid grid-cols-3 gap-4 m-4">
                 <div>
                     <p className="text-sm">Distance: {getDistance(state)} m</p>
                     <p className="text-sm">Distance remaining: {getRemainingDistance(state)} m</p>
