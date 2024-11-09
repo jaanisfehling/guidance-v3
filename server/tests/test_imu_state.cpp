@@ -54,6 +54,35 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
     EXPECT_NEAR(imu_state3.ahrs_z, 1, 0.0000001);
 }
 
+TEST(NavigationIMUStateTest, test_offset_dead_reckoning) {
+    IMUState imu_state;
+    IMUState previous;
+    IMUState start;
+    imu_state.offset_dead_reckoning(previous, 1, start);
+    EXPECT_NEAR(imu_state.offset_ahrs_x, 1, 0.0000001);
+    EXPECT_NEAR(imu_state.offset_ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state.offset_ahrs_z, 0, 0.0000001);
+
+    IMUState imu_state2;
+    IMUState previous2;
+    IMUState start2;
+    previous2.heading = 90;
+    imu_state2.offset_dead_reckoning(previous2, 1, start2);
+    EXPECT_NEAR(imu_state2.offset_ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state2.offset_ahrs_y, 1, 0.0000001);
+    EXPECT_NEAR(imu_state2.offset_ahrs_z, 0, 0.0000001);
+
+    IMUState imu_state3;
+    IMUState previous3;
+    IMUState start3;
+    previous3.heading = 90;
+    previous3.pitch = 90;
+    imu_state3.offset_dead_reckoning(previous3, 1, start3);
+    EXPECT_NEAR(imu_state3.offset_ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state3.offset_ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state3.offset_ahrs_z, 1, 0.0000001);
+}
+
 TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
     IMUState start;
     IMUState target;
@@ -84,7 +113,27 @@ TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
     target4.ahrs_x = 1;
     target4.ahrs_y = 1;
     imu_state4.set_ahrs_horizontal_deviation(start4, target4);
-    EXPECT_EQ(imu_state4.ahrs_h_dev, 1);
+    EXPECT_EQ(imu_state4.ahrs_h_dev, -1);
+}
+
+TEST(NavigationIMUStateTest, test_set_ahrs_surface_distance_remaining) {
+    IMUState target;
+    IMUState imu_state;
+    imu_state.set_ahrs_surface_distance_remaining(target);
+    EXPECT_EQ(imu_state.ahrs_surface_distance_remaining, 0);
+
+    IMUState target2;
+    IMUState imu_state2;
+    target2.ahrs_x = 1;
+    imu_state2.set_ahrs_surface_distance_remaining(target2);
+    EXPECT_EQ(imu_state2.ahrs_surface_distance_remaining, 1);
+
+    IMUState target3;
+    IMUState imu_state3;
+    target3.ahrs_x = 1;
+    target3.ahrs_y = 1;
+    imu_state3.set_ahrs_surface_distance_remaining(target3);
+    EXPECT_FLOAT_EQ(imu_state3.ahrs_surface_distance_remaining, sqrt(2));
 }
 
 TEST(NavigationIMUStateTest, test_to_0_360_range) {
@@ -98,4 +147,20 @@ TEST(NavigationIMUStateTest, test_to_radians) {
     EXPECT_EQ(IMUState::to_radians(0), 0);
     EXPECT_FLOAT_EQ(IMUState::to_radians(180), M_PI);
     EXPECT_FLOAT_EQ(IMUState::to_radians(360), 2 * M_PI);
+}
+
+TEST(NavigationIMUStateTest, test_normalize_heading) {
+    EXPECT_EQ(IMUState::normalize_heading(0), 0);
+    EXPECT_EQ(IMUState::normalize_heading(360), 360);
+    EXPECT_EQ(IMUState::normalize_heading(361), 1);
+    EXPECT_EQ(IMUState::normalize_heading(-180), 180);
+    EXPECT_EQ(IMUState::normalize_heading(-1), 359);
+}
+
+TEST(NavigationIMUStateTest, test_normalize_pitch) {
+    EXPECT_EQ(IMUState::normalize_pitch(0), 0);
+    EXPECT_EQ(IMUState::normalize_pitch(90), 90);
+    EXPECT_EQ(IMUState::normalize_pitch(91), -89);
+    EXPECT_EQ(IMUState::normalize_pitch(-90), -90);
+    EXPECT_EQ(IMUState::normalize_pitch(-91), 89);
 }

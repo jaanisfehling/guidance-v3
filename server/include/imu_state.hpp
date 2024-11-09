@@ -56,7 +56,6 @@ class IMUState {
     static float to_0_360_range(float degrees);
     static float to_radians(float degrees);
     static float normalize_heading(float degrees);
-    static float normalize_roll(float degrees);
     static float normalize_pitch(float degrees);
 };
 

@@ -15,9 +15,8 @@ class Database {
     Database();
 
     void write_imu_state(IMUState &state);
-    IMUState read_last();
     std::vector<IMUState> read_all();
-    void delete_all(IMUState &new_start);
+    void delete_all();
 };
 
 #endif

@@ -32,7 +32,7 @@ jobs:
             cd build
             cmake ..
             make
-            ctest -R "Navigation.*"
+            ctest -R "Navigation.*" --output-on-failure
 
   build-and-push:
     machine:

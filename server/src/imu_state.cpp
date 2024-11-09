@@ -1,5 +1,5 @@
 #include "imu_state.hpp"
-#include "point.hpp"
+#include "point2d.hpp"
 #include <GeographicLib/Geodesic.hpp>
 #include <cmath>
 #include <iostream>
@@ -109,16 +109,6 @@ void IMUState::set_ins_horizontal_deviation(IMUState &start,
     double azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, ins_h_dev,
                               azi1, azi2);
-
-    // Calculate if the shortest path is to the left or right of the optimal
-    // path
-    float diff = optimal_azi - heading;
-    if (diff > 180)
-        diff -= 360;
-    else if (diff < -180)
-        diff += 360;
-    if (diff < 0)
-        ins_h_dev *= -1;
 }
 
 void IMUState::dead_reckoning(IMUState &previous,
@@ -162,25 +152,16 @@ void IMUState::offset_dead_reckoning(IMUState &previous,
 
 void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
                                              IMUState &target) {
-    Point line_vector = Point(target) - Point(start);
-    float line_length = line_vector.magnitude();
+    Point2D line_vector = Point2D(target) - Point2D(start);
+    double line_length = line_vector.magnitude();
     if (line_length < std::numeric_limits<float>::epsilon()) {
-        ahrs_h_dev = (Point(*this) - Point(start)).magnitude();
+        ahrs_h_dev = (Point2D(*this) - Point2D(start)).magnitude();
         return;
     }
 
-    Point point_vector = Point(*this) - Point(start);
-    Point cross_product = point_vector.cross(line_vector);
-
-    ahrs_h_dev = cross_product.magnitude() / line_length;
-
-    float diff = start.heading - heading;
-    if (diff > 180)
-        diff -= 360;
-    else if (diff < -180)
-        diff += 360;
-    if (diff < 0)
-        ahrs_h_dev *= -1;
+    Point2D point_vector = Point2D(*this) - Point2D(start);
+    ahrs_h_dev = point_vector.cross(line_vector) / line_length;
+    ahrs_h_dev *= -1;
 }
 
 void IMUState::set_ahrs_surface_distance_remaining(IMUState &target) {
@@ -201,14 +182,6 @@ float IMUState::normalize_heading(float degrees) {
     while (degrees < 0)
         degrees += 360;
     while (degrees > 360)
-        degrees -= 360;
-    return degrees;
-}
-
-float IMUState::normalize_roll(float degrees) {
-    while (degrees < -180)
-        degrees += 360;
-    while (degrees > 180)
         degrees -= 360;
     return degrees;
 }

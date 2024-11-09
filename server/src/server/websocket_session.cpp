@@ -62,24 +62,13 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
     value jv = parse(msg);
 
     if (jv.at("action").as_string() == "reset") {
-        // Set last state to the new start state
-        nav_state_->start = nav_state_->database.read_last();
-        nav_state_->database.delete_all(nav_state_->start);
+        nav_state_->start = IMUState();
+        nav_state_->current = IMUState();
+        nav_state_->target = IMUState();
+        nav_state_->database.delete_all();
 
-        // Log new start
-        std::string json_str = serialize(value_from(nav_state_->start));
-        std::cout << "Start set to: " + json_str + "\n";
-        std::cout.flush();
-
-        // Broadcast new history
         std::string msg = nav_state_->history_message();
         ws_state_->broadcast(msg);
-
-        // Calculate new target tunnel heading
-        if (!nav_state_->target.is_null())
-            nav_state_->target_tunnel_heading =
-                nav_state_->start.calculate_ins_target_tunnel_heading(
-                    nav_state_->target);
 
     } else if (jv.at("action").as_string() == "set_target") {
         // Calculate new target state

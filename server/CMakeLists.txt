@@ -52,7 +52,7 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/server/websocket_state.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/navigation_state.cpp
-    ${PROJECT_SOURCE_DIR}/src/point.cpp
+    ${PROJECT_SOURCE_DIR}/src/point2d.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
