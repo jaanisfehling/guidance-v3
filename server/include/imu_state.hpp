@@ -43,9 +43,7 @@ class IMUState {
     bool is_null();
     void set_ins_tunneled_distance(IMUState &start);
     void set_ins_remaining_distance(IMUState &target);
-    double calculate_ins_target_tunnel_heading(IMUState &target);
-    void set_ins_horizontal_deviation(IMUState &prev,
-                                      double prev_optimal_heading);
+    void set_ins_horizontal_deviation(IMUState &start, IMUState &target);
     void dead_reckoning(IMUState &previous,
                         float distance_since_previous_state);
     void offset_dead_reckoning(IMUState &previous,

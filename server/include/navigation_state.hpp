@@ -21,7 +21,6 @@ class NavigationState {
     IMUState target;
     IMUState current;
     Database database;
-    double target_tunnel_heading;
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock
     int imu_connection_status = -1;

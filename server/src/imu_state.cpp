@@ -1,6 +1,8 @@
 #include "imu_state.hpp"
 #include "point2d.hpp"
+#include "point3d.hpp"
 #include <GeographicLib/Geodesic.hpp>
+#include <GeographicLib/Gnomonic.hpp>
 #include <cmath>
 #include <iostream>
 // Include this only once globally
@@ -83,30 +85,39 @@ void IMUState::set_ins_remaining_distance(IMUState &target) {
                               ins_distance_remaining, azi1, azi2);
 }
 
-// Research difference between azimuth1 and azimuth2
-double IMUState::calculate_ins_target_tunnel_heading(IMUState &target) {
-    double s12, azi1, azi2;
-    Geodesic::WGS84().Inverse(lat, lon, target.lat, target.lon, s12, azi1,
-                              azi2);
-    azi1 = to_0_360_range(azi1);
-    std::cout << "Tunnel heading set to: " << azi1 << std::endl;
-    return azi1;
-}
-
-void IMUState::set_ins_horizontal_deviation(IMUState &start,
-                                            double target_tunnel_heading) {
-    // Calculate point on optimal path with current distance
-    double optimal_lat, optimal_lon, optimal_azi;
-    Geodesic::WGS84().Direct(start.lat, start.lon, target_tunnel_heading,
-                             ins_distance, optimal_lat, optimal_lon,
-                             optimal_azi);
-    optimal_azi = to_0_360_range(optimal_azi);
-
-    // Calcuate distance between optimal point and current point (and save
-    // in h_dev)
+void IMUState::set_ins_horizontal_deviation(IMUState &start, IMUState &target) {
+    // Problem: Geodesic between a point (current) and a line (from start to
+    // target)
+    // Solution:
+    // https://sourceforge.net/p/geographiclib/discussion/1026621/thread/21aaff9f/#8a93
+    const Gnomonic gn(Geodesic::WGS84());
+    double lat0 = (start.lat + target.lat) / 2;
+    // Possibly need to deal with longitudes wrapping around
+    double lon0 = (start.lon + target.lon) / 2;
+    for (int i = 0; i < 10; ++i) {
+        double xa1, ya1, xa2, ya2;
+        double xb1, yb1;
+        gn.Forward(lat0, lon0, start.lat, start.lon, xa1, ya1);
+        gn.Forward(lat0, lon0, target.lat, target.lon, xa2, ya2);
+        gn.Forward(lat0, lon0, lat, lon, xb1, yb1);
+        // See Hartley and Zisserman, Multiple View Geometry, Sec. 2.2.1
+        Point3D va1(xa1, ya1);
+        Point3D va2(xa2, ya2);
+        // la is homogeneous representation of line A1,A2
+        Point3D la = va1.cross(va2);
+        Point3D vb1(xb1, yb1);
+        // lb is homogeneous representation of line thru B1 perpendicular to la
+        Point3D lb(la.y, -la.x, la.x * yb1 - la.y * xb1);
+        // p0 is homogeneous representation of intersection of la and lb
+        Point3D p0 = la.cross(lb);
+        p0.norm();
+        double lat1, lon1;
+        gn.Reverse(lat0, lon0, p0.x, p0.y, lat1, lon1);
+        lat0 = lat1;
+        lon0 = lon1;
+    }
     double azi1, azi2;
-    Geodesic::WGS84().Inverse(lat, lon, optimal_lat, optimal_lon, ins_h_dev,
-                              azi1, azi2);
+    Geodesic::WGS84().Inverse(lat, lon, lat0, lon0, ins_h_dev, azi1, azi2);
 }
 
 void IMUState::dead_reckoning(IMUState &previous,

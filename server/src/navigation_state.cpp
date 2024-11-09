@@ -67,11 +67,9 @@ void NavigationState::ins() {
     if (target.is_null()) {
         std::cout << "Setting INS target position to 100m ahead" << std::endl;
         target = IMUState(start, 100, start.heading, 0);
-        target_tunnel_heading =
-            start.calculate_ins_target_tunnel_heading(target);
     } else {
         current.set_ins_remaining_distance(target);
-        current.set_ins_horizontal_deviation(start, target_tunnel_heading);
+        current.set_ins_horizontal_deviation(start, target);
     }
 }
 

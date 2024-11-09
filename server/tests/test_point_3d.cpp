@@ -13,6 +13,11 @@ TEST(NavigationPoint3DTest, test_constructor) {
     EXPECT_EQ(point.x, 1);
     EXPECT_EQ(point.y, 2);
     EXPECT_EQ(point.z, 3);
+
+    Point3D point2(1, 2);
+    EXPECT_EQ(point2.x, 1);
+    EXPECT_EQ(point2.y, 2);
+    EXPECT_EQ(point2.z, 1);
 }
 
 TEST(NavigationPoint3DTest, test_imu_state_constructor) {

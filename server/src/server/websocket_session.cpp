@@ -80,11 +80,6 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         std::string json_str = serialize(value_from(nav_state_->target));
         std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
-
-        // Calculate new target tunnel heading
-        nav_state_->target_tunnel_heading =
-            nav_state_->start.calculate_ins_target_tunnel_heading(
-                nav_state_->target);
     }
 
     // Clear the buffer
