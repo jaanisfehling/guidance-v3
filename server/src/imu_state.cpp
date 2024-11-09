@@ -93,8 +93,6 @@ double IMUState::calculate_ins_target_tunnel_heading(IMUState &target) {
     return azi1;
 }
 
-// TODO: Calculate distance to trajectory and not to the last point on
-// trajectory Calculate distance from current point to point on optimal path
 void IMUState::set_ins_horizontal_deviation(IMUState &start,
                                             double target_tunnel_heading) {
     // Calculate point on optimal path with current distance
