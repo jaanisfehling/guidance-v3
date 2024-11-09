@@ -10,10 +10,14 @@
 int main() {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
+    float odometer_diameter =
+        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "62"));
+    int odometer_pulses_per_revolution =
+        std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
     // Capture the Odometer signals
-    boost::shared_ptr<Odometer> const &odometer =
-        boost::make_shared<Odometer>(64.0, 10000);
+    boost::shared_ptr<Odometer> const &odometer = boost::make_shared<Odometer>(
+        odometer_diameter, odometer_pulses_per_revolution);
     if (mock_run_path.empty())
         odometer->run();
     else

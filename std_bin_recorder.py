@@ -3,7 +3,7 @@ import socket
 file_path = "mock_data/std_bin_mock_3.bin"
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-s.connect(("192.168.36.160", 8114))
+s.connect(("192.168.0.160", 8114))
 
 f = open(file_path, "wb")
 

@@ -24,7 +24,7 @@ void IMU::on_frame() {
 }
 
 void IMU::run() {
-    imu_host = getenv_default("IMU_HOST", "192.168.36.160");
+    imu_host = getenv_default("IMU_HOST", "192.168.0.160");
     nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
     odometer_port = getenv_default("ODOMETER_PORT", "8112");
     antenna_port = getenv_default("GNSS_PORT", "8113");
