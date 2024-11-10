@@ -52,7 +52,8 @@ add_library(NavigationServerLib
     ${PROJECT_SOURCE_DIR}/src/server/websocket_state.cpp
     ${PROJECT_SOURCE_DIR}/src/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/navigation_state.cpp
-    ${PROJECT_SOURCE_DIR}/src/point.cpp
+    ${PROJECT_SOURCE_DIR}/src/point2d.cpp
+    ${PROJECT_SOURCE_DIR}/src/point3d.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
 )
 target_link_libraries(NavigationServerLib ixblue_stdbin_decoder)
@@ -76,9 +77,10 @@ enable_testing()
 include(GoogleTest)
 
 add_executable(tests
-    ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
     ${PROJECT_SOURCE_DIR}/tests/test_imu_state.cpp
-    ${PROJECT_SOURCE_DIR}/tests/test_point.cpp
+    ${PROJECT_SOURCE_DIR}/tests/test_point_2d.cpp
+    ${PROJECT_SOURCE_DIR}/tests/test_point_3d.cpp
+    ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
 )
 target_link_libraries(tests GTest::gtest_main NavigationServerLib)
 target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic -Werror)

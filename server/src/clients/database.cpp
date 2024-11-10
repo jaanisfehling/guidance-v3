@@ -77,27 +77,6 @@ void Database::write_imu_state(IMUState &state) {
     }
 }
 
-IMUState Database::read_last() {
-    IMUState state;
-    const char *query = "SELECT data FROM state ORDER BY id DESC LIMIT 1;";
-    auto callback = [](void *data, int argc, char **argv,
-                       __attribute__((unused)) char **az_col_name) {
-        if (argc == 1 && argv[0]) {
-            IMUState *state_ptr = static_cast<IMUState *>(data);
-            std::string json_str = argv[0];
-            *state_ptr = value_to<IMUState>(parse(json_str));
-        }
-        return 0;
-    };
-    int rc = sqlite3_exec(db, query, callback, &state, &err_msg);
-    if (rc != SQLITE_OK) {
-        std::cerr << "SQL error reading last IMU State: " << err_msg
-                  << std::endl;
-        sqlite3_free(err_msg);
-    }
-    return state;
-}
-
 std::vector<IMUState> Database::read_all() {
     std::vector<IMUState> states;
     const char *query = "SELECT data FROM state;";
@@ -118,12 +97,11 @@ std::vector<IMUState> Database::read_all() {
     return states;
 }
 
-void Database::delete_all(IMUState &new_start) {
+void Database::delete_all() {
     const char *query = "DELETE FROM state;";
     int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error deleting all states: " << err_msg << std::endl;
         sqlite3_free(err_msg);
     }
-    write_imu_state(new_start);
 }

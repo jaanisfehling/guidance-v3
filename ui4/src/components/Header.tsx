@@ -62,7 +62,7 @@ export default function Header() {
                 </div>
                 <div className="flex space-x-10 mr-4">
                     <Link to="/setup">Setup</Link>
-                    <a href="http://192.168.36.160" target="_blank">IMU</a>
+                    <a href="http://192.168.0.160" target="_blank">IMU</a>
                 </div>
 
 
