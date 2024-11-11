@@ -80,6 +80,19 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         std::string json_str = serialize(value_from(nav_state_->target));
         std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
+    } else if (jv.at("action").as_string() == "set_odometer") {
+        nav_state_->start = IMUState();
+        nav_state_->current = IMUState();
+        nav_state_->target = IMUState();
+        odometer_ = nav_state_->odometer;
+        odometer_->diameter_in_mm = jv.at("diameter_in_mm").as_int64();
+        odometer_->pulses_per_revolution =
+            jv.at("pulses_per_revolution").as_int64();
+
+        nav_state_->database.delete_all();
+
+        std::string msg = nav_state_->history_message();
+        ws_state_->broadcast(msg);
     }
 
     // Clear the buffer
