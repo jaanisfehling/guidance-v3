@@ -29,6 +29,16 @@ export default function Setup() {
         });
         console.log("Set target", e.target.distance.value, e.target.azimuth.value, e.target.depth.value);
     }
+    function handleOdometerSubmit(e: any) {
+        e.preventDefault();
+        state?.sendJsonMessage({
+            action: "set_odometer",
+            diameter_in_mm: parseInt(e.target.diameter_in_mm.value),
+            pulses_per_revolution: parseInt(e.target.pulses_per_revolution.value)
+        });
+        console.log("Set Odometer Prameters", e.target.diameter_in_mm.value, e.target.pulses_per_revolution.value);
+    }
+
 
 
 
@@ -61,6 +71,14 @@ export default function Setup() {
                     </div>
                 </Modal>
             </div>
+            <div className="flex flex-col items-center justify-center space-y-8">
+                <form onSubmit={handleOdometerSubmit} className="flex flex-col space-y-2">
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="diameter_in_mm" type="number" placeholder="Diameter in mm" required />
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="pulses_per_revolution" type="number" placeholder="Pulses per revolution" required />
+                    <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Odometer</button>
+                </form>
+            </div>
+
 
         </div>
     )

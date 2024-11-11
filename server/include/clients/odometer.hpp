@@ -17,9 +17,10 @@ class Odometer {
     std::tuple<float, float, int>
     distance_since(int total_steps_before); // distance since in m, total
                                             // distance, total steps
-  private:
     float diameter_in_mm;
     int pulses_per_revolution;
+
+  private:
     int fd;
     std::atomic<int> steps;
 

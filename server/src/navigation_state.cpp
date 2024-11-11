@@ -1,5 +1,6 @@
 #include "navigation_state.hpp"
 #include "imu_state.hpp"
+
 #include <iostream>
 
 NavigationState::NavigationState(
@@ -26,6 +27,8 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
     if (start.is_null()) {
         std::cout << "Setting INS start position" << std::endl;
         start = current;
+        std::cout << "the diameter of the odometer " << odometer->diameter_in_mm
+                  << std::endl;
     } else {
         ins();
     }
