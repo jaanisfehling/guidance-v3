@@ -4,7 +4,7 @@
 
 NavigationState::NavigationState(
     boost::shared_ptr<websocket_state> const &ws_state,
-    boost::shared_ptr<Odometer> const &odometer)
+    std::shared_ptr<Odometer> const &odometer)
     : ws_state(ws_state), odometer(odometer) {}
 
 void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {

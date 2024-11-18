@@ -24,7 +24,7 @@ class Serial : private boost::noncopyable {
                    serial_port_base::flow_control::none),
            serial_port_base::stop_bits opt_stop =
                serial_port_base::stop_bits(serial_port_base::stop_bits::one));
-    static Serial *fromMessage(
+    static std::shared_ptr<Serial> fromMessage(
         io_context &io_context, const std::string &messageContent,
         unsigned int baud_rate,
         serial_port_base::parity opt_parity =

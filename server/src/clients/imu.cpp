@@ -7,7 +7,8 @@
 #include <thread>
 
 IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
-         boost::shared_ptr<Odometer> const &odometer, Serial *antenna) {
+         std::shared_ptr<Odometer> const &odometer,
+         std::shared_ptr<Serial> const &antenna) {
     this->nav_state = nav_state;
     this->odometer = odometer;
     this->antenna = antenna;

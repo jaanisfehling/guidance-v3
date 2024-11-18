@@ -14,7 +14,7 @@
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
-    boost::shared_ptr<Odometer> odometer;
+    std::shared_ptr<Odometer> odometer;
 
   public:
     IMUState start;
@@ -29,7 +29,7 @@ class NavigationState {
     std::chrono::steady_clock::time_point last_update;
 
     NavigationState(boost::shared_ptr<websocket_state> const &ws_state,
-                    boost::shared_ptr<Odometer> const &odometer);
+                    std::shared_ptr<Odometer> const &odometer);
     void on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav);
     void dead_reckoning(IMUState &previous);
     void ins();

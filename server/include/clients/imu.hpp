@@ -12,7 +12,8 @@
 class IMU {
   public:
     IMU(boost::shared_ptr<NavigationState> const &nav_state,
-        boost::shared_ptr<Odometer> const &odometer, Serial *antenna);
+        std::shared_ptr<Odometer> const &odometer,
+        std::shared_ptr<Serial> const &antenna);
 
     void run();
     void mock_run(std::string);
@@ -20,8 +21,8 @@ class IMU {
   private:
     boost::asio::io_context ioc;
     boost::shared_ptr<NavigationState> nav_state;
-    boost::shared_ptr<Odometer> odometer;
-    Serial *antenna;
+    std::shared_ptr<Odometer> odometer;
+    std::shared_ptr<Serial> antenna;
     ixblue_stdbin_decoder::StdBinDecoder decoder;
     std::string imu_host;
     std::string nav_data_port;

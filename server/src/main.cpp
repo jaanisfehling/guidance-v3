@@ -16,7 +16,7 @@ int main() {
         std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
     // Capture the Odometer signals
-    boost::shared_ptr<Odometer> const &odometer = boost::make_shared<Odometer>(
+    std::shared_ptr<Odometer> odometer = std::make_shared<Odometer>(
         odometer_diameter, odometer_pulses_per_revolution);
     if (mock_run_path.empty())
         odometer->run();
@@ -25,16 +25,17 @@ int main() {
 
     // Find the GNSS Antenna
     boost::asio::io_context serial_ioc;
-    Serial *antenna = Serial::fromMessage(serial_ioc, "GNGGA", 9600);
+    std::shared_ptr<Serial> antenna =
+        Serial::fromMessage(serial_ioc, "GNGGA", 9600);
 
     // Create the shared states
-    boost::shared_ptr<websocket_state> const &ws_state =
+    boost::shared_ptr<websocket_state> ws_state =
         boost::make_shared<websocket_state>(doc_root);
-    boost::shared_ptr<NavigationState> const &nav_state =
+    boost::shared_ptr<NavigationState> nav_state =
         boost::make_shared<NavigationState>(ws_state, odometer);
 
     // Connect to the IMU
-    std::unique_ptr<IMU> const &imu =
+    std::unique_ptr<IMU> imu =
         std::make_unique<IMU>(nav_state, odometer, antenna);
     if (mock_run_path.empty())
         imu->run();
@@ -69,8 +70,6 @@ int main() {
     server_ioc.run();
 
     // (If we get here, it means we got a SIGINT or SIGTERM)
-    antenna->close();
-    delete antenna;
 
     // Block until all the threads exit
     for (auto &t : v)

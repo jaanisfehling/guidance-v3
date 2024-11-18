@@ -225,7 +225,7 @@ void Serial::clearCallback() {
     pimpl->callback.swap(empty);
 }
 
-Serial *
+std::shared_ptr<Serial>
 Serial::fromMessage(boost::asio::io_context &io_context,
                     const std::string &messageContent, unsigned int baud_rate,
                     boost::asio::serial_port_base::parity opt_parity,
@@ -234,7 +234,7 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                     boost::asio::serial_port_base::stop_bits opt_stop) {
     std::vector<std::thread> threads;
     std::mutex mutex;
-    Serial *foundSerial;
+    std::shared_ptr<Serial> foundSerial;
     bool success = false;
     std::vector<std::string> availablePorts = getAvailablePorts();
     if (availablePorts.empty()) {
@@ -250,9 +250,9 @@ Serial::fromMessage(boost::asio::io_context &io_context,
     for (const auto &port : availablePorts) {
         threads.emplace_back([&, port]() {
             try {
-                Serial *serial =
-                    new Serial(io_context, port, baud_rate, opt_parity,
-                               opt_csize, opt_flow, opt_stop);
+                std::shared_ptr<Serial> serial = std::make_shared<Serial>(
+                    io_context, port, baud_rate, opt_parity, opt_csize,
+                    opt_flow, opt_stop);
                 serial->setCallback([&serial, &success, &foundSerial,
                                      &messageContent, &mutex,
                                      &port](std::string &line) {
@@ -267,8 +267,6 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                     }
                 });
                 std::this_thread::sleep_for(std::chrono::seconds(5));
-                // TODO: Here is a memory leak because of dynamic allocation
-                // Not all created serial objects are actually used
             } catch (const std::exception &) {
                 std::cerr << "Failed to open port " << port << std::endl;
             }
