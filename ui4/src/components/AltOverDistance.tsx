@@ -51,7 +51,7 @@ export default function AltOverDistance() {
         <>
             {(getCurrentZ(state) > 0.15 || getCurrentZ(state) < -0.15) != warningVisible ? setWarningVisible(!warningVisible) : null}
             {warningVisible && <Warning>
-                Warning: The current vertical deviation {getCurrentZ(state)} exceeds the optimal range
+                Warning: The current vertical deviation {getCurrentZ(state).toFixed(3)}m exceeds the optimal range
             </Warning>}
             <Plot data={[{
                 x: getX(state),

@@ -51,7 +51,7 @@ export default function HDevOverDistance() {
         <>
             {(getCurrentHorizontalDev(state) > 0.15 || getCurrentHorizontalDev(state) < -0.15) != warningVisible ? setWarningVisible(!warningVisible) : null}
             {warningVisible && <Warning>
-                Warning: The current horizontal deviation {getCurrentHorizontalDev(state)} exceeds the optimal range
+                Warning: The current horizontal deviation {getCurrentHorizontalDev(state).toFixed(3)}m exceeds the optimal range
             </Warning>}
             <Plot data={[{
                 x: getX(state),
