@@ -31,11 +31,14 @@ class IMU {
     std::unique_ptr<TCP> nav_data_client;
     std::unique_ptr<TCP> odometer_client;
     std::unique_ptr<TCP> antenna_client;
+    std::chrono::steady_clock::time_point last_log_status;
+    uint nav_frames_received_since_last_log_status;
 
     void receive_nav_data();
     void send_odometer_data();
     void send_gnss_data();
     void on_frame();
+    void log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav);
 };
 
 #endif

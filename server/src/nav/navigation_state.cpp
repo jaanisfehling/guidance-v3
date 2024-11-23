@@ -17,13 +17,9 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
                        nav.courseSpeedoverGround->speed_over_ground,
                        nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
-    LOG(info) << "FOG temp: " << nav.temperatures->mean_temp_fog;
-    LOG(info) << "ACC temp: " << nav.temperatures->mean_temp_acc;
-    LOG(info) << "Board temp: " << nav.temperatures->board_temperature;
-
     // INS
     if (start.is_null()) {
-        LOG(info) << "Setting INS start position";
+        LOG(info) << "Setting start position";
         start = current;
     } else {
         ins();
@@ -64,7 +60,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
 void NavigationState::ins() {
     current.set_ins_tunneled_distance(start);
     if (target.is_null()) {
-        LOG(info) << "Setting INS target position to 100m ahead";
+        LOG(info) << "Setting target position to 100m ahead";
         target = IMUState(start, 100, start.heading, 0);
     } else {
         current.set_ins_remaining_distance(target);

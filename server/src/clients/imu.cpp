@@ -12,6 +12,8 @@ IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
     this->nav_state = nav_state;
     this->odometer = odometer;
     this->antenna = antenna;
+    last_log_status = std::chrono::steady_clock::now();
+    nav_frames_received_since_last_log_status = 0;
 }
 
 void IMU::on_frame() {
@@ -20,6 +22,14 @@ void IMU::on_frame() {
         nav_state->on_frame(nav);
     } else {
         LOG(error) << "Last nav frame received does not contain position";
+    }
+
+    nav_frames_received_since_last_log_status++;
+    if (std::chrono::steady_clock::now() - last_log_status >
+        std::chrono::seconds(5)) {
+        log_status(nav);
+        last_log_status = std::chrono::steady_clock::now();
+        nav_frames_received_since_last_log_status = 0;
     }
 }
 
@@ -120,10 +130,8 @@ void IMU::mock_run(std::string filepath) {
             decoder.addNewData(buffer.data(), buffer.size());
             while (decoder.parseNextFrame()) {
                 on_frame();
-                LOG(info) << "Received frame, sleeping 1 second";
                 auto [total_dist, _] = odometer->total_distance();
                 LOG(info) << "Total odometer distance: " << total_dist << " m";
-
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
             LOG(info) << "Mock run successfully finished";
@@ -135,3 +143,11 @@ void IMU::mock_run(std::string filepath) {
     });
     thread.detach();
 }
+
+void IMU::log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav) {
+    LOG(info) << "Received " +
+                     std::to_string(nav_frames_received_since_last_log_status) +
+                     " frames since last update";
+    LOG(info) << "FOG temp: " << nav.temperatures->mean_temp_fog;
+    LOG(info) << "ACC temp: " << nav.temperatures->mean_temp_acc;
+    LOG(info) << "Board temp: " << nav.temperatures->board_temperature;
