@@ -25,7 +25,7 @@ WORKDIR /app
 RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-log boost-log_setup boost-system boost-filesystem
 
 COPY --from=vite-builder /app/dist www/
-COPY --from=cpp-builder /app/build/NavigationServerExec .
+COPY --from=cpp-builder /app/build/navigation-exec .
 COPY server/run-release.sh server/run-test.sh ./
 
 RUN mkdir -p /var/log/navigation && chmod 777 /var/log/navigation

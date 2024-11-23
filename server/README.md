@@ -18,7 +18,7 @@ Sample VS Code .vscode/launch.json for debugging on linux:
             "name": "C++ Debug",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/NavigationServerExec",
+            "program": "${workspaceFolder}/build/navigation-exec",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
