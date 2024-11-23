@@ -1,4 +1,6 @@
 FROM alpine:3.20
 
 RUN mkdir build
+RUN mkdir -p /var/log/navigation && chmod 777 /var/log/navigation
+
 RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev openssh clang-extra-tools gdb nodejs npm boost-log boost-log_setup boost-system boost-filesystem

@@ -36,7 +36,6 @@ Sample VS Code .vscode/launch.json for debugging on linux:
                     "value": "navigation.sqlite3"
                 }
             ],
-            "externalConsole": false,
             "preLaunchTask": "CMake: build",
             "miDebuggerPath": "/usr/bin/gdb"
         }
