@@ -151,3 +151,4 @@ void IMU::log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav) {
     LOG(info) << "FOG temp: " << nav.temperatures->mean_temp_fog;
     LOG(info) << "ACC temp: " << nav.temperatures->mean_temp_acc;
     LOG(info) << "Board temp: " << nav.temperatures->board_temperature;
+}
