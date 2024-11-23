@@ -11,7 +11,7 @@ int main() {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
     float odometer_diameter =
-        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "63"));
+        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "64"));
     int odometer_pulses_per_revolution =
         std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
