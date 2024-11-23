@@ -14,6 +14,15 @@ IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
     this->antenna = antenna;
 }
 
+void IMU::on_frame() {
+    const auto nav = decoder.getLastNavData();
+    if (nav.position.is_initialized()) {
+        nav_state->on_frame(nav);
+    } else {
+        LOG(error) << "Last nav frame received does not contain position";
+    }
+}
+
 void IMU::run() {
     imu_host = getenv_default("IMU_HOST", "192.168.0.160");
     nav_data_port = getenv_default("NAV_DATA_PORT", "8111");
@@ -33,13 +42,7 @@ void IMU::receive_nav_data() {
         [this](const uint8_t *data, std::size_t length) {
             decoder.addNewData(data, length);
             while (decoder.parseNextFrame()) {
-                const auto nav = decoder.getLastNavData();
-                if (nav.position.is_initialized()) {
-                    nav_state->on_frame(nav);
-                } else {
-                    LOG(error)
-                        << "Last nav frame received does not contain position";
-                }
+                on_frame();
             }
         });
     nav_data_client->setOnDisconnectCallback(
@@ -117,9 +120,7 @@ void IMU::mock_run(std::string filepath) {
             decoder.addNewData(buffer.data(), buffer.size());
             while (decoder.parseNextFrame()) {
                 on_frame();
-                LOG(info) << std::format("{:%FT%TZ}",
-                                         std::chrono::system_clock::now()) +
-                                 ": Received frame, sleeping 1 second";
+                LOG(info) << "Received frame, sleeping 1 second";
                 auto [total_dist, _] = odometer->total_distance();
                 LOG(info) << "Total odometer distance: " << total_dist << " m";
 

@@ -70,7 +70,8 @@ VS Code: Install the clang-format extension and add this to your .vscode/setting
     "cmake.sourceDirectory": "${workspaceFolder}/server",
     "editor.formatOnSave": true,
     "cmake.configureArgs": [
-        "-DCMAKE_BUILD_TYPE=Debug"
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DBUILD_TESTS=ON"
     ],
     "cmake.ctestArgs": [
         "-R",

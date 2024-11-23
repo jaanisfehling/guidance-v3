@@ -16,6 +16,7 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 
 find_package(Boost 1.82.0 REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
+find_package(Boost REQUIRED COMPONENTS log log_setup thread system)
 
 find_package(SQLite3 REQUIRED)
 include_directories(${SQLite3_INCLUDE_DIRS})
