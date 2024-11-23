@@ -1,4 +1,4 @@
-#include "point2d.hpp"
+#include "nav/point2d.hpp"
 
 Point2D::Point2D() {
     x = 0;

@@ -1,7 +1,7 @@
 #ifndef WEBSOCKET_SESSION_HPP
 #define WEBSOCKET_SESSION_HPP
 
-#include "navigation_state.hpp"
+#include "nav/navigation_state.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>

@@ -1,10 +1,10 @@
-#include "imu_state.hpp"
-#include "point2d.hpp"
-#include "point3d.hpp"
+#include "nav/imu_state.hpp"
+#include "log.hpp"
+#include "nav/point2d.hpp"
+#include "nav/point3d.hpp"
 #include <GeographicLib/Geodesic.hpp>
 #include <GeographicLib/Gnomonic.hpp>
 #include <cmath>
-#include <iostream>
 // Include this only once globally
 #include <boost/json/src.hpp>
 
@@ -42,7 +42,7 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
     ins_speed = 0.0;
     set_ins_tunneled_distance(start);
     ins_distance_remaining = 0.0;
-    std::cout << "Target azimuth: " + std::to_string(heading) << std::endl;
+    LOG(info) << "Target azimuth: " + std::to_string(heading);
     ins_h_dev = 0.0;
     ahrs_x = 0.0;
     ahrs_y = 0.0;

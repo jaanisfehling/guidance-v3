@@ -1,7 +1,6 @@
 #include "clients/database.hpp"
+#include "log.hpp"
 #include <boost/date_time/posix_time/posix_time.hpp>
-#include <format>
-#include <iostream>
 #include <utils.hpp>
 
 using namespace boost::posix_time;
@@ -9,8 +8,8 @@ using namespace boost::posix_time;
 int log_result(__attribute__((unused)) void *not_used, int argc, char **argv,
                char **az_col_name) {
     for (int i = 0; i < argc; i++) {
-        std::cout << "SQLite: " << az_col_name[i] << ": "
-                  << (argv[i] ? argv[i] : "NULL") << std::endl;
+        LOG(info) << "SQLite: " << az_col_name[i] << ": "
+                  << (argv[i] ? argv[i] : "NULL");
     }
     return 0;
 }
@@ -24,14 +23,14 @@ Database::Database() {
             ".sqlite3");
     int rc = sqlite3_open(db_path.c_str(), &db);
     if (rc != SQLITE_OK) {
-        std::cerr << "Can't open database" << std::endl;
+        LOG(error) << "Can't open database";
     }
 
     // Activate WAL mode
     const char *query = "PRAGMA journal_mode=WAL;";
     rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error activating WAL mode: " << err_msg << std::endl;
+        LOG(error) << "SQL error activating WAL mode: " << err_msg;
         sqlite3_free(err_msg);
     }
 
@@ -39,7 +38,7 @@ Database::Database() {
     query = "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
     rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error creating table: " << err_msg << std::endl;
+        LOG(error) << "SQL error creating table: " << err_msg;
         sqlite3_free(err_msg);
     }
 
@@ -55,11 +54,11 @@ Database::Database() {
     };
     rc = sqlite3_exec(db, query, callback, &last_id, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error reading last_id: " << err_msg << std::endl;
+        LOG(error) << "SQL error reading last_id: " << err_msg;
         last_id = 0;
         sqlite3_free(err_msg);
     }
-    std::cout << "Last state ID: " << last_id << std::endl;
+    LOG(info) << "Last state ID: " << last_id;
 }
 
 void Database::write_imu_state(IMUState &state) {
@@ -72,7 +71,7 @@ void Database::write_imu_state(IMUState &state) {
                         std::to_string(last_id) + ", '" + json_str + "');";
     int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error writing IMU State: " << err_msg << std::endl;
+        LOG(error) << "SQL error writing IMU State: " << err_msg;
         sqlite3_free(err_msg);
     }
 }
@@ -91,7 +90,7 @@ std::vector<IMUState> Database::read_all() {
     };
     int rc = sqlite3_exec(db, query, callback, &states, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error reading all states: " << err_msg << std::endl;
+        LOG(error) << "SQL error reading all states: " << err_msg;
         sqlite3_free(err_msg);
     }
     return states;
@@ -101,7 +100,7 @@ void Database::delete_all() {
     const char *query = "DELETE FROM state;";
     int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        std::cerr << "SQL error deleting all states: " << err_msg << std::endl;
+        LOG(error) << "SQL error deleting all states: " << err_msg;
         sqlite3_free(err_msg);
     }
 }

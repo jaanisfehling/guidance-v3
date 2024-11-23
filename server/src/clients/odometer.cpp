@@ -1,6 +1,6 @@
 #include "clients/odometer.hpp"
+#include "log.hpp"
 #include <cmath>
-#include <iostream>
 #ifdef __linux__
 #include <cstring>
 #include <dirent.h>
@@ -17,13 +17,13 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
 #ifdef __linux__
     std::string device = find_device();
     if (device.empty()) {
-        std::cerr << "Failed to find odometer device" << std::endl;
+        LOG(error) << "Failed to find odometer device";
         return;
     }
-    std::cout << "Found odometer at " << device << std::endl;
+    LOG(info) << "Found odometer at " << device;
     fd = open(device.c_str(), O_RDONLY);
     if (fd == -1) {
-        std::cerr << "Failed to open odometer at " << device << std::endl;
+        LOG(error) << "Failed to open odometer at " << device;
     }
 #endif
 }

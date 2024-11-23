@@ -1,10 +1,10 @@
 #include "clients/imu.hpp"
 #include "clients/odometer.hpp"
+#include "log.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
 #include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
-#include <iostream>
 #include <thread>
 
 int main() {

@@ -3,7 +3,7 @@
 
 #include "clients/odometer.hpp"
 #include "clients/tcp.hpp"
-#include "navigation_state.hpp"
+#include "nav/navigation_state.hpp"
 #include "serial.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/asio.hpp>

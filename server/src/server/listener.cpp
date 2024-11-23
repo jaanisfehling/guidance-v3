@@ -1,6 +1,6 @@
 #include "server/listener.hpp"
+#include "log.hpp"
 #include "server/http_session.hpp"
-#include <iostream>
 
 listener::listener(boost::asio::io_context &ioc, tcp::endpoint endpoint,
                    boost::shared_ptr<websocket_state> const &ws_state,
@@ -49,7 +49,7 @@ void listener::fail(beast::error_code ec, char const *what) {
     // Don't report on canceled operations
     if (ec == boost::asio::error::operation_aborted)
         return;
-    std::cerr << what << ": " << ec.message() << "\n";
+    LOG(error) << what << ": " << ec.message();
 }
 
 // Handle a connection

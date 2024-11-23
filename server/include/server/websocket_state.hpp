@@ -2,7 +2,7 @@
 #define websocket_state_HPP
 
 #include "clients/database.hpp"
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <list>
 #include <memory>

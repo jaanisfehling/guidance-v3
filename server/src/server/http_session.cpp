@@ -1,7 +1,7 @@
 #include "server/http_session.hpp"
+#include "log.hpp"
 #include "server/websocket_session.hpp"
 #include <boost/config.hpp>
-#include <iostream>
 #include <regex>
 
 //------------------------------------------------------------------------------
@@ -188,7 +188,7 @@ void http_session::fail(beast::error_code ec, char const *what) {
     if (ec == boost::asio::error::operation_aborted)
         return;
 
-    std::cerr << what << ": " << ec.message() << "\n";
+    LOG(error) << what << ": " << ec.message();
 }
 
 void http_session::do_read() {

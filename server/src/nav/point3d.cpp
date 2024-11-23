@@ -1,4 +1,4 @@
-#include "point3d.hpp"
+#include "nav/point3d.hpp"
 
 Point3D::Point3D() {
     x = 0;

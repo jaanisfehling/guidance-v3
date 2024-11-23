@@ -3,7 +3,7 @@
 
 #include "clients/database.hpp"
 #include "clients/odometer.hpp"
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/smart_ptr.hpp>

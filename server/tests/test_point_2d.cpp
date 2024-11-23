@@ -1,4 +1,4 @@
-#include "point2d.hpp"
+#include "nav/point2d.hpp"
 #include "gtest/gtest.h"
 
 TEST(NavigationPoint2DTest, test_default_constructor) {

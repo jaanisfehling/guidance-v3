@@ -1,9 +1,9 @@
 #include "clients/serial.hpp"
+#include "log.hpp"
 #include <algorithm>
 #include <boost/bind/bind.hpp>
 #include <boost/shared_array.hpp>
 #include <chrono>
-#include <iostream>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -238,14 +238,14 @@ Serial::fromMessage(boost::asio::io_context &io_context,
     bool success = false;
     std::vector<std::string> availablePorts = getAvailablePorts();
     if (availablePorts.empty()) {
-        std::cerr << "No serial ports available" << std::endl;
+        LOG(error) << "No serial ports available";
         return nullptr;
     }
-    std::cout << "Available serial ports: ";
+    LOG(info) << "Available serial ports: ";
     for (std::string port : availablePorts) {
-        std::cout << port << ", ";
+        LOG(info) << port << ", ";
     }
-    std::cout << std::endl;
+    LOG(info);
 
     for (const auto &port : availablePorts) {
         threads.emplace_back([&, port]() {
@@ -258,9 +258,8 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                                      &port](std::string &line) {
                     if (line.find(messageContent) != std::string::npos) {
                         std::lock_guard<std::mutex> lock(mutex);
-                        std::cout << "Found serial port " << port
-                                  << " with message: " << messageContent
-                                  << std::endl;
+                        LOG(info) << "Found serial port " << port
+                                  << " with message: " << messageContent;
                         foundSerial = serial;
                         success = true;
                         serial->clearCallback();
@@ -268,7 +267,7 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                 });
                 std::this_thread::sleep_for(std::chrono::seconds(5));
             } catch (const std::exception &) {
-                std::cerr << "Failed to open port " << port << std::endl;
+                LOG(error) << "Failed to open port " << port;
             }
         });
     }
@@ -278,7 +277,7 @@ Serial::fromMessage(boost::asio::io_context &io_context,
     }
 
     if (!success) {
-        std::cerr << "Could not find serial port with message" << std::endl;
+        LOG(error) << "Could not find serial port with message";
         return nullptr;
     }
     return foundSerial;
