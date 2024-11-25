@@ -12,5 +12,8 @@
                 "ms-azuretools.vscode-docker"
             ]
         }
-    }
+    },
+    "runArgs": [
+        "--privileged"
+    ]
 }

@@ -1,10 +1,13 @@
 #include "clients/serial.hpp"
 #include "log.hpp"
 #include <algorithm>
+#include <boost/asio/post.hpp>
+#include <boost/asio/thread_pool.hpp>
 #include <boost/bind/bind.hpp>
 #include <boost/shared_array.hpp>
 #include <chrono>
 #include <mutex>
+#include <numeric>
 #include <string>
 #include <thread>
 #include <vector>
@@ -232,7 +235,7 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                     boost::asio::serial_port_base::character_size opt_csize,
                     boost::asio::serial_port_base::flow_control opt_flow,
                     boost::asio::serial_port_base::stop_bits opt_stop) {
-    std::vector<std::thread> threads;
+    boost::asio::thread_pool thread_pool(4);
     std::mutex mutex;
     std::shared_ptr<Serial> foundSerial;
     bool success = false;
@@ -241,14 +244,16 @@ Serial::fromMessage(boost::asio::io_context &io_context,
         LOG(error) << "No serial ports available";
         return nullptr;
     }
-    LOG(info) << "Available serial ports: ";
-    for (std::string port : availablePorts) {
-        LOG(info) << port << ", ";
-    }
-    LOG(info);
+
+    std::string availablePortsStr = std::accumulate(
+        availablePorts.begin(), availablePorts.end(), std::string(),
+        [](const std::string &a, const std::string &b) -> std::string {
+            return a + b + " ";
+        });
+    LOG(info) << "Available serial ports: " + availablePortsStr;
 
     for (const auto &port : availablePorts) {
-        threads.emplace_back([&, port]() {
+        boost::asio::post(thread_pool, [&]() {
             try {
                 std::shared_ptr<Serial> serial = std::make_shared<Serial>(
                     io_context, port, baud_rate, opt_parity, opt_csize,
@@ -265,16 +270,14 @@ Serial::fromMessage(boost::asio::io_context &io_context,
                         serial->clearCallback();
                     }
                 });
-                std::this_thread::sleep_for(std::chrono::seconds(5));
+                std::this_thread::sleep_for(std::chrono::seconds(2));
             } catch (const std::exception &) {
                 LOG(error) << "Failed to open port " << port;
             }
         });
     }
 
-    for (auto &thread : threads) {
-        thread.join();
-    }
+    thread_pool.join();
 
     if (!success) {
         LOG(error) << "Could not find serial port with message";

@@ -56,7 +56,7 @@ class Serial : private boost::noncopyable {
     void setErrorStatus(bool e);
     static std::vector<std::string> getAvailablePorts();
 
-    std::shared_ptr<SerialImpl> pimpl;
+    std::unique_ptr<SerialImpl> pimpl;
 };
 
 #endif
