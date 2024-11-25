@@ -236,11 +236,15 @@ Serial::fromMessage(boost::asio::io_context &io_context,
         });
     LOG(info) << "Available serial ports: " + availablePortsStr;
 
-    for (const auto &port : availablePorts) {
+    std::vector<std::shared_ptr<Serial>> serials;
+    serials.reserve(availablePorts.size());
+    for (size_t i = 0; i < availablePorts.size(); i++) {
+        std::string port = availablePorts[i];
         try {
-            std::shared_ptr<Serial> serial = std::make_shared<Serial>(
-                io_context, port, baud_rate, opt_parity, opt_csize, opt_flow,
-                opt_stop);
+            serials[i] = std::make_shared<Serial>(io_context, port, baud_rate,
+                                                  opt_parity, opt_csize,
+                                                  opt_flow, opt_stop);
+            auto serial = serials[i];
             serial->setCallback([&serial, &success, &foundSerial,
                                  &messageContent, &mutex,
                                  &port](std::string &line) {
