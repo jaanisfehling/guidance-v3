@@ -244,6 +244,7 @@ Serial::fromMessage(boost::asio::io_context &io_context,
             serial->setCallback([&serial, &success, &foundSerial,
                                  &messageContent, &mutex,
                                  &port](std::string &line) {
+                LOG(info) << "Received message: " << line;
                 if (line.find(messageContent) != std::string::npos) {
                     std::lock_guard<std::mutex> lock(mutex);
                     foundSerial = serial;
