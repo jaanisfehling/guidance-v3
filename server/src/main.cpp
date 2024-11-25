@@ -24,9 +24,12 @@ int main() {
         odometer->mock_run();
 
     boost::asio::io_context serial_ioc;
+    std::shared_ptr<Serial> antenna;
     if (mock_run_path.empty()) {
-        std::shared_ptr<Serial> antenna = std::make_shared<Serial>(
+        antenna = std::make_shared<Serial>(
             serial_ioc, getenv_default("ANTENNA_PORT", "/dev/ttyACM0"), 9600);
+    } else {
+        antenna = nullptr;
     }
 
     // Create the shared states
