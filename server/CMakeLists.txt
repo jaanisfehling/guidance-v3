@@ -66,12 +66,6 @@ target_link_libraries(navigation-lib ixblue_stdbin_decoder)
 target_link_libraries(navigation-lib GeographicLib)
 target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
 target_link_libraries(navigation-lib Boost::log Boost::log_setup)
-if(APPLE)
-  target_link_libraries(navigation-lib
-  "-framework Foundation"
-  "-framework IOKit"
-  )
-endif()
 target_compile_options(navigation-lib PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)

@@ -1,13 +1,11 @@
 # Guidance v3 Server
 
-C++ backend server.
+C++ backend server. The server runs only under Linux. Its only tested and run with Alpine Linux and musl libc.
 
 ## Development
 
-Easy setup: Use VS Code Dev Containers Extension and use the template in .devcontainer/devcontainer.json.
+Easy setup, that works with any OS: Use Docker and the VS Code Dev Containers Extension and use the template in .devcontainer/devcontainer.json.
 To use the frontend, just build it (read the README in ../ui4/).
-
-The code is written for Linux. It also works on MacOS, although some features are not implementend there. Windows is not supported.
 
 Sample VS Code .vscode/launch.json for debugging on linux:
 ```json
