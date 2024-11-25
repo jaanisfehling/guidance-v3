@@ -24,18 +24,6 @@ class Serial : private boost::noncopyable {
                    serial_port_base::flow_control::none),
            serial_port_base::stop_bits opt_stop =
                serial_port_base::stop_bits(serial_port_base::stop_bits::one));
-    static std::shared_ptr<Serial> fromMessage(
-        io_context &io_context, const std::string &messageContent,
-        unsigned int baud_rate,
-        serial_port_base::parity opt_parity =
-            serial_port_base::parity(serial_port_base::parity::none),
-        serial_port_base::character_size opt_csize =
-            serial_port_base::character_size(8),
-        serial_port_base::flow_control opt_flow =
-            serial_port_base::flow_control(
-                serial_port_base::flow_control::none),
-        serial_port_base::stop_bits opt_stop =
-            serial_port_base::stop_bits(serial_port_base::stop_bits::one));
     ~Serial();
     void setCallback(const std::function<void(std::string &)> &callback);
     void clearCallback();
@@ -54,7 +42,6 @@ class Serial : private boost::noncopyable {
     void writeEnd(const boost::system::error_code &error);
     void doClose();
     void setErrorStatus(bool e);
-    static std::vector<std::string> getAvailablePorts();
 
     std::unique_ptr<SerialImpl> pimpl;
 };

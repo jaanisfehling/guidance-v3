@@ -1,20 +1,17 @@
 #include "clients/odometer.hpp"
 #include "log.hpp"
 #include <cmath>
-#ifdef __linux__
 #include <cstring>
 #include <dirent.h>
 #include <fcntl.h>
 #include <linux/input.h>
-#include <unistd.h>
-#endif
 #include <thread>
+#include <unistd.h>
 
 Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     this->diameter_in_mm = diameter_in_mm;
     this->pulses_per_revolution = pulses_per_revolution;
     steps = 0;
-#ifdef __linux__
     std::string device = find_device();
     if (device.empty()) {
         LOG(error) << "Failed to find odometer device";
@@ -25,18 +22,14 @@ Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
     if (fd == -1) {
         LOG(error) << "Failed to open odometer at " << device;
     }
-#endif
 }
 
 Odometer::~Odometer() {
-#ifdef __linux__
     if (fd != -1) {
         close(fd);
     }
-#endif
 }
 
-#ifdef __linux__
 std::string Odometer::find_device() {
     DIR *dir;
     struct dirent *ent;
@@ -67,10 +60,8 @@ std::string Odometer::find_device() {
     }
     return device_path;
 }
-#endif
 
 void Odometer::run() {
-#ifdef __linux__
     if (fd != -1) {
         std::thread thread([this]() {
             struct input_event ie;
@@ -84,7 +75,6 @@ void Odometer::run() {
         });
         thread.detach();
     }
-#endif
 }
 
 void Odometer::mock_run() {
