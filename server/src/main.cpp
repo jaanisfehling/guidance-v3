@@ -23,10 +23,11 @@ int main() {
     else
         odometer->mock_run();
 
-    // Find the GNSS Antenna
     boost::asio::io_context serial_ioc;
-    std::shared_ptr<Serial> antenna =
-        Serial::fromMessage(serial_ioc, "GNGGA", 9600);
+    if (mock_run_path.empty()) {
+        std::shared_ptr<Serial> antenna = std::make_shared<Serial>(
+            serial_ioc, getenv_default("ANTENNA_PORT", "/dev/ttyACM0"), 9600);
+    }
 
     // Create the shared states
     boost::shared_ptr<websocket_state> ws_state =
