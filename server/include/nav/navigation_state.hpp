@@ -14,13 +14,13 @@
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
-    std::shared_ptr<Odometer> odometer;
 
   public:
     IMUState start;
     IMUState target;
     IMUState current;
     Database database;
+    std::shared_ptr<Odometer> odometer;
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock
     int imu_connection_status = -1;

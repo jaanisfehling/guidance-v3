@@ -26,7 +26,7 @@ class websocket_session
     websocket::stream<beast::tcp_stream> ws_;
     boost::shared_ptr<websocket_state> ws_state_;
     boost::shared_ptr<NavigationState> nav_state_;
-    boost::shared_ptr<Odometer> odometer_;
+    std::shared_ptr<Odometer> odometer_;
     std::vector<boost::shared_ptr<std::string const>> queue_;
 
     void fail(beast::error_code ec, char const *what);
