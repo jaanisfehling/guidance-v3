@@ -1,8 +1,8 @@
 #ifndef WEBSOCKET_SESSION_HPP
 #define WEBSOCKET_SESSION_HPP
 
+#include "nav/navigation_state.hpp"
 #include "clients/odometer.hpp"
-#include "navigation_state.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>

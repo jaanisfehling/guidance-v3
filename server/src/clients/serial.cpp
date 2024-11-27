@@ -1,22 +1,18 @@
 #include "clients/serial.hpp"
+#include "log.hpp"
 #include <algorithm>
 #include <boost/bind/bind.hpp>
 #include <boost/shared_array.hpp>
 #include <chrono>
-#include <iostream>
-#include <mutex>
-#include <string>
-#include <thread>
-#include <vector>
-#ifdef __linux__
 #include <dirent.h>
 #include <fcntl.h>
+#include <mutex>
+#include <numeric>
+#include <string>
 #include <sys/stat.h>
 #include <sys/types.h>
-#elif __APPLE__
-#include <IOKit/IOKitLib.h>
-#include <IOKit/serial/IOSerialKeys.h>
-#endif
+#include <thread>
+#include <vector>
 
 class SerialImpl : private boost::noncopyable {
   public:
@@ -132,16 +128,8 @@ void Serial::doRead() {
 void Serial::readEnd(const boost::system::error_code &error,
                      __attribute__((unused)) size_t bytes_transferred) {
     if (error) {
-#ifdef __APPLE__
-        if (error.value() == 45) {
-            // Bug on OS X, it might be necessary to repeat the setup
-            // http://osdir.com/ml/lib.boost.asio.user/2008-08/msg00004.html
-            doRead();
-            return;
-        }
-#endif //__APPLE__
-       // error can be true even because the serial port was closed.
-       // In this case it is not a real error, so ignore
+        // error can be true even because the serial port was closed.
+        // In this case it is not a real error, so ignore
         if (isOpen()) {
             doClose();
             setErrorStatus(true);
@@ -223,114 +211,4 @@ void Serial::setCallback(const std::function<void(std::string &)> &callback) {
 void Serial::clearCallback() {
     std::function<void(std::string &)> empty;
     pimpl->callback.swap(empty);
-}
-
-Serial *
-Serial::fromMessage(boost::asio::io_context &io_context,
-                    const std::string &messageContent, unsigned int baud_rate,
-                    boost::asio::serial_port_base::parity opt_parity,
-                    boost::asio::serial_port_base::character_size opt_csize,
-                    boost::asio::serial_port_base::flow_control opt_flow,
-                    boost::asio::serial_port_base::stop_bits opt_stop) {
-    std::vector<std::thread> threads;
-    std::mutex mutex;
-    Serial *foundSerial;
-    bool success = false;
-    std::vector<std::string> availablePorts = getAvailablePorts();
-    if (availablePorts.empty()) {
-        std::cerr << "No serial ports available" << std::endl;
-        return nullptr;
-    }
-    std::cout << "Available serial ports: ";
-    for (std::string port : availablePorts) {
-        std::cout << port << ", ";
-    }
-    std::cout << std::endl;
-
-    for (const auto &port : availablePorts) {
-        threads.emplace_back([&, port]() {
-            try {
-                Serial *serial =
-                    new Serial(io_context, port, baud_rate, opt_parity,
-                               opt_csize, opt_flow, opt_stop);
-                serial->setCallback([&serial, &success, &foundSerial,
-                                     &messageContent, &mutex,
-                                     &port](std::string &line) {
-                    if (line.find(messageContent) != std::string::npos) {
-                        std::lock_guard<std::mutex> lock(mutex);
-                        std::cout << "Found serial port " << port
-                                  << " with message: " << messageContent
-                                  << std::endl;
-                        foundSerial = serial;
-                        success = true;
-                        serial->clearCallback();
-                    }
-                });
-                std::this_thread::sleep_for(std::chrono::seconds(5));
-                // TODO: Here is a memory leak because of dynamic allocation
-                // Not all created serial objects are actually used
-            } catch (const std::exception &) {
-                std::cerr << "Failed to open port " << port << std::endl;
-            }
-        });
-    }
-
-    for (auto &thread : threads) {
-        thread.join();
-    }
-
-    if (!success) {
-        std::cerr << "Could not find serial port with message" << std::endl;
-        return nullptr;
-    }
-    return foundSerial;
-}
-
-std::vector<std::string> Serial::getAvailablePorts() {
-    std::vector<std::string> ports;
-
-#ifdef __linux__
-    DIR *dir = opendir("/dev");
-    if (dir) {
-        struct dirent *entry;
-        while ((entry = readdir(dir)) != nullptr) {
-            std::string name = entry->d_name;
-            if (name.substr(0, 3) == "tty" && name != "tty") {
-                std::string fullPath = "/dev/" + name;
-                struct stat st;
-                if (stat(fullPath.c_str(), &st) == 0 && S_ISCHR(st.st_mode)) {
-                    ports.push_back(fullPath);
-                }
-            }
-        }
-        closedir(dir);
-    }
-#elif __APPLE__
-    io_iterator_t serialPortIterator;
-    kern_return_t kernResult = IOServiceGetMatchingServices(
-        kIOMainPortDefault, IOServiceMatching(kIOSerialBSDServiceValue),
-        &serialPortIterator);
-
-    if (KERN_SUCCESS == kernResult) {
-        io_object_t serialService;
-        while ((serialService = IOIteratorNext(serialPortIterator))) {
-            CFTypeRef bsdPathAsCFString = IORegistryEntryCreateCFProperty(
-                serialService, CFSTR(kIOCalloutDeviceKey), kCFAllocatorDefault,
-                0);
-            if (bsdPathAsCFString) {
-                char path[1024];
-                Boolean result =
-                    CFStringGetCString((CFStringRef)bsdPathAsCFString, path,
-                                       1024, kCFStringEncodingASCII);
-                if (result) {
-                    ports.push_back(path);
-                }
-                CFRelease(bsdPathAsCFString);
-            }
-            IOObjectRelease(serialService);
-        }
-        IOObjectRelease(serialPortIterator);
-    }
-#endif
-    return ports;
 }

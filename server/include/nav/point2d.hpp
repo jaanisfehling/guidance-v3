@@ -1,7 +1,7 @@
 #ifndef POINT2D_HPP
 #define POINT2D_HPP
 
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 
 class Point2D {
   public:

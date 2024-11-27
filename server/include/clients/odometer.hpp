@@ -24,9 +24,7 @@ class Odometer {
     int fd;
     std::atomic<int> steps;
 
-#ifdef __linux__
     std::string find_device();
-#endif
 };
 
 #endif

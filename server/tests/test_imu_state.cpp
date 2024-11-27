@@ -1,4 +1,4 @@
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 #include "gtest/gtest.h"
 
 TEST(NavigationIMUStateTest, test_default_constructor) {

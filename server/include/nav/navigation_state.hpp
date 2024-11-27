@@ -3,7 +3,7 @@
 
 #include "clients/database.hpp"
 #include "clients/odometer.hpp"
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
 #include <boost/smart_ptr.hpp>
@@ -14,13 +14,13 @@
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
+    std::shared_ptr<Odometer> odometer;
 
   public:
     IMUState start;
     IMUState target;
     IMUState current;
     Database database;
-    boost::shared_ptr<Odometer> odometer;
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock
     int imu_connection_status = -1;
@@ -29,7 +29,7 @@ class NavigationState {
     std::chrono::steady_clock::time_point last_update;
 
     NavigationState(boost::shared_ptr<websocket_state> const &ws_state,
-                    boost::shared_ptr<Odometer> const &odometer);
+                    std::shared_ptr<Odometer> const &odometer);
     void on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav);
     void dead_reckoning(IMUState &previous);
     void ins();

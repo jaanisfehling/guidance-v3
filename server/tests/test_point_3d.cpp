@@ -1,4 +1,4 @@
-#include "point3d.hpp"
+#include "nav/point3d.hpp"
 #include "gtest/gtest.h"
 
 TEST(NavigationPoint3DTest, test_default_constructor) {

@@ -1,16 +1,19 @@
 #include "clients/imu.hpp"
+#include "log.hpp"
 #include "utils.hpp"
 #include <fstream>
 #include <functional>
-#include <iostream>
 #include <string>
 #include <thread>
 
 IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
-         boost::shared_ptr<Odometer> const &odometer, Serial *antenna) {
+         std::shared_ptr<Odometer> const &odometer,
+         std::shared_ptr<Serial> const &antenna) {
     this->nav_state = nav_state;
     this->odometer = odometer;
     this->antenna = antenna;
+    last_log_status = std::chrono::steady_clock::now();
+    nav_frames_received_since_last_log_status = 0;
 }
 
 void IMU::on_frame() {
@@ -18,8 +21,15 @@ void IMU::on_frame() {
     if (nav.position.is_initialized()) {
         nav_state->on_frame(nav);
     } else {
-        std::cerr << "Last nav frame received does not contain position"
-                  << std::endl;
+        LOG(error) << "Last nav frame received does not contain position";
+    }
+
+    nav_frames_received_since_last_log_status++;
+    if (std::chrono::steady_clock::now() - last_log_status >
+        std::chrono::seconds(5)) {
+        log_status(nav);
+        last_log_status = std::chrono::steady_clock::now();
+        nav_frames_received_since_last_log_status = 0;
     }
 }
 
@@ -42,10 +52,6 @@ void IMU::receive_nav_data() {
         [this](const uint8_t *data, std::size_t length) {
             decoder.addNewData(data, length);
             while (decoder.parseNextFrame()) {
-                std::cout << std::format("{:%FT%TZ}",
-                                         std::chrono::system_clock::now()) +
-                                 ": Received frame"
-                          << std::endl;
                 on_frame();
             }
         });
@@ -82,7 +88,7 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
-            std::cout << "Odometer: " << sentence;
+            LOG(info) << "Odometer: " << sentence;
             odometer_client->send(sentence);
 
             next += interval;
@@ -103,7 +109,7 @@ void IMU::send_gnss_data() {
 
     antenna->setCallback([this](std::string &line) {
         if (line.starts_with("$GNGGA") || line.starts_with("$GNGST")) {
-            std::cout << "Antenna: " << line << std::endl;
+            LOG(info) << "Antenna: " << line;
             antenna_client->send(line + "\r\n");
         }
     });
@@ -114,7 +120,7 @@ void IMU::send_gnss_data() {
 
 void IMU::mock_run(std::string filepath) {
     std::thread thread([this, filepath]() {
-        std::cout << "Mock run using file " + filepath << std::endl;
+        LOG(info) << "Mock run using file " + filepath;
         nav_state->set_imu_connection_status(4);
 
         std::ifstream file(filepath, std::ios::binary);
@@ -124,22 +130,25 @@ void IMU::mock_run(std::string filepath) {
             decoder.addNewData(buffer.data(), buffer.size());
             while (decoder.parseNextFrame()) {
                 on_frame();
-                std::cout << std::format("{:%FT%TZ}",
-                                         std::chrono::system_clock::now()) +
-                                 ": Received frame, sleeping 1 second"
-                          << std::endl;
                 auto [total_dist, _] = odometer->total_distance();
-                std::cout << "Total odometer distance: " << total_dist << " m"
-                          << std::endl;
-
+                LOG(info) << "Total odometer distance: " << total_dist << " m";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
-            std::cout << "Mock run successfully finished" << std::endl;
+            LOG(info) << "Mock run successfully finished";
             exit(0);
         } else {
-            std::cerr << "Failed to open file " << filepath << std::endl;
+            LOG(error) << "Failed to open file " << filepath;
             exit(1);
         }
     });
     thread.detach();
+}
+
+void IMU::log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav) {
+    LOG(info) << "Received " +
+                     std::to_string(nav_frames_received_since_last_log_status) +
+                     " frames since last update";
+    LOG(info) << "FOG temp: " << nav.temperatures->mean_temp_fog;
+    LOG(info) << "ACC temp: " << nav.temperatures->mean_temp_acc;
+    LOG(info) << "Board temp: " << nav.temperatures->board_temperature;
 }

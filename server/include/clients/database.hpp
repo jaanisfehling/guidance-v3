@@ -1,7 +1,7 @@
 #ifndef DATABASE_HPP
 #define DATABASE_HPP
 
-#include "imu_state.hpp"
+#include "nav/imu_state.hpp"
 #include <cstdint>
 #include <sqlite3.h>
 

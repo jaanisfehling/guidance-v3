@@ -1,7 +1,7 @@
 #ifndef LISTENER_HPP
 #define LISTENER_HPP
 
-#include "navigation_state.hpp"
+#include "nav/navigation_state.hpp"
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
 #include <boost/smart_ptr.hpp>

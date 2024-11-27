@@ -1,7 +1,7 @@
 #include "server/websocket_session.hpp"
-#include "imu_state.hpp"
+#include "log.hpp"
+#include "nav/imu_state.hpp"
 #include <boost/json.hpp>
-#include <iostream>
 
 using namespace boost::json;
 
@@ -21,7 +21,7 @@ void websocket_session::fail(beast::error_code ec, char const *what) {
         ec == websocket::error::closed)
         return;
 
-    std::cerr << what << ": " << ec.message() << "\n";
+    LOG(error) << what << ": " << ec.message();
 }
 
 void websocket_session::on_accept(beast::error_code ec) {
@@ -56,8 +56,7 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         return fail(ec, "read");
 
     std::string msg = beast::buffers_to_string(buffer_.data());
-    std::cout << "Received: " + msg + "\n";
-    std::cout.flush();
+    LOG(info) << "Received: " + msg;
 
     value jv = parse(msg);
 
@@ -78,6 +77,7 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
 
         // Log new target
         std::string json_str = serialize(value_from(nav_state_->target));
+        LOG(info) << "Target set to: " + json_str;
         std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
     } else if (jv.at("action").as_string() == "set_odometer") {

@@ -1,11 +1,10 @@
-#include "navigation_state.hpp"
-#include "imu_state.hpp"
-
-#include <iostream>
+#include "nav/navigation_state.hpp"
+#include "log.hpp"
+#include "nav/imu_state.hpp"
 
 NavigationState::NavigationState(
     boost::shared_ptr<websocket_state> const &ws_state,
-    boost::shared_ptr<Odometer> const &odometer)
+    std::shared_ptr<Odometer> const &odometer)
     : ws_state(ws_state), odometer(odometer) {}
 
 void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
@@ -18,17 +17,10 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
                        nav.courseSpeedoverGround->speed_over_ground,
                        nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
-    std::cout << "FOG temp: " << nav.temperatures->mean_temp_fog << std::endl;
-    std::cout << "ACC temp: " << nav.temperatures->mean_temp_acc << std::endl;
-    std::cout << "Board temp: " << nav.temperatures->board_temperature
-              << std::endl;
-
     // INS
     if (start.is_null()) {
-        std::cout << "Setting INS start position" << std::endl;
+        LOG(info) << "Setting start position";
         start = current;
-        std::cout << "the diameter of the odometer " << odometer->diameter_in_mm
-                  << std::endl;
     } else {
         ins();
     }
@@ -68,7 +60,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
 void NavigationState::ins() {
     current.set_ins_tunneled_distance(start);
     if (target.is_null()) {
-        std::cout << "Setting INS target position to 100m ahead" << std::endl;
+        LOG(info) << "Setting target position to 100m ahead";
         target = IMUState(start, 100, start.heading, 0);
     } else {
         current.set_ins_remaining_distance(target);

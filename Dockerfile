@@ -14,7 +14,7 @@ WORKDIR /app
 
 COPY ./server .
 
-RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev
+RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev boost-log boost-log_setup boost-system boost-filesystem
 RUN rm -rf build && mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF .. && make
 
 
@@ -22,14 +22,14 @@ FROM alpine:3.20
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache libstdc++ sqlite-libs
+RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-log boost-log_setup boost-system boost-filesystem
 
 COPY --from=vite-builder /app/dist www/
-COPY --from=cpp-builder /app/build/NavigationServerExec .
+COPY --from=cpp-builder /app/build/navigation-exec .
 COPY server/run-release.sh server/run-test.sh ./
 
+RUN mkdir -p /var/log/navigation && chmod 777 /var/log/navigation
 ENV DOC_ROOT=/app/www
-
 EXPOSE 9000
 
 ENTRYPOINT ["./run-release.sh"]

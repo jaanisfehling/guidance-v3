@@ -1,6 +1,6 @@
 #include "clients/tcp.hpp"
+#include "log.hpp"
 #include <chrono>
-#include <iostream>
 
 TCP::TCP(boost::asio::io_context &io_context, const std::string host,
          const std::string port)
@@ -10,27 +10,25 @@ TCP::TCP(boost::asio::io_context &io_context, const std::string host,
 void TCP::connect() { doConnect(); }
 
 void TCP::doConnect() {
-    std::cout << "(" + host_ + ", " + port_ + ") " + "Connecting to server"
-              << std::endl;
+    LOG(info) << "(" + host_ + ", " + port_ + ") " + "Connecting to server";
     auto endpoints = resolver_.resolve(host_, port_);
     boost::asio::async_connect(socket_, endpoints,
                                [this](boost::system::error_code ec,
                                       const boost::asio::ip::tcp::endpoint &) {
                                    if (!ec) {
-                                       std::cout
-                                           << "(" + host_ + ", " + port_ +
-                                                  ") " + "Connected to server "
-                                           << std::endl;
+                                       LOG(info) << "(" + host_ + ", " + port_ +
+                                                        ") " +
+                                                        "Connected to server ";
                                        connected_ = true;
                                        if (on_connect_callback_) {
                                            on_connect_callback_();
                                        }
                                        doRead();
                                    } else {
-                                       std::cerr
+                                       LOG(error)
                                            << "(" + host_ + ", " + port_ +
                                                   ") " + "Connect failed: "
-                                           << ec.message() << std::endl;
+                                           << ec.message();
                                        connected_ = false;
                                        if (on_disconnect_callback_) {
                                            on_disconnect_callback_();
@@ -48,8 +46,9 @@ void TCP::send(const std::string &message) {
         socket_, boost::asio::buffer(message),
         [this](boost::system::error_code ec, std::size_t /*length*/) {
             if (ec) {
-                std::cerr << "(" + host_ + ", " + port_ + ") " + "Send failed: "
-                          << ec.message() << std::endl;
+                LOG(error) << "(" + host_ + ", " + port_ + ") " +
+                                  "Send failed: "
+                           << ec.message();
                 connected_ = false;
                 if (on_disconnect_callback_) {
                     on_disconnect_callback_();
@@ -82,8 +81,9 @@ void TCP::doRead() {
                 }
                 doRead(); // Continue reading
             } else {
-                std::cerr << "(" + host_ + ", " + port_ + ") " + "Read failed: "
-                          << ec.message() << std::endl;
+                LOG(error) << "(" + host_ + ", " + port_ + ") " +
+                                  "Read failed: "
+                           << ec.message();
                 connected_ = false;
                 if (on_disconnect_callback_) {
                     on_disconnect_callback_();
@@ -97,9 +97,8 @@ void TCP::scheduleReconnect() {
     reconnect_timer_.expires_after(std::chrono::seconds(5));
     reconnect_timer_.async_wait([this](const boost::system::error_code &ec) {
         if (!ec) {
-            std::cout << "(" + host_ + ", " + port_ + ") " +
-                             "Attempting to reconnect..."
-                      << std::endl;
+            LOG(info) << "(" + host_ + ", " + port_ + ") " +
+                             "Attempting to reconnect...";
             socket_.close();
             doConnect();
         }

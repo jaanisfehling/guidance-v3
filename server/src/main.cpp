@@ -1,40 +1,45 @@
 #include "clients/imu.hpp"
 #include "clients/odometer.hpp"
+#include "log.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
 #include "utils.hpp"
 #include <boost/asio/signal_set.hpp>
-#include <iostream>
 #include <thread>
 
 int main() {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
     float odometer_diameter =
-        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "63"));
+        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "64"));
     int odometer_pulses_per_revolution =
         std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
     // Capture the Odometer signals
-    boost::shared_ptr<Odometer> const &odometer = boost::make_shared<Odometer>(
+    std::shared_ptr<Odometer> odometer = std::make_shared<Odometer>(
         odometer_diameter, odometer_pulses_per_revolution);
     if (mock_run_path.empty())
         odometer->run();
     else
         odometer->mock_run();
 
-    // Find the GNSS Antenna
     boost::asio::io_context serial_ioc;
-    Serial *antenna = Serial::fromMessage(serial_ioc, "GNGGA", 9600);
+    std::shared_ptr<Serial> antenna;
+    if (mock_run_path.empty()) {
+        antenna = std::make_shared<Serial>(
+            serial_ioc, getenv_default("ANTENNA_PORT", "/dev/ttyACM0"), 9600);
+    } else {
+        antenna = nullptr;
+    }
 
     // Create the shared states
-    boost::shared_ptr<websocket_state> const &ws_state =
+    boost::shared_ptr<websocket_state> ws_state =
         boost::make_shared<websocket_state>(doc_root);
-    boost::shared_ptr<NavigationState> const &nav_state =
+    boost::shared_ptr<NavigationState> nav_state =
         boost::make_shared<NavigationState>(ws_state, odometer);
 
     // Connect to the IMU
-    std::unique_ptr<IMU> const &imu =
+    std::unique_ptr<IMU> imu =
         std::make_unique<IMU>(nav_state, odometer, antenna);
     if (mock_run_path.empty())
         imu->run();
@@ -69,8 +74,6 @@ int main() {
     server_ioc.run();
 
     // (If we get here, it means we got a SIGINT or SIGTERM)
-    antenna->close();
-    delete antenna;
 
     // Block until all the threads exit
     for (auto &t : v)

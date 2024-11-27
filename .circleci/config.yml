@@ -30,7 +30,7 @@ jobs:
             cd server
             mkdir build
             cd build
-            cmake ..
+            cmake -DBUILD_TESTS=ON ..
             make
             ctest -R "Navigation.*" --output-on-failure
 
