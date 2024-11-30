@@ -39,7 +39,12 @@ export default function Setup() {
         console.log("Set Odometer Prameters", e.target.diameter_in_mm.value, e.target.pulses_per_revolution.value);
     }
 
-
+    function reverseOdometerSign() {
+        state?.sendJsonMessage({
+            action: "flip_odometer_sign"
+        });
+        console.log("The odometer's sign has been flipped");
+    }
 
 
     return (
@@ -77,8 +82,8 @@ export default function Setup() {
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="pulses_per_revolution" type="number" placeholder="Pulses per revolution" required />
                     <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Odometer</button>
                 </form>
+                <button onClick={reverseOdometerSign} className="p-2 border-2 border-black rounded bg-blue-500 hover:bg-blue-600">Reverse Odometer's Sign</button>
             </div>
-
 
         </div>
     )

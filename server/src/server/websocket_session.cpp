@@ -81,9 +81,6 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         std::cout << "Target set to: " + json_str + "\n";
         std::cout.flush();
     } else if (jv.at("action").as_string() == "set_odometer") {
-        nav_state_->start = IMUState();
-        nav_state_->current = IMUState();
-        nav_state_->target = IMUState();
         odometer_ = nav_state_->odometer;
         odometer_->diameter_in_mm = jv.at("diameter_in_mm").as_int64();
         odometer_->pulses_per_revolution =
@@ -93,6 +90,8 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
 
         std::string msg = nav_state_->history_message();
         ws_state_->broadcast(msg);
+    } else if (jv.at("action").as_string() == "flip_odometer_sign") {
+        nav_state_->odometer->flip_sign();
     }
 
     // Clear the buffer

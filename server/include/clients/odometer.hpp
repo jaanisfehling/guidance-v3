@@ -12,6 +12,7 @@ class Odometer {
 
     void run();
     void mock_run();
+    void flip_sign();
     int total_steps();
     std::tuple<float, int> total_distance(); // distance in m, total steps
     std::tuple<float, float, int>
@@ -19,6 +20,7 @@ class Odometer {
                                             // distance, total steps
     float diameter_in_mm;
     int pulses_per_revolution;
+    int sign; // the odometer makes pos/neg steps to move forward
 
   private:
     int fd;

@@ -13,13 +13,6 @@ export default function Warning({ children }: Props) {
             borderRadius: '5px',
             position: 'relative'
         }}>
-            <span style={{
-                position: 'absolute',
-                top: '8px',
-                right: '16px',
-                fontSize: '20px',
-                cursor: 'pointer'
-            }}></span>
             {children} </div>
     )
 }
