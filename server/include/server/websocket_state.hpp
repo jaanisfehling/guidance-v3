@@ -1,5 +1,5 @@
-#ifndef websocket_state_HPP
-#define websocket_state_HPP
+#ifndef WEBSOCKET_STATE_HPP
+#define WEBSOCKET_STATE_HPP
 
 #include "clients/database.hpp"
 #include "nav/imu_state.hpp"

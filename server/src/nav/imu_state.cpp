@@ -19,8 +19,9 @@ IMUState::IMUState()
       offset_ahrs_y(0.0), offset_ahrs_z(0.0),
       offset_ahrs_surface_distance_remaining(0.0), heading_std_dev(0.0) {}
 
-IMUState::IMUState(double lat, double lon, float alt, float heading, float roll,
-                   float pitch, float ins_speed, float heading_std_dev)
+IMUState::IMUState(double lat, double lon, double alt, double heading,
+                   double roll, double pitch, double ins_speed,
+                   double heading_std_dev)
     : lat(lat), lon(lon), alt(alt), heading(heading), roll(roll), pitch(pitch),
       ins_speed(ins_speed), ins_distance(0.0), ins_distance_remaining(0.0),
       ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
@@ -121,15 +122,15 @@ void IMUState::set_ins_horizontal_deviation(IMUState &start, IMUState &target) {
 }
 
 void IMUState::dead_reckoning(IMUState &previous,
-                              float distance_since_previous_state) {
-    float heading_rad = to_radians(previous.heading);
-    float pitch_rad = to_radians(previous.pitch);
+                              double distance_since_previous_state) {
+    double heading_rad = to_radians(previous.heading);
+    double pitch_rad = to_radians(previous.pitch);
 
-    float delta_x =
+    double delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
-    float delta_y =
+    double delta_y =
         distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
-    float delta_z = distance_since_previous_state * sin(pitch_rad);
+    double delta_z = distance_since_previous_state * sin(pitch_rad);
 
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
@@ -140,19 +141,19 @@ void IMUState::dead_reckoning(IMUState &previous,
 }
 
 void IMUState::offset_dead_reckoning(IMUState &previous,
-                                     float distance_since_previous_state,
+                                     double distance_since_previous_state,
                                      IMUState &start) {
-    float offset_heading = normalize_heading(previous.heading - start.heading);
-    float offset_pitch = normalize_pitch(previous.pitch - start.pitch);
+    double offset_heading = normalize_heading(previous.heading - start.heading);
+    double offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
-    float heading_rad = to_radians(offset_heading);
-    float pitch_rad = to_radians(offset_pitch);
+    double heading_rad = to_radians(offset_heading);
+    double pitch_rad = to_radians(offset_pitch);
 
-    float delta_x =
+    double delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
-    float delta_y =
+    double delta_y =
         distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
-    float delta_z = distance_since_previous_state * sin(pitch_rad);
+    double delta_z = distance_since_previous_state * sin(pitch_rad);
 
     offset_ahrs_x = previous.offset_ahrs_x + delta_x;
     offset_ahrs_y = previous.offset_ahrs_y + delta_y;
@@ -163,7 +164,7 @@ void IMUState::set_ahrs_horizontal_deviation(IMUState &start,
                                              IMUState &target) {
     Point2D line_vector = Point2D(target) - Point2D(start);
     double line_length = line_vector.magnitude();
-    if (line_length < std::numeric_limits<float>::epsilon()) {
+    if (line_length < std::numeric_limits<double>::epsilon()) {
         ahrs_h_dev = (Point2D(*this) - Point2D(start)).magnitude();
         return;
     }
@@ -181,13 +182,13 @@ void IMUState::set_ahrs_surface_distance_remaining(IMUState &target) {
              pow(target.offset_ahrs_y - offset_ahrs_y, 2));
 }
 
-float IMUState::to_0_360_range(float degrees) {
+double IMUState::to_0_360_range(double degrees) {
     return degrees < 0 ? degrees + 360 : degrees;
 }
 
-float IMUState::to_radians(float degrees) { return degrees * (M_PI / 180); }
+double IMUState::to_radians(double degrees) { return degrees * (M_PI / 180); }
 
-float IMUState::normalize_heading(float degrees) {
+double IMUState::normalize_heading(double degrees) {
     while (degrees < 0)
         degrees += 360;
     while (degrees > 360)
@@ -195,7 +196,7 @@ float IMUState::normalize_heading(float degrees) {
     return degrees;
 }
 
-float IMUState::normalize_pitch(float degrees) {
+double IMUState::normalize_pitch(double degrees) {
     while (degrees < -90)
         degrees += 180;
     while (degrees > 90)

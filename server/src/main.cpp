@@ -10,8 +10,8 @@
 int main() {
     std::string doc_root = getenv_default("DOC_ROOT", ".");
     std::string mock_run_path = getenv_default("MOCK_RUN", "");
-    float odometer_diameter =
-        std::stof(getenv_default("ODOMETER_DIAMETER_IN_MM", "64"));
+    double odometer_diameter =
+        std::stod(getenv_default("ODOMETER_DIAMETER_IN_MM", "64"));
     int odometer_pulses_per_revolution =
         std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
@@ -25,12 +25,8 @@ int main() {
 
     boost::asio::io_context serial_ioc;
     std::shared_ptr<Serial> antenna;
-    if (mock_run_path.empty()) {
-        antenna = std::make_shared<Serial>(
-            serial_ioc, getenv_default("ANTENNA_PORT", "/dev/ttyACM0"), 9600);
-    } else {
-        antenna = nullptr;
-    }
+    antenna = std::make_shared<Serial>(
+        serial_ioc, getenv_default("ANTENNA_PORT", "/dev/ttyACM0"), 9600);
 
     // Create the shared states
     boost::shared_ptr<websocket_state> ws_state =

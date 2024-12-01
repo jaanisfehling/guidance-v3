@@ -8,11 +8,9 @@
 #include <thread>
 #include <unistd.h>
 
-Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
-    this->sign = 1;
-    this->diameter_in_mm = diameter_in_mm;
-    this->pulses_per_revolution = pulses_per_revolution;
-    steps = 0;
+Odometer::Odometer(double diameter_in_mm, int pulses_per_revolution)
+    : diameter_in_mm(diameter_in_mm),
+      pulses_per_revolution(pulses_per_revolution), sign(1), steps(0), fd(-1) {
     std::string device = find_device();
     if (device.empty()) {
         LOG(error) << "Failed to find odometer device";
@@ -90,13 +88,16 @@ void Odometer::mock_run() {
 void Odometer::flip_sign() { this->sign = this->sign * -1; }
 int Odometer::total_steps() { return this->sign * steps.load(); }
 
-std::tuple<float, int> Odometer::total_distance() {
+// distance in m, total steps
+std::tuple<double, int> Odometer::total_distance() {
     int steps = total_steps();
     return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
             steps};
 }
 
-std::tuple<float, float, int> Odometer::distance_since(int total_steps_before) {
+// distance since in m, total distance, total steps
+std::tuple<double, double, int>
+Odometer::distance_since(int total_steps_before) {
     int steps = total_steps();
     return {(steps - total_steps_before) * M_PI * diameter_in_mm /
                 pulses_per_revolution / 1000,

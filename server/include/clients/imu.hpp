@@ -33,6 +33,8 @@ class IMU {
     std::unique_ptr<TCP> antenna_client;
     std::chrono::steady_clock::time_point last_log_status;
     uint nav_frames_received_since_last_log_status;
+    uint odometer_pulses_since_last_log_status;
+    uint antenna_frames_received_since_last_log_status;
 
     void receive_nav_data();
     void send_odometer_data();

@@ -27,14 +27,12 @@ class SerialImpl : private boost::noncopyable {
     bool error;
     mutable std::mutex errorMutex;
 
-    /// Data are queued here before they go in writeBuffer
+    // Data is queued here before it goes in writeBuffer
     std::vector<char> writeQueue;
     boost::shared_array<char> writeBuffer;
     size_t writeBufferSize;
     std::mutex writeQueueMutex;
     boost::asio::streambuf readBuffer;
-
-    /// Read complete callback
     std::function<void(std::string &)> callback;
 };
 
@@ -46,7 +44,12 @@ Serial::Serial(boost::asio::io_context &io_context, const std::string &devname,
                boost::asio::serial_port_base::stop_bits opt_stop)
     : pimpl(new SerialImpl(io_context)) {
     setErrorStatus(true); // If an exception is thrown, error_ remains true
-    pimpl->port.open(devname);
+    try {
+        pimpl->port.open(devname);
+    } catch (...) {
+        LOG(error) << "Cannot open device " << devname;
+        return;
+    }
     pimpl->port.set_option(boost::asio::serial_port_base::baud_rate(baud_rate));
     pimpl->port.set_option(opt_parity);
     pimpl->port.set_option(opt_csize);
@@ -130,6 +133,8 @@ void Serial::readEnd(const boost::system::error_code &error,
     if (error) {
         // error can be true even because the serial port was closed.
         // In this case it is not a real error, so ignore
+        LOG(error) << "Error while reading from the serial port: "
+                   << error.message();
         if (isOpen()) {
             doClose();
             setErrorStatus(true);
