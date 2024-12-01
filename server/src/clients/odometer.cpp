@@ -8,7 +8,7 @@
 #include <thread>
 #include <unistd.h>
 
-Odometer::Odometer(float diameter_in_mm, int pulses_per_revolution) {
+Odometer::Odometer(double diameter_in_mm, int pulses_per_revolution) {
     this->diameter_in_mm = diameter_in_mm;
     this->pulses_per_revolution = pulses_per_revolution;
     steps = 0;
@@ -89,13 +89,14 @@ void Odometer::mock_run() {
 
 int Odometer::total_steps() { return steps.load(); }
 
-std::tuple<float, int> Odometer::total_distance() {
+std::tuple<double, int> Odometer::total_distance() {
     int steps = total_steps();
     return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
             steps};
 }
 
-std::tuple<float, float, int> Odometer::distance_since(int total_steps_before) {
+std::tuple<double, double, int>
+Odometer::distance_since(int total_steps_before) {
     int steps = total_steps();
     return {(steps - total_steps_before) * M_PI * diameter_in_mm /
                 pulses_per_revolution / 1000,

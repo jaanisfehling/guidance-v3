@@ -10,33 +10,33 @@ class IMUState {
   public:
     double lat;
     double lon;
-    float alt;
-    float heading; // 0 - 360
-    float roll;    // -180 - 180
-    float pitch;   // -90 - 90
-    float ins_speed;
+    double alt;
+    double heading; // 0 - 360
+    double roll;    // -180 - 180
+    double pitch;   // -90 - 90
+    double ins_speed;
     double ins_distance;
     double ins_distance_remaining;
     double ins_h_dev;
     // Dead reckoning/AHRS mode
-    float ahrs_x;
-    float ahrs_y;
-    float ahrs_z;
-    float ahrs_h_dev;
-    float ahrs_speed;
-    float odometer_distance;
-    float ahrs_surface_distance;
-    float ahrs_surface_distance_remaining;
-    float offset_ahrs_x;
-    float offset_ahrs_y;
-    float offset_ahrs_z;
-    float offset_ahrs_surface_distance_remaining;
+    double ahrs_x;
+    double ahrs_y;
+    double ahrs_z;
+    double ahrs_h_dev;
+    double ahrs_speed;
+    double odometer_distance;
+    double ahrs_surface_distance;
+    double ahrs_surface_distance_remaining;
+    double offset_ahrs_x;
+    double offset_ahrs_y;
+    double offset_ahrs_z;
+    double offset_ahrs_surface_distance_remaining;
     // Status info
-    float heading_std_dev;
+    double heading_std_dev;
 
     IMUState();
-    IMUState(double lat, double lon, float alt, float heading, float roll,
-             float pitch, float ins_speed, float heading_std_dev);
+    IMUState(double lat, double lon, double alt, double heading, double roll,
+             double pitch, double ins_speed, double heading_std_dev);
     // Constructor for target state
     IMUState(IMUState &start, double distance, double azimuth, double depth);
 
@@ -45,16 +45,16 @@ class IMUState {
     void set_ins_remaining_distance(IMUState &target);
     void set_ins_horizontal_deviation(IMUState &start, IMUState &target);
     void dead_reckoning(IMUState &previous,
-                        float distance_since_previous_state);
+                        double distance_since_previous_state);
     void offset_dead_reckoning(IMUState &previous,
-                               float distance_since_previous_state,
+                               double distance_since_previous_state,
                                IMUState &start);
     void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
     void set_ahrs_surface_distance_remaining(IMUState &target);
-    static float to_0_360_range(float degrees);
-    static float to_radians(float degrees);
-    static float normalize_heading(float degrees);
-    static float normalize_pitch(float degrees);
+    static double to_0_360_range(double degrees);
+    static double to_radians(double degrees);
+    static double normalize_heading(double degrees);
+    static double normalize_pitch(double degrees);
 };
 
 namespace boost {
