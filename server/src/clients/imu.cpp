@@ -88,7 +88,6 @@ void IMU::send_odometer_data() {
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
 
-            LOG(info) << "Odometer: " << sentence;
             odometer_client->send(sentence);
 
             next += interval;
@@ -130,6 +129,7 @@ void IMU::mock_run(std::string filepath) {
             while (decoder.parseNextFrame()) {
                 on_frame();
                 auto [total_dist, _] = odometer->total_distance();
+                LOG(info) << "Total odometer distance: " << total_dist << " m";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
             LOG(info) << "Mock run successfully finished";
