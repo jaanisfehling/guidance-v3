@@ -41,7 +41,6 @@ function getCurrentZ(state: StateContextType): number {
         z_dev = state.currentState.offset_ahrs_z;
     }
     return z_dev;
-
 }
 
 export default function AltOverDistance() {

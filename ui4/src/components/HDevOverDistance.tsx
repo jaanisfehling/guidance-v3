@@ -42,7 +42,6 @@ function getCurrentHorizontalDev(state: StateContextType): number {
         h_dev = state.currentState.offset_ahrs_y;
     }
     return h_dev;
-
 }
 
 export default function HDevOverDistance() {
