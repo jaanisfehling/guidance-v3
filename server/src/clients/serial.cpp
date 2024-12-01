@@ -46,7 +46,12 @@ Serial::Serial(boost::asio::io_context &io_context, const std::string &devname,
                boost::asio::serial_port_base::stop_bits opt_stop)
     : pimpl(new SerialImpl(io_context)) {
     setErrorStatus(true); // If an exception is thrown, error_ remains true
-    pimpl->port.open(devname);
+    try {
+        pimpl->port.open(devname);
+    } catch (...) {
+        LOG(error) << "Cannot open device " << devname;
+        return;
+    }
     pimpl->port.set_option(boost::asio::serial_port_base::baud_rate(baud_rate));
     pimpl->port.set_option(opt_parity);
     pimpl->port.set_option(opt_csize);
