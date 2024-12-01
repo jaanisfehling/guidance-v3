@@ -20,10 +20,10 @@ class Odometer {
                                             // distance, total steps
     float diameter_in_mm;
     int pulses_per_revolution;
-    int sign; // the odometer makes pos/neg steps to move forward
 
   private:
     int fd;
+    int sign; // the odometer makes pos/neg steps to move forward
     std::atomic<int> steps;
 
     std::string find_device();

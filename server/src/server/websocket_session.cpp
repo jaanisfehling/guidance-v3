@@ -78,8 +78,6 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         // Log new target
         std::string json_str = serialize(value_from(nav_state_->target));
         LOG(info) << "Target set to: " + json_str;
-        std::cout << "Target set to: " + json_str + "\n";
-        std::cout.flush();
     } else if (jv.at("action").as_string() == "set_odometer") {
         odometer_ = nav_state_->odometer;
         odometer_->diameter_in_mm = jv.at("diameter_in_mm").as_int64();
