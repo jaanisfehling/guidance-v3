@@ -89,12 +89,14 @@ void Odometer::mock_run() {
 
 int Odometer::total_steps() { return steps.load(); }
 
+// distance in m, total steps
 std::tuple<double, int> Odometer::total_distance() {
     int steps = total_steps();
     return {steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
             steps};
 }
 
+// distance since in m, total distance, total steps
 std::tuple<double, double, int>
 Odometer::distance_since(int total_steps_before) {
     int steps = total_steps();

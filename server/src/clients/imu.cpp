@@ -29,6 +29,8 @@ void IMU::on_frame() {
         log_status(nav);
         last_log_status = std::chrono::steady_clock::now();
         nav_frames_received_since_last_log_status = 0;
+        odometer_pulses_since_last_log_status = 0;
+        antenna_frames_received_since_last_log_status = 0;
     }
 }
 
@@ -86,10 +88,10 @@ void IMU::send_odometer_data() {
                 "YDXDR,ODO,1," + c + std::to_string(steps_per_sec);
             std::string checksum = nmea_checksum(sentence);
             sentence = "$" + sentence + "*" + checksum + "\r\n";
-
             odometer_client->send(sentence);
 
             next += interval;
+            odometer_pulses_since_last_log_status += steps_per_sec;
         }
     });
     thread.detach();
@@ -108,6 +110,7 @@ void IMU::send_gnss_data() {
     antenna->setCallback([this](std::string &line) {
         if (line.starts_with("$GNGGA") || line.starts_with("$GNGST")) {
             antenna_client->send(line + "\r\n");
+            antenna_frames_received_since_last_log_status++;
         }
     });
 
@@ -127,8 +130,6 @@ void IMU::mock_run(std::string filepath) {
             decoder.addNewData(buffer.data(), buffer.size());
             while (decoder.parseNextFrame()) {
                 on_frame();
-                auto [total_dist, _] = odometer->total_distance();
-                LOG(info) << "Total odometer distance: " << total_dist << " m";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
             LOG(info) << "Mock run successfully finished";
@@ -142,8 +143,7 @@ void IMU::mock_run(std::string filepath) {
 }
 
 void IMU::log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav) {
-    LOG(info)
-        << "=============================================================";
+    LOG(info) << "===========================================";
     LOG(info) << "Received " +
                      std::to_string(nav_frames_received_since_last_log_status) +
                      " frames since last update";
