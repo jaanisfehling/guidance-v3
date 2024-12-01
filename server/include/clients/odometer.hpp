@@ -23,9 +23,9 @@ class Odometer {
                                             // distance, total steps
 
   private:
-    int fd;
     int sign; // the odometer makes pos/neg steps to move forward
     std::atomic<int> steps;
+    int fd;
 
     std::string find_device();
 };
