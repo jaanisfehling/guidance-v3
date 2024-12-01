@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import Plot from 'react-plotly.js';
 import { StateContext, StateContextType } from '../state-provider';
 import Warning from './Warning';
@@ -28,6 +28,7 @@ function getY(state: StateContextType): number[] {
     }
     return [];
 }
+
 function getCurrentHorizontalDev(state: StateContextType): number {
     let h_dev = 0;
     if (!state) {
@@ -46,10 +47,10 @@ function getCurrentHorizontalDev(state: StateContextType): number {
 
 export default function HDevOverDistance() {
     const state = useContext(StateContext);
-    const [warningVisible, setWarningVisible] = useState(false);
+    const warningVisible = (getCurrentHorizontalDev(state) > 0.15 || getCurrentHorizontalDev(state) < -0.15) ? true : false;
+
     return (
         <>
-            {(getCurrentHorizontalDev(state) > 0.15 || getCurrentHorizontalDev(state) < -0.15) != warningVisible ? setWarningVisible(!warningVisible) : null}
             {warningVisible && <Warning>
                 Warning: The current horizontal deviation {getCurrentHorizontalDev(state).toFixed(3)}m exceeds the optimal range
             </Warning>}

@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import Plot from 'react-plotly.js';
 import { StateContext, StateContextType } from '../state-provider';
 import Warning from './Warning';
@@ -34,7 +34,7 @@ function getCurrentZ(state: StateContextType): number {
         z_dev = 0;
     }
     else if (state.currentState && state.navMode == "ins") {
-        z_dev = state.currentState.alt;
+        z_dev = state.currentState.alt - state.history[0].alt;
     } else if (state.currentState && state.navMode == "ahrs") {
         z_dev = state.currentState.ahrs_z;
     } else if (state.currentState && state.navMode == "offset_ahrs") {
@@ -46,10 +46,10 @@ function getCurrentZ(state: StateContextType): number {
 
 export default function AltOverDistance() {
     const state = useContext(StateContext);
-    const [warningVisible, setWarningVisible] = useState(false);
+    const warningVisible = (getCurrentZ(state) > 0.15 || getCurrentZ(state) < -0.15) ? true : false;
+
     return (
         <>
-            {(getCurrentZ(state) > 0.15 || getCurrentZ(state) < -0.15) != warningVisible ? setWarningVisible(!warningVisible) : null}
             {warningVisible && <Warning>
                 Warning: The current vertical deviation {getCurrentZ(state).toFixed(3)}m exceeds the optimal range
             </Warning>}
