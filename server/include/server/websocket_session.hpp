@@ -61,7 +61,7 @@ void websocket_session::run(
         websocket::stream_base::decorator([](websocket::response_type &res) {
             res.set(http::field::server,
                     std::string(BOOST_BEAST_VERSION_STRING) +
-                        " websocket-chat-multi");
+                        " TUM Boring Navigation");
         }));
 
     // Accept the websocket handshake

@@ -8,13 +8,12 @@
 
 IMU::IMU(boost::shared_ptr<NavigationState> const &nav_state,
          std::shared_ptr<Odometer> const &odometer,
-         std::shared_ptr<Serial> const &antenna) {
-    this->nav_state = nav_state;
-    this->odometer = odometer;
-    this->antenna = antenna;
-    last_log_status = std::chrono::steady_clock::now();
-    nav_frames_received_since_last_log_status = 0;
-}
+         std::shared_ptr<Serial> const &antenna)
+    : nav_state(nav_state), odometer(odometer), antenna(antenna),
+      last_log_status(std::chrono::steady_clock::now()),
+      nav_frames_received_since_last_log_status(0),
+      odometer_pulses_since_last_log_status(0),
+      antenna_frames_received_since_last_log_status(0) {}
 
 void IMU::on_frame() {
     const auto nav = decoder.getLastNavData();
@@ -143,9 +142,15 @@ void IMU::mock_run(std::string filepath) {
 }
 
 void IMU::log_status(ixblue_stdbin_decoder::Data::BinaryNav const &nav) {
+    LOG(info)
+        << "=============================================================";
     LOG(info) << "Received " +
                      std::to_string(nav_frames_received_since_last_log_status) +
                      " frames since last update";
+    LOG(info) << std::to_string(odometer_pulses_since_last_log_status) +
+                     " odometer pulses since last update";
+    LOG(info) << std::to_string(antenna_frames_received_since_last_log_status) +
+                     " antenna frames since last update";
     LOG(info) << "FOG temp: " << nav.temperatures->mean_temp_fog;
     LOG(info) << "ACC temp: " << nav.temperatures->mean_temp_acc;
     LOG(info) << "Board temp: " << nav.temperatures->board_temperature;
