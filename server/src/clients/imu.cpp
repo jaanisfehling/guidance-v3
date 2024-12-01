@@ -109,7 +109,6 @@ void IMU::send_gnss_data() {
 
     antenna->setCallback([this](std::string &line) {
         if (line.starts_with("$GNGGA") || line.starts_with("$GNGST")) {
-            LOG(info) << "Antenna: " << line;
             antenna_client->send(line + "\r\n");
         }
     });
@@ -131,7 +130,6 @@ void IMU::mock_run(std::string filepath) {
             while (decoder.parseNextFrame()) {
                 on_frame();
                 auto [total_dist, _] = odometer->total_distance();
-                LOG(info) << "Total odometer distance: " << total_dist << " m";
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
             LOG(info) << "Mock run successfully finished";

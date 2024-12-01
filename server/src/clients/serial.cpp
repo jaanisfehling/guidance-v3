@@ -27,14 +27,12 @@ class SerialImpl : private boost::noncopyable {
     bool error;
     mutable std::mutex errorMutex;
 
-    /// Data are queued here before they go in writeBuffer
+    // Data is queued here before it goes in writeBuffer
     std::vector<char> writeQueue;
     boost::shared_array<char> writeBuffer;
     size_t writeBufferSize;
     std::mutex writeQueueMutex;
     boost::asio::streambuf readBuffer;
-
-    /// Read complete callback
     std::function<void(std::string &)> callback;
 };
 
@@ -135,6 +133,8 @@ void Serial::readEnd(const boost::system::error_code &error,
     if (error) {
         // error can be true even because the serial port was closed.
         // In this case it is not a real error, so ignore
+        LOG(error) << "Error while reading from the serial port: "
+                   << error.message();
         if (isOpen()) {
             doClose();
             setErrorStatus(true);
