@@ -46,7 +46,6 @@ export default function Setup() {
         console.log("The odometer's sign has been flipped");
     }
 
-
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
             <div className="flex flex-col items-center justify-center space-y-8">
