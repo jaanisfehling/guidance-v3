@@ -27,12 +27,20 @@ export type State = {
     heading_std_dev: number,
 }
 
+export type Odometer = {
+    diameter_in_mm: number | null,
+    pulses_per_revolution: number | null,
+
+}
+
 export type ReadyState = -1 | 0 | 1 | 2 | 3 | 4;
 
 export type NavMode = "ins" | "ahrs" | "offset_ahrs";
 
 export type StateContextType = {
     currentState: State | undefined,
+    odometer: Odometer | undefined,
+    setOdometer: (odom: Odometer) => void,
     history: State[],
     sendJsonMessage: (m: object) => void,
     readyState: ReadyState,
@@ -56,6 +64,10 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
         reconnectInterval: 1000,
     });
     const [currentState, setCurrentState] = useState<State>();
+    const [odometer, setOdometer] = useState<Odometer>({
+        diameter_in_mm: null,
+        pulses_per_revolution: null,
+    });
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
     const [navMode, setNavMode] = useState<NavMode>("ahrs");
@@ -81,7 +93,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     }, [readyState]);
 
     return (
-        <StateContext.Provider value={{ currentState, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode }}>
+        <StateContext.Provider value={{ currentState, odometer, setOdometer, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode }}>
             {children}
         </StateContext.Provider>
     )

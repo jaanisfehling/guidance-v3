@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import Plot from 'react-plotly.js';
 import { StateContext, StateContextType } from '../state-provider';
+import Warning from './Warning';
 
 function getX(state: StateContextType): number[] {
     if (!state)
@@ -28,37 +29,63 @@ function getY(state: StateContextType): number[] {
     return [];
 }
 
+function getCurrentHorizontalDev(state: StateContextType): number {
+    let h_dev = 0;
+    if (!state) {
+        h_dev = 0;
+    }
+    else if (state.currentState && state.navMode == "ins") {
+        h_dev = state.currentState.ins_h_dev;
+    } else if (state.currentState && state.navMode == "ahrs") {
+        h_dev = state.currentState.ahrs_h_dev;
+    } else if (state.currentState && state.navMode == "offset_ahrs") {
+        h_dev = state.currentState.offset_ahrs_y;
+    }
+    return h_dev;
+}
+
 export default function HDevOverDistance() {
     const state = useContext(StateContext);
+    const warningVisible = (getCurrentHorizontalDev(state) > 0.15 || getCurrentHorizontalDev(state) < -0.15) ? true : false;
 
     return (
-        <Plot data={[{
-            x: getX(state),
-            y: getY(state),
-            type: 'scatter',
-        }]}
-            layout={{
-                margin: {
-                    l: 0,
-                    r: 0,
-                    b: 0,
-                    t: 0
-                },
-                xaxis: {
-                    title: "Distance (m)",
-                    autorange: true,
-                    autorangeoptions: {
-                        include: 5
-                    }
-                },
-                yaxis: {
-                    title: "Horizontal Deviation (m)",
-                    autorange: true,
-                    autorangeoptions: {
-                        include: -2.5
-                    }
-                },
-            }}
-        />
+        <>
+            {warningVisible && <Warning>
+                Warning: The current horizontal deviation {getCurrentHorizontalDev(state).toFixed(3)}m exceeds the optimal range
+            </Warning>}
+            <Plot data={[{
+                x: getX(state),
+                y: getY(state),
+                type: 'scatter',
+                mode: 'lines+markers',
+            }]}
+                layout={{
+                    margin: {
+                        l: 40,
+                        r: 40,
+                        b: 40,
+                        t: 40
+                    },
+                    xaxis: {
+                        title: "Distance (m)",
+                        autorange: true,
+                        autorangeoptions: {
+                            include: 5
+                        },
+                        showticklabels: true,
+
+                    },
+                    yaxis: {
+                        title: "Horizontal  Deviation(m)",
+                        autorange: true,
+                        autorangeoptions: {
+                            include: -2.5
+                        },
+                        showticklabels: true,
+
+                    },
+                }}
+            />
+        </>
     )
 }

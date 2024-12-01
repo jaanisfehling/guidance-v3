@@ -14,9 +14,9 @@
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
-    std::shared_ptr<Odometer> odometer;
 
   public:
+    std::shared_ptr<Odometer> odometer;
     IMUState start;
     IMUState target;
     IMUState current;

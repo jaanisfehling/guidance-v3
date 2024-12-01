@@ -35,7 +35,7 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
 }
 
 void NavigationState::dead_reckoning(IMUState &previous) {
-    auto [distance_since_previous_state, _, total_steps] =
+    auto [distance_since_previous_state, total_distance, total_steps] =
         odometer->distance_since(total_steps_on_previous_state);
     total_steps_on_previous_state = total_steps;
     current.dead_reckoning(previous, distance_since_previous_state);
@@ -43,6 +43,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     current.offset_dead_reckoning(previous, distance_since_previous_state,
                                   start);
     current.set_ahrs_surface_distance_remaining(target);
+    current.odometer_distance = total_distance;
 
     // Speed
     auto now = std::chrono::steady_clock::now();

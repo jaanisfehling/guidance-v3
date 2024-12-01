@@ -40,9 +40,10 @@ export default function Home() {
 
     return (
         <>
-            <div className="h-[400px] grid grid-cols-3 gap-4 m-4">
+            <div className="h-[600px] grid grid-cols-3 gap-4 m-4">
                 <div>
                     <p className="text-sm">Distance: {getDistance(state)} m</p>
+                    <p className="text-sm">Odometer Distance: {state?.currentState?.odometer_distance.toFixed(3)}</p>
                     <p className="text-sm">Distance remaining: {getRemainingDistance(state)} m</p>
                     <p className="text-sm">Altitude: {getAltitude(state)} m</p>
                     <p className="text-sm">Speed: {state?.navMode == "ins" ? state?.currentState?.ins_speed.toFixed(3) : state?.currentState?.ahrs_speed.toFixed(3)} m/s</p>

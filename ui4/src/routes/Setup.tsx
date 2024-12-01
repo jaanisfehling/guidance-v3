@@ -29,6 +29,22 @@ export default function Setup() {
         });
         console.log("Set target", e.target.distance.value, e.target.azimuth.value, e.target.depth.value);
     }
+    function handleOdometerSubmit(e: any) {
+        e.preventDefault();
+        state?.sendJsonMessage({
+            action: "set_odometer",
+            diameter_in_mm: parseInt(e.target.diameter_in_mm.value),
+            pulses_per_revolution: parseInt(e.target.pulses_per_revolution.value)
+        });
+        console.log("Set Odometer Prameters", e.target.diameter_in_mm.value, e.target.pulses_per_revolution.value);
+    }
+
+    function reverseOdometerSign() {
+        state?.sendJsonMessage({
+            action: "flip_odometer_sign"
+        });
+        console.log("The odometer's sign has been flipped");
+    }
 
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
@@ -60,22 +76,14 @@ export default function Setup() {
                 </Modal>
             </div>
             <div className="flex flex-col items-center justify-center space-y-8">
-                <div>
-                    <p>Navigation Mode:</p>
-                    <div>
-                        <input id="ahrs" type="radio" className="mr-1" checked={state?.navMode == "ahrs"} onChange={() => state?.setNavMode("ahrs")}></input>
-                        <label htmlFor="ahrs">AHRS Mode (Dead Reckoning)</label>
-                    </div>
-                    <div>
-                        <input id="offset_ahrs" type="radio" className="mr-1" checked={state?.navMode == "offset_ahrs"} onChange={() => state?.setNavMode("offset_ahrs")}></input>
-                        <label htmlFor="ins">AHRS Mode (Offset Dead Reckoning)</label>
-                    </div>
-                    <div>
-                        <input id="ins" type="radio" className="mr-1" checked={state?.navMode == "ins"} onChange={() => state?.setNavMode("ins")}></input>
-                        <label htmlFor="ins">INS Mode</label>
-                    </div>
-                </div>
+                <form onSubmit={handleOdometerSubmit} className="flex flex-col space-y-2">
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="diameter_in_mm" type="number" placeholder="Diameter in mm" required />
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="pulses_per_revolution" type="number" placeholder="Pulses per revolution" required />
+                    <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Odometer</button>
+                </form>
+                <button onClick={reverseOdometerSign} className="p-2 border-2 border-black rounded bg-blue-500 hover:bg-blue-600">Reverse Odometer's Sign</button>
             </div>
+
         </div>
     )
 }

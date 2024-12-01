@@ -55,10 +55,10 @@ jobs:
             docker buildx create --use
             if [ "${CIRCLE_BRANCH}" = "main" ]; then
               echo "Building main branch, adding latest tag"
-              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} -t $REGISTRY_IMAGE:latest --push .
+              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:latest --push .
             else
               echo "Not building main branch, skipping latest tag"
-              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_SHA1} --push .
+              docker buildx build --platform linux/arm64,linux/arm/v7 -t $REGISTRY_IMAGE:${CIRCLE_BRANCH} --push .
             fi
 
   mock-run:
@@ -74,11 +74,11 @@ jobs:
       - run:
           name: Pull ARM image
           command: |
-            docker pull $REGISTRY_IMAGE:${CIRCLE_SHA1}
+            docker pull $REGISTRY_IMAGE:${CIRCLE_BRANCH}
       - run:
           name: Test Mock Run
           command: |
-            docker run --platform linux/arm64 -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:${CIRCLE_SHA1}
+            docker run --platform linux/arm64 -v "$(pwd)"/mock_data:/app/mock_data --entrypoint="./run-test.sh" $REGISTRY_IMAGE:${CIRCLE_BRANCH}
 
 workflows:
   version: 2

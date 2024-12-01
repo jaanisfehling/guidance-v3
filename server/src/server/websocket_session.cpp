@@ -78,6 +78,13 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         // Log new target
         std::string json_str = serialize(value_from(nav_state_->target));
         LOG(info) << "Target set to: " + json_str;
+    } else if (jv.at("action").as_string() == "set_odometer") {
+        nav_state_->odometer->diameter_in_mm =
+            jv.at("diameter_in_mm").as_int64();
+        nav_state_->odometer->pulses_per_revolution =
+            jv.at("pulses_per_revolution").as_int64();
+    } else if (jv.at("action").as_string() == "flip_odometer_sign") {
+        nav_state_->odometer->flip_sign();
     }
 
     // Clear the buffer
