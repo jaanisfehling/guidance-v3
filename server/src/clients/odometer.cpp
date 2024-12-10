@@ -85,7 +85,7 @@ void Odometer::mock_run() {
     });
     thread.detach();
 }
-void Odometer::flip_sign() { this->sign = this->sign * -1; }
+
 int Odometer::total_steps() { return this->sign * steps.load(); }
 
 // distance in m, total steps
@@ -104,3 +104,7 @@ Odometer::distance_since(int total_steps_before) {
             steps * M_PI * diameter_in_mm / pulses_per_revolution / 1000,
             steps};
 }
+
+void Odometer::flip_sign() { sign = sign * -1; }
+
+void Odometer::reset() { steps.store(0); }

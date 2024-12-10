@@ -15,12 +15,13 @@ class Odometer {
 
     void run();
     void mock_run();
-    void flip_sign();
     int total_steps();
     std::tuple<double, int> total_distance(); // distance in m, total steps
     std::tuple<double, double, int>
     distance_since(int total_steps_before); // distance since in m, total
                                             // distance, total steps
+    void flip_sign();
+    void reset();
 
   private:
     int sign; // the odometer makes pos/neg steps to move forward

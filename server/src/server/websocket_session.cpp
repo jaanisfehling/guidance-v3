@@ -61,14 +61,16 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
     value jv = parse(msg);
 
     if (jv.at("action").as_string() == "reset") {
+        LOG(info) << "Navigation reset";
+
         nav_state_->start = IMUState();
         nav_state_->current = IMUState();
         nav_state_->target = IMUState();
         nav_state_->database.delete_all();
+        nav_state_->odometer->reset();
 
         std::string msg = nav_state_->history_message();
         ws_state_->broadcast(msg);
-
     } else if (jv.at("action").as_string() == "set_target") {
         // Calculate new target state
         nav_state_->target =
