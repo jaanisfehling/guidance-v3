@@ -98,6 +98,15 @@ TEST(NavigationIMUStateTest, test_offset_dead_reckoning) {
     EXPECT_NEAR(imu_state5.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state5.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state5.offset_ahrs_z, 1, 0.0000001);
+
+    IMUState imu_state6;
+    IMUState previous6;
+    IMUState start6;
+    previous6.heading = 270;
+    imu_state6.offset_dead_reckoning(previous6, 1, start6);
+    EXPECT_NEAR(imu_state6.offset_ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state6.offset_ahrs_y, -1, 0.0000001);
+    EXPECT_NEAR(imu_state6.offset_ahrs_z, 0, 0.0000001);
 }
 
 TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
@@ -131,6 +140,16 @@ TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
     target4.ahrs_y = 1;
     imu_state4.set_ahrs_horizontal_deviation(start4, target4);
     EXPECT_EQ(imu_state4.ahrs_h_dev, -1);
+
+    IMUState start5;
+    IMUState target5;
+    IMUState imu_state5;
+    start5.ahrs_x = -1;
+    start5.ahrs_y = -1;
+    target5.ahrs_x = 1;
+    target5.ahrs_y = -1;
+    imu_state5.set_ahrs_horizontal_deviation(start5, target5);
+    EXPECT_EQ(imu_state5.ahrs_h_dev, 1);
 }
 
 TEST(NavigationIMUStateTest, test_set_ahrs_surface_distance_remaining) {
