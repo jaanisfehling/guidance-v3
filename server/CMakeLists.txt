@@ -45,6 +45,12 @@ if (BUILD_TESTS)
     FetchContent_MakeAvailable(googletest)
 endif()
 
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+set(CMAKE_CXX_FLAGS_DEBUG "-Wall -Wextra -Wpedantic -Werror -O0 -g")
+set(CMAKE_CXX_FLAGS_RELEASE "-Wall -Wextra -Wpedantic -Werror -O3")
+
 add_library(navigation-lib
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
@@ -66,11 +72,9 @@ target_link_libraries(navigation-lib ixblue_stdbin_decoder)
 target_link_libraries(navigation-lib GeographicLib)
 target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
 target_link_libraries(navigation-lib Boost::log Boost::log_setup)
-target_compile_options(navigation-lib PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(navigation-exec navigation-lib)
-target_compile_options(navigation-exec PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 
 # Unit testing
@@ -85,7 +89,6 @@ if (BUILD_TESTS)
         ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
     )
     target_link_libraries(tests GTest::gtest_main navigation-lib)
-    target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
     include(GoogleTest)
     gtest_discover_tests(tests)
