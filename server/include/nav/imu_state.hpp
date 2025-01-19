@@ -8,31 +8,31 @@ using namespace boost::json;
 
 class IMUState {
   public:
-    double lat;
-    double lon;
-    double alt;
-    double heading; // 0 - 360
-    double roll;    // -180 - 180
-    double pitch;   // -90 - 90
-    double ins_speed;
-    double ins_distance;
-    double ins_distance_remaining;
-    double ins_h_dev;
+    double lat = 0.0;
+    double lon = 0.0;
+    double alt = 0.0;
+    double heading = 0.0; // 0 - 360
+    double roll = 0.0;    // -180 - 180
+    double pitch = 0.0;   // -90 - 90
+    double ins_speed = 0.0;
+    double ins_distance = 0.0;
+    double ins_distance_remaining = 0.0;
+    double ins_h_dev = 0.0;
     // Dead reckoning/AHRS mode
-    double ahrs_x;
-    double ahrs_y;
-    double ahrs_z;
-    double ahrs_h_dev;
-    double ahrs_speed;
-    double odometer_distance;
-    double ahrs_surface_distance;
-    double ahrs_surface_distance_remaining;
-    double offset_ahrs_x;
-    double offset_ahrs_y;
-    double offset_ahrs_z;
-    double offset_ahrs_surface_distance_remaining;
+    double ahrs_x = 0.0;
+    double ahrs_y = 0.0;
+    double ahrs_z = 0.0;
+    double ahrs_h_dev = 0.0;
+    double ahrs_speed = 0.0;
+    double odometer_distance = 0.0;
+    double ahrs_surface_distance = 0.0;
+    double ahrs_surface_distance_remaining = 0.0;
+    double offset_ahrs_x = 0.0;
+    double offset_ahrs_y = 0.0;
+    double offset_ahrs_z = 0.0;
+    double offset_ahrs_surface_distance_remaining = 0.0;
     // Status info
-    double heading_std_dev;
+    double heading_std_dev = 0.0;
 
     IMUState();
     IMUState(double lat, double lon, double alt, double heading, double roll,

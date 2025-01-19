@@ -39,5 +39,5 @@ TEST(NavigationPoint2DTest, test_cross) {
 
 TEST(NavigationPoint2DTest, test_magnitude) {
     Point2D point(2, 4);
-    EXPECT_FLOAT_EQ(point.magnitude(), sqrt(2 * 2 + 4 * 4));
+    EXPECT_DOUBLE_EQ(point.magnitude(), sqrt(2 * 2 + 4 * 4));
 }

@@ -51,13 +51,13 @@ TEST(NavigationPoint3DTest, test_cross) {
 
 TEST(NavigationPoint3DTest, test_magnitude) {
     Point3D point(2, 4, 3);
-    EXPECT_FLOAT_EQ(point.magnitude(), sqrt(2 * 2 + 4 * 4 + 3 * 3));
+    EXPECT_DOUBLE_EQ(point.magnitude(), sqrt(2 * 2 + 4 * 4 + 3 * 3));
 }
 
 TEST(NavigationPoint3DTest, test_norm) {
     Point3D point(2, 4, 2);
     point.norm();
-    EXPECT_FLOAT_EQ(point.x, 1);
-    EXPECT_FLOAT_EQ(point.y, 2);
-    EXPECT_FLOAT_EQ(point.z, 1);
+    EXPECT_DOUBLE_EQ(point.x, 1);
+    EXPECT_DOUBLE_EQ(point.y, 2);
+    EXPECT_DOUBLE_EQ(point.z, 1);
 }

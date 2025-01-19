@@ -9,11 +9,13 @@
 #include <boost/smart_ptr.hpp>
 #include <chrono>
 #include <ixblue_stdbin_decoder/stdbin_decoder.h>
+#include <mutex>
 #include <string>
 
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
+    std::mutex nav_mutex;
 
   public:
     std::shared_ptr<Odometer> odometer;
@@ -37,6 +39,7 @@ class NavigationState {
     std::string state_update_message();
     std::string imu_connection_status_message();
     std::string history_message();
+    void reset();
 };
 
 #endif

@@ -8,6 +8,7 @@ NavigationState::NavigationState(
     : ws_state(ws_state), odometer(odometer) {}
 
 void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
+    std::lock_guard<std::mutex> l(nav_mutex);
     IMUState previous = current;
     current = IMUState(nav.position->latitude_deg, nav.position->longitude_deg,
                        nav.position->altitude_m,
@@ -97,4 +98,14 @@ std::string NavigationState::history_message() {
     obj["history"] = jv;
     std::string json_str = serialize(obj);
     return json_str;
+}
+
+void NavigationState::reset() {
+    std::lock_guard<std::mutex> l(nav_mutex);
+    start = IMUState();
+    current = IMUState();
+    target = IMUState();
+    database.delete_all();
+    odometer->reset();
+    total_steps_on_previous_state = 0;
 }

@@ -150,7 +150,7 @@ TEST(NavigationIMUStateTest, test_set_ahrs_surface_distance_remaining) {
     target3.ahrs_x = 1;
     target3.ahrs_y = 1;
     imu_state3.set_ahrs_surface_distance_remaining(target3);
-    EXPECT_FLOAT_EQ(imu_state3.ahrs_surface_distance_remaining, sqrt(2));
+    EXPECT_DOUBLE_EQ(imu_state3.ahrs_surface_distance_remaining, sqrt(2));
 }
 
 TEST(NavigationIMUStateTest, test_to_0_360_range) {
@@ -162,8 +162,8 @@ TEST(NavigationIMUStateTest, test_to_0_360_range) {
 
 TEST(NavigationIMUStateTest, test_to_radians) {
     EXPECT_EQ(IMUState::to_radians(0), 0);
-    EXPECT_FLOAT_EQ(IMUState::to_radians(180), M_PI);
-    EXPECT_FLOAT_EQ(IMUState::to_radians(360), 2 * M_PI);
+    EXPECT_DOUBLE_EQ(IMUState::to_radians(180), M_PI);
+    EXPECT_DOUBLE_EQ(IMUState::to_radians(360), 2 * M_PI);
 }
 
 TEST(NavigationIMUStateTest, test_normalize_heading) {

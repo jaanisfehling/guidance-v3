@@ -10,26 +10,13 @@
 
 using namespace GeographicLib;
 
-IMUState::IMUState()
-    : lat(0.0), lon(0.0), alt(0.0), heading(0.0), roll(0.0), pitch(0.0),
-      ins_speed(0.0), ins_distance(0.0), ins_distance_remaining(0.0),
-      ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
-      ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
-      ahrs_surface_distance_remaining(0.0), offset_ahrs_x(0.0),
-      offset_ahrs_y(0.0), offset_ahrs_z(0.0),
-      offset_ahrs_surface_distance_remaining(0.0), heading_std_dev(0.0) {}
+IMUState::IMUState() {}
 
 IMUState::IMUState(double lat, double lon, double alt, double heading,
                    double roll, double pitch, double ins_speed,
                    double heading_std_dev)
     : lat(lat), lon(lon), alt(alt), heading(heading), roll(roll), pitch(pitch),
-      ins_speed(ins_speed), ins_distance(0.0), ins_distance_remaining(0.0),
-      ins_h_dev(0.0), ahrs_x(0.0), ahrs_y(0.0), ahrs_z(0.0), ahrs_h_dev(0.0),
-      ahrs_speed(0.0), odometer_distance(0.0), ahrs_surface_distance(0.0),
-      ahrs_surface_distance_remaining(0.0), offset_ahrs_x(0.0),
-      offset_ahrs_y(0.0), offset_ahrs_z(0.0),
-      offset_ahrs_surface_distance_remaining(0.0),
-      heading_std_dev(heading_std_dev) {}
+      ins_speed(ins_speed), heading_std_dev(heading_std_dev) {}
 
 IMUState::IMUState(IMUState &start, double distance, double azimuth,
                    double depth) {
@@ -38,26 +25,10 @@ IMUState::IMUState(IMUState &start, double distance, double azimuth,
                              azi2);
     alt = start.alt - depth;
     heading = to_0_360_range(azi2);
-    roll = 0.0;
-    pitch = 0.0;
-    ins_speed = 0.0;
     set_ins_tunneled_distance(start);
     ins_distance_remaining = 0.0;
     LOG(info) << "Target azimuth: " + std::to_string(heading);
-    ins_h_dev = 0.0;
-    ahrs_x = 0.0;
-    ahrs_y = 0.0;
-    ahrs_z = 0.0;
-    ahrs_h_dev = 0.0;
-    ahrs_speed = 0.0;
-    odometer_distance = 0.0;
-    ahrs_surface_distance = 0.0;
-    ahrs_surface_distance_remaining = 0.0;
-    offset_ahrs_x = 0.0;
-    offset_ahrs_y = 0.0;
-    offset_ahrs_z = 0.0;
-    offset_ahrs_surface_distance_remaining = 0.0;
-    heading_std_dev = 0.0;
+
     dead_reckoning(start, distance);
     offset_dead_reckoning(start, distance, start);
 }
