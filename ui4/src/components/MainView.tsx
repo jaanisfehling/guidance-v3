@@ -12,7 +12,7 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
         canvas.height = canvas_height;
         const ctx = canvas.getContext("2d");
         if (ctx) {
-            ctx.fillStyle = "#eeeeee";
+            ctx.fillStyle = "rgb(240,249,255)";
             ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
             // Draw the axes
