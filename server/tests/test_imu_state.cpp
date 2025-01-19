@@ -28,7 +28,6 @@ TEST(NavigationIMUStateTest, test_is_null) {
 TEST(NavigationIMUStateTest, test_dead_reckoning) {
     IMUState imu_state;
     IMUState previous;
-    IMUState start;
     imu_state.dead_reckoning(previous, 1);
     EXPECT_NEAR(imu_state.ahrs_x, 1, 0.0000001);
     EXPECT_NEAR(imu_state.ahrs_y, 0, 0.0000001);
@@ -36,7 +35,6 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
 
     IMUState imu_state2;
     IMUState previous2;
-    IMUState start2;
     previous2.heading = 90;
     imu_state2.dead_reckoning(previous2, 1);
     EXPECT_NEAR(imu_state2.ahrs_x, 0, 0.0000001);
@@ -45,7 +43,6 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
 
     IMUState imu_state3;
     IMUState previous3;
-    IMUState start3;
     previous3.heading = 90;
     previous3.pitch = 90;
     imu_state3.dead_reckoning(previous3, 1);
@@ -81,6 +78,26 @@ TEST(NavigationIMUStateTest, test_offset_dead_reckoning) {
     EXPECT_NEAR(imu_state3.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state3.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state3.offset_ahrs_z, 1, 0.0000001);
+
+    IMUState imu_state4;
+    IMUState previous4;
+    IMUState start4;
+    start4.heading = 111;
+    previous4.heading = 111;
+    imu_state4.offset_dead_reckoning(previous4, 1, start4);
+    EXPECT_NEAR(imu_state4.offset_ahrs_x, 1, 0.0000001);
+    EXPECT_NEAR(imu_state4.offset_ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state4.offset_ahrs_z, 0, 0.0000001);
+
+    IMUState imu_state5;
+    IMUState previous5;
+    IMUState start5;
+    start5.pitch = 90;
+    previous5.pitch = 90;
+    imu_state5.offset_dead_reckoning(previous5, 1, start5);
+    EXPECT_NEAR(imu_state5.offset_ahrs_x, 0, 0.0000001);
+    EXPECT_NEAR(imu_state5.offset_ahrs_y, 0, 0.0000001);
+    EXPECT_NEAR(imu_state5.offset_ahrs_z, 1, 0.0000001);
 }
 
 TEST(NavigationIMUStateTest, test_set_ahrs_horizontal_deviation) {
@@ -155,12 +172,4 @@ TEST(NavigationIMUStateTest, test_normalize_heading) {
     EXPECT_EQ(IMUState::normalize_heading(361), 1);
     EXPECT_EQ(IMUState::normalize_heading(-180), 180);
     EXPECT_EQ(IMUState::normalize_heading(-1), 359);
-}
-
-TEST(NavigationIMUStateTest, test_normalize_pitch) {
-    EXPECT_EQ(IMUState::normalize_pitch(0), 0);
-    EXPECT_EQ(IMUState::normalize_pitch(90), 90);
-    EXPECT_EQ(IMUState::normalize_pitch(91), -89);
-    EXPECT_EQ(IMUState::normalize_pitch(-90), -90);
-    EXPECT_EQ(IMUState::normalize_pitch(-91), 89);
 }

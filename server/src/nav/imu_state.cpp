@@ -144,10 +144,9 @@ void IMUState::offset_dead_reckoning(IMUState &previous,
                                      double distance_since_previous_state,
                                      IMUState &start) {
     double offset_heading = normalize_heading(previous.heading - start.heading);
-    double offset_pitch = normalize_pitch(previous.pitch - start.pitch);
 
     double heading_rad = to_radians(offset_heading);
-    double pitch_rad = to_radians(offset_pitch);
+    double pitch_rad = to_radians(previous.pitch);
 
     double delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
@@ -193,13 +192,5 @@ double IMUState::normalize_heading(double degrees) {
         degrees += 360;
     while (degrees > 360)
         degrees -= 360;
-    return degrees;
-}
-
-double IMUState::normalize_pitch(double degrees) {
-    while (degrees < -90)
-        degrees += 180;
-    while (degrees > 90)
-        degrees -= 180;
     return degrees;
 }
