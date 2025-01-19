@@ -15,7 +15,7 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
             ctx.fillStyle = "#eeeeee";
             ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-            //Draw the axes
+            // Draw the axes
             ctx.beginPath();
             ctx.moveTo(0, canvas_height / 2);
             ctx.lineTo(canvas_width, canvas_height / 2);
@@ -26,33 +26,30 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
             ctx.lineTo(canvas_width / 2, canvas_height);
             ctx.stroke();
 
-            // Set font for tick labels
-            ctx.font = "10px Arial";
+            // Add tick marks and labels
             ctx.fillStyle = "black";
             for (let i = -max_width_in_m; i <= max_width_in_m; i++) {
+                if (i == 0) continue;
                 const xPos = (i * canvas_width) / (max_width_in_m * 2) + canvas_width / 2;
 
-
                 ctx.beginPath();
-                ctx.moveTo(xPos, canvas_height / 2);
-                ctx.lineTo(xPos, canvas_height / 2);
+                ctx.moveTo(xPos, canvas_height / 2 - 5);
+                ctx.lineTo(xPos, canvas_height / 2 + 5);
                 ctx.stroke();
-                ctx.fillText(i.toString(), xPos - 5, canvas_height / 2 + 15);
+                ctx.fillText(i.toString(), xPos - 3, canvas_height / 2 + 15);
             }
-            // Add tick marks and labels for y-axis (vertical scale)
             for (let j = -max_height_in_m; j <= max_height_in_m; j++) {
+                if (j == 0) continue;
                 const yPos = canvas_height / 2 - (j * canvas_height) / (max_height_in_m * 2);
 
-                // Draw tick mark on y-axis
                 ctx.beginPath();
                 ctx.moveTo(canvas_width / 2 - 5, yPos);
                 ctx.lineTo(canvas_width / 2 + 5, yPos);
                 ctx.stroke();
-
-                // Draw label for y-axis tick
-                ctx.fillText(j.toString(), canvas_width / 2 + 10, yPos + 3);
+                ctx.fillText(j.toString(), canvas_width / 2 + 8, yPos + 3);
             }
 
+            // Calculate x and y
             let x = 0;
             let y = 0;
             if (state.navMode == "ins") {
@@ -67,8 +64,6 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
             }
             x = - x * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
             y = - y * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
-
-            // console.log("x, y: ", x, y)
 
             // Circle
             ctx.strokeStyle = "red";
@@ -98,8 +93,8 @@ export default function MainView() {
     }, [state?.currentState, state?.navMode]);
 
     return (
-        <div className="h-[600px] w-[600px] border-2 box-content">
+        <div className={"h-[" + canvas_height + "px] w-[" + canvas_width + "px] border-2 box-content"}>
             <canvas ref={canvasRef} />
-        </div>
+        </div >
     )
 }
