@@ -54,56 +54,56 @@ TEST(NavigationIMUStateTest, test_dead_reckoning) {
 TEST(NavigationIMUStateTest, test_offset_dead_reckoning) {
     IMUState imu_state;
     IMUState previous;
-    IMUState start;
-    imu_state.offset_dead_reckoning(previous, 1, start);
+    IMUState target;
+    imu_state.offset_dead_reckoning(previous, 1, target);
     EXPECT_NEAR(imu_state.offset_ahrs_x, 1, 0.0000001);
     EXPECT_NEAR(imu_state.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state.offset_ahrs_z, 0, 0.0000001);
 
     IMUState imu_state2;
     IMUState previous2;
-    IMUState start2;
+    IMUState target2;
     previous2.heading = 90;
-    imu_state2.offset_dead_reckoning(previous2, 1, start2);
+    imu_state2.offset_dead_reckoning(previous2, 1, target2);
     EXPECT_NEAR(imu_state2.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state2.offset_ahrs_y, 1, 0.0000001);
     EXPECT_NEAR(imu_state2.offset_ahrs_z, 0, 0.0000001);
 
     IMUState imu_state3;
     IMUState previous3;
-    IMUState start3;
+    IMUState target3;
     previous3.heading = 90;
     previous3.pitch = 90;
-    imu_state3.offset_dead_reckoning(previous3, 1, start3);
+    imu_state3.offset_dead_reckoning(previous3, 1, target3);
     EXPECT_NEAR(imu_state3.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state3.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state3.offset_ahrs_z, 1, 0.0000001);
 
     IMUState imu_state4;
     IMUState previous4;
-    IMUState start4;
-    start4.heading = 111;
+    IMUState target4;
+    target4.heading = 111;
     previous4.heading = 111;
-    imu_state4.offset_dead_reckoning(previous4, 1, start4);
+    imu_state4.offset_dead_reckoning(previous4, 1, target4);
     EXPECT_NEAR(imu_state4.offset_ahrs_x, 1, 0.0000001);
     EXPECT_NEAR(imu_state4.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state4.offset_ahrs_z, 0, 0.0000001);
 
     IMUState imu_state5;
     IMUState previous5;
-    IMUState start5;
-    start5.pitch = 90;
+    IMUState target5;
+    target5.pitch = 90;
     previous5.pitch = 90;
-    imu_state5.offset_dead_reckoning(previous5, 1, start5);
+    imu_state5.offset_dead_reckoning(previous5, 1, target5);
     EXPECT_NEAR(imu_state5.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state5.offset_ahrs_y, 0, 0.0000001);
     EXPECT_NEAR(imu_state5.offset_ahrs_z, 1, 0.0000001);
 
     IMUState imu_state6;
     IMUState previous6;
-    IMUState start6;
+    IMUState target6;
     previous6.heading = 270;
-    imu_state6.offset_dead_reckoning(previous6, 1, start6);
+    imu_state6.offset_dead_reckoning(previous6, 1, target6);
     EXPECT_NEAR(imu_state6.offset_ahrs_x, 0, 0.0000001);
     EXPECT_NEAR(imu_state6.offset_ahrs_y, -1, 0.0000001);
     EXPECT_NEAR(imu_state6.offset_ahrs_z, 0, 0.0000001);

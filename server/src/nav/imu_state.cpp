@@ -31,7 +31,7 @@ IMUState::IMUState(IMUState &start, double distance, double heading_delta,
     LOG(info) << "Target point heading: " + std::to_string(heading);
 
     dead_reckoning(start, distance);
-    offset_dead_reckoning(start, distance, start);
+    offset_dead_reckoning(start, distance, *this);
 }
 
 bool IMUState::is_null() {
@@ -114,8 +114,9 @@ void IMUState::dead_reckoning(IMUState &previous,
 
 void IMUState::offset_dead_reckoning(IMUState &previous,
                                      double distance_since_previous_state,
-                                     IMUState &start) {
-    double offset_heading = normalize_heading(previous.heading - start.heading);
+                                     IMUState &target) {
+    double offset_heading =
+        normalize_heading(previous.heading - target.heading);
 
     double heading_rad = to_radians(offset_heading);
     double pitch_rad = to_radians(previous.pitch);

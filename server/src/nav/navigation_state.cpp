@@ -18,13 +18,18 @@ void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
                        nav.courseSpeedoverGround->speed_over_ground,
                        nav.attitudeHeadingDeviation->heading_stdDev_deg);
 
-    // INS
     if (start.is_null()) {
         LOG(info) << "Setting start position";
         start = current;
-    } else {
-        ins();
+        return;
     }
+    if (target.is_null()) {
+        LOG(info) << "Setting target position to 100m ahead";
+        target = IMUState(start, 100, 0, 0);
+    }
+
+    // INS
+    ins();
 
     // AHRS
     if (!previous.is_null()) {
@@ -42,7 +47,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     current.dead_reckoning(previous, distance_since_previous_state);
     current.set_ahrs_horizontal_deviation(start, target);
     current.offset_dead_reckoning(previous, distance_since_previous_state,
-                                  start);
+                                  target);
     current.set_ahrs_surface_distance_remaining(target);
     current.odometer_distance = total_distance;
 
@@ -61,13 +66,8 @@ void NavigationState::dead_reckoning(IMUState &previous) {
 
 void NavigationState::ins() {
     current.set_ins_tunneled_distance(start);
-    if (target.is_null()) {
-        LOG(info) << "Setting target position to 100m ahead";
-        target = IMUState(start, 100, start.heading, 0);
-    } else {
-        current.set_ins_remaining_distance(target);
-        current.set_ins_horizontal_deviation(start, target);
-    }
+    current.set_ins_remaining_distance(target);
+    current.set_ins_horizontal_deviation(start, target);
 }
 
 void NavigationState::set_imu_connection_status(int status) {

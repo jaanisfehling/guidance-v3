@@ -86,7 +86,7 @@ void Odometer::mock_run() {
     thread.detach();
 }
 
-int Odometer::total_steps() { return this->sign * steps.load(); }
+int Odometer::total_steps() { return sign * steps.load(); }
 
 // distance in m, total steps
 std::tuple<double, int> Odometer::total_distance() {

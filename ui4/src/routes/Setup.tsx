@@ -76,7 +76,7 @@ export default function Setup() {
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="pulses_per_revolution" type="number" placeholder="Pulses per revolution" step="1" required />
                     <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Odometer</button>
                 </form>
-                <button onClick={() => setFlipSignModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reverse Odometer's Sign</button>
+                <button onClick={() => setFlipSignModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reverse Odometer Sign</button>
                 <Modal
                     isOpen={flipSignModalIsOpen}
                     onRequestClose={() => setFlipSignModalIsOpen(false)}
@@ -87,12 +87,12 @@ export default function Setup() {
                             <h2 className="font-semibold">Flip Odometer Sign</h2>
                             <button onClick={() => setFlipSignModalIsOpen(false)} className="">✖</button>
                         </div>
-                        <p>Are you sure you want to flip the Odometer sign?</p>
+                        <p>Are you sure you want to reverse the Odometer sign?</p>
                         <button onClick={() => {
                             state?.sendJsonMessage({ action: "flip_odometer_sign" });
                             setFlipSignModalIsOpen(false);
                             console.log("Odometer sign has been flipped.");
-                        }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reset navigation</button>
+                        }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reverse Odometer Sign</button>
                     </div>
                 </Modal>
             </div>

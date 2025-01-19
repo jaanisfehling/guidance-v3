@@ -49,7 +49,7 @@ class IMUState {
                         double distance_since_previous_state);
     void offset_dead_reckoning(IMUState &previous,
                                double distance_since_previous_state,
-                               IMUState &start);
+                               IMUState &target);
     void set_ahrs_horizontal_deviation(IMUState &start, IMUState &target);
     void set_ahrs_surface_distance_remaining(IMUState &target);
     static double to_0_360_range(double degrees);
