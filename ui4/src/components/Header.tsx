@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { StateContext } from "../state-provider";
-import NavModeSelection from "../routes/NavModeSelection";
+import NavModeSelection from "./NavModeSelection";
 
 
 function getTextAndColor(readyState: number | undefined) {

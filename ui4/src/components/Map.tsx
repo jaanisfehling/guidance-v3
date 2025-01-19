@@ -39,10 +39,9 @@ export default function Map() {
 
     // Only update the map every 1 seconds
     useEffect(() => {
-        if (Date.now() - lastUpdate > 1000) {
+        if (Date.now() - lastUpdate > 995) {
             setPos([state?.currentState?.lat || 0, state?.currentState?.lon || 0]);
             setLastUpdate(Date.now());
-            // console.log("Map updated, new position (lat, lon): ", pos);
         }
     }, [state?.currentState]);
 
