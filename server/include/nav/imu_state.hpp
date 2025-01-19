@@ -38,7 +38,8 @@ class IMUState {
     IMUState(double lat, double lon, double alt, double heading, double roll,
              double pitch, double ins_speed, double heading_std_dev);
     // Constructor for target state
-    IMUState(IMUState &start, double distance, double azimuth, double depth);
+    IMUState(IMUState &start, double distance, double heading_delta,
+             double alt_delta);
 
     bool is_null();
     void set_ins_tunneled_distance(IMUState &start);

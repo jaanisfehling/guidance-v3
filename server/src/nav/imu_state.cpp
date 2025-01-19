@@ -18,16 +18,17 @@ IMUState::IMUState(double lat, double lon, double alt, double heading,
     : lat(lat), lon(lon), alt(alt), heading(heading), roll(roll), pitch(pitch),
       ins_speed(ins_speed), heading_std_dev(heading_std_dev) {}
 
-IMUState::IMUState(IMUState &start, double distance, double azimuth,
-                   double depth) {
+IMUState::IMUState(IMUState &start, double distance, double heading_delta,
+                   double alt_delta) {
+    double azi1 = start.heading + heading_delta;
     double azi2;
-    Geodesic::WGS84().Direct(start.lat, start.lon, azimuth, distance, lat, lon,
+    Geodesic::WGS84().Direct(start.lat, start.lon, azi1, distance, lat, lon,
                              azi2);
-    alt = start.alt - depth;
+    alt = start.alt + alt_delta;
     heading = to_0_360_range(azi2);
     set_ins_tunneled_distance(start);
     ins_distance_remaining = 0.0;
-    LOG(info) << "Target azimuth: " + std::to_string(heading);
+    LOG(info) << "Target point heading: " + std::to_string(heading);
 
     dead_reckoning(start, distance);
     offset_dead_reckoning(start, distance, start);
