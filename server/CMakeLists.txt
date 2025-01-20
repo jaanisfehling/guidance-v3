@@ -7,7 +7,7 @@ project(
     LANGUAGES CXX
 )
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(BUILD_TESTS "Build unit test related stuff" OFF)
@@ -38,11 +38,11 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(GeographicLib)
 
 FetchContent_Declare(
-    async_mqtt
-    GIT_REPOSITORY https://github.com/redboltz/async_mqtt.git
-    GIT_TAG 9.0.2
+    async_mqtt5
+    GIT_REPOSITORY https://github.com/mireo/async-mqtt5.git
+    GIT_TAG v1.0.2
 )
-FetchContent_MakeAvailable(async_mqtt)
+FetchContent_MakeAvailable(async_mqtt5)
 
 if (BUILD_TESTS)
     FetchContent_Declare(
@@ -89,7 +89,7 @@ target_link_libraries(navigation-lib ixblue_stdbin_decoder)
 target_link_libraries(navigation-lib GeographicLib)
 target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
 target_link_libraries(navigation-lib Boost::log Boost::log_setup)
-target_link_libraries(navigation-lib async_mqtt)
+target_link_libraries(navigation-lib async_mqtt5)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 set_flags(navigation-exec)
