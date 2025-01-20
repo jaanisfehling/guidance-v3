@@ -16,6 +16,7 @@ class Point3D {
     Point3D cross(const Point3D &p);
     double magnitude();
     void norm();
+    double dot(const Point3D &p);
 };
 
 #endif

@@ -26,3 +26,5 @@ void Point3D::norm() {
     y /= z;
     z = 1;
 }
+
+double Point3D::dot(const Point3D &p) { return x * p.x + y * p.y + z * p.z; }
