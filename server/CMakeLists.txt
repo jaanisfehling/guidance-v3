@@ -37,6 +37,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GeographicLib)
 
+FetchContent_Declare(
+    async_mqtt
+    GIT_REPOSITORY https://github.com/redboltz/async_mqtt.git
+    GIT_TAG 9.0.2
+)
+FetchContent_MakeAvailable(async_mqtt)
+
 if (BUILD_TESTS)
     FetchContent_Declare(
         googletest
@@ -46,16 +53,25 @@ if (BUILD_TESTS)
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release)
+    set(CMAKE_BUILD_TYPE Release)
 endif()
-set(CMAKE_CXX_FLAGS_DEBUG "-Wall -Wextra -Wpedantic -Werror -O0 -g")
-set(CMAKE_CXX_FLAGS_RELEASE "-Wall -Wextra -Wpedantic -Werror -O3")
 
-add_library(navigation-lib
+set(COMPILER_FLAGS_DEBUG -Wall -Wextra -Wpedantic -Werror -O0 -g)
+set(COMPILER_FLAGS_RELEASE -Wall -Wextra -Wpedantic -Werror -O3)
+
+function(set_flags target)
+    target_compile_options(${target} PRIVATE
+        $<$<CONFIG:Debug>:${COMPILER_FLAGS_DEBUG}>
+        $<$<CONFIG:Release>:${COMPILER_FLAGS_RELEASE}>
+    )
+endfunction()
+
+add_library(navigation-lib STATIC
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/serial.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/tbc_logger.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/tcp.cpp
     ${PROJECT_SOURCE_DIR}/src/nav/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/nav/navigation_state.cpp
@@ -68,12 +84,15 @@ add_library(navigation-lib
     ${PROJECT_SOURCE_DIR}/src/log.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
 )
+set_flags(navigation-lib)
 target_link_libraries(navigation-lib ixblue_stdbin_decoder)
 target_link_libraries(navigation-lib GeographicLib)
 target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
 target_link_libraries(navigation-lib Boost::log Boost::log_setup)
+target_link_libraries(navigation-lib async_mqtt)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
+set_flags(navigation-exec)
 target_link_libraries(navigation-exec navigation-lib)
 
 
@@ -88,6 +107,7 @@ if (BUILD_TESTS)
         ${PROJECT_SOURCE_DIR}/tests/test_point_3d.cpp
         ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
     )
+    set_flags(tests)
     target_link_libraries(tests GTest::gtest_main navigation-lib)
 
     include(GoogleTest)

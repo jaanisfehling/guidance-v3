@@ -55,7 +55,6 @@ class IMUState {
     static double to_0_360_range(double degrees);
     static double to_radians(double degrees);
     static double normalize_heading(double degrees);
-    static double normalize_pitch(double degrees);
 };
 
 namespace boost {

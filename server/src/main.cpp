@@ -1,5 +1,6 @@
 #include "clients/imu.hpp"
 #include "clients/odometer.hpp"
+#include "clients/tbc_logger.hpp"
 #include "log.hpp"
 #include "server/listener.hpp"
 #include "server/websocket_state.hpp"
@@ -41,6 +42,12 @@ int main() {
         imu->run();
     else
         imu->mock_run(mock_run_path);
+
+    std::string broker_address = getenv_default("TBC_MQTT_ADDRESS", "");
+    int broker_port = std::stoi(getenv_default("TBC_MQTT_PORT", "1883"));
+    std::unique_ptr<TBCLogger> tbc_logger = std::make_unique<TBCLogger>(
+        broker_address, broker_port, "nabc/tum_boring", nav_state);
+    tbc_logger->run();
 
     // Websocket Server
     auto const address = boost::asio::ip::make_address("0.0.0.0");
