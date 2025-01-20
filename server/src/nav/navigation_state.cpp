@@ -47,7 +47,7 @@ void NavigationState::dead_reckoning(IMUState &previous) {
     current.dead_reckoning(previous, distance_since_previous_state);
     current.set_ahrs_horizontal_deviation(start, target);
     current.offset_dead_reckoning(previous, distance_since_previous_state,
-                                  target);
+                                  start);
     current.set_ahrs_surface_distance_remaining(target);
     current.odometer_distance = total_distance;
 

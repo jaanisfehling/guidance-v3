@@ -66,21 +66,22 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         ws_state_->broadcast(msg);
         LOG(info) << "Navigation state resetted";
 
-    } else if (jv.at("action").as_string() == "set_target") {
-        // Calculate new target state
-        nav_state_->target = IMUState(
-            nav_state_->start,
-            jv.at("distance").is_int64() ? jv.at("distance").as_int64()
-                                         : jv.at("distance").as_double(),
-            jv.at("heading_delta").is_int64()
-                ? jv.at("heading_delta").as_int64()
-                : jv.at("heading_delta").as_double(),
-            jv.at("alt_delta").is_int64() ? jv.at("alt_delta").as_int64()
-                                          : jv.at("alt_delta").as_double());
+        // } else if (jv.at("action").as_string() == "set_target") {
+        //     // Calculate new target state
+        //     nav_state_->target = IMUState(
+        //         nav_state_->start,
+        //         jv.at("distance").is_int64() ? jv.at("distance").as_int64()
+        //                                      : jv.at("distance").as_double(),
+        //         jv.at("heading_delta").is_int64()
+        //             ? jv.at("heading_delta").as_int64()
+        //             : jv.at("heading_delta").as_double(),
+        //         jv.at("alt_delta").is_int64() ? jv.at("alt_delta").as_int64()
+        //                                       :
+        //                                       jv.at("alt_delta").as_double());
 
-        // Log new target
-        std::string json_str = serialize(value_from(nav_state_->target));
-        LOG(info) << "Target set to: " + json_str;
+        //     // Log new target
+        //     std::string json_str = serialize(value_from(nav_state_->target));
+        //     LOG(info) << "Target set to: " + json_str;
 
     } else if (jv.at("action").as_string() == "set_odometer") {
         nav_state_->odometer->diameter_in_mm =
