@@ -3,22 +3,21 @@
 
 #include "nav/imu_state.hpp"
 #include "nav/navigation_state.hpp"
-#include <async_mqtt5/mqtt_client.hpp>
-#include <async_mqtt5/types.hpp>
-#include <boost/asio/io_context.hpp>
-#include <boost/asio/ip/tcp.hpp>
+#include <memory>
+#include <mqtt/async_client.h>
 #include <string>
 
 class TBCLogger {
   private:
-    boost::asio::io_context ioc;
-    async_mqtt5::mqtt_client<boost::asio::ip::tcp::socket> client;
+    std::unique_ptr<mqtt::async_client> client;
+    mqtt::connect_options conn_opts;
     std::string broker_address;
-    int port;
     std::string topic;
     boost::shared_ptr<NavigationState> const &nav_state;
 
     void send(IMUState &state, bool mining);
+    void on_connection_lost(const std::string &cause);
+    void on_connection_failure(const mqtt::token &token);
 
   public:
     TBCLogger(const std::string &broker_address, int port,

@@ -37,12 +37,38 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GeographicLib)
 
+# FetchContent_Declare(
+#     PahoMqttC
+#     GIT_REPOSITORY https://github.com/eclipse/paho.mqtt.c.git
+#     GIT_TAG        v1.3.14
+# )
+# set(PAHO_BUILD_STATIC ON)
+# set(PAHO_BUILD_SHARED ON)
+# set(PAHO_WITH_SSL OFF)
+# set(PAHO_BUILD_SAMPLES OFF)
+# set(PAHO_BUILD_DOCUMENTATION OFF)
+# set(PAHO_ENABLE_TESTING OFF)
+# FetchContent_MakeAvailable(PahoMqttC)
+# include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttc_SOURCE_DIR}/src)
+# set(CMAKE_PREFIX_PATH ${pahomqttc_BUILD_DIR}/cmake)
+
 FetchContent_Declare(
-    async_mqtt5
-    GIT_REPOSITORY https://github.com/mireo/async-mqtt5.git
-    GIT_TAG v1.0.2
+    PahoMqttCpp
+    GIT_REPOSITORY https://github.com/eclipse/paho.mqtt.cpp.git
+    GIT_TAG        v1.5.0
 )
-FetchContent_MakeAvailable(async_mqtt5)
+set(PAHO_BUILD_SHARED OFF)
+set(PAHO_BUILD_STATIC ON)
+set(PAHO_WITH_SSL OFF)
+set(PAHO_BUILD_DOCUMENTATION OFF)
+set(PAHO_BUILD_TESTS OFF)
+set(PAHO_BUILD_EXAMPLES OFF)
+set(PAHO_BUILD_DEB_PACKAGE OFF)
+set(PAHO_WITH_MQTT_C ON)
+FetchContent_MakeAvailable(PahoMqttCpp)
+# Include for library and executable
+# Also use SYSTEM include since it does not compile with strict flags
+include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttcpp_SOURCE_DIR}/include ${pahomqttcpp_SOURCE_DIR}/externals/paho-mqtt-c/src)
 
 if (BUILD_TESTS)
     FetchContent_Declare(
@@ -85,11 +111,14 @@ add_library(navigation-lib STATIC
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
 )
 set_flags(navigation-lib)
-target_link_libraries(navigation-lib ixblue_stdbin_decoder)
-target_link_libraries(navigation-lib GeographicLib)
-target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
-target_link_libraries(navigation-lib Boost::log Boost::log_setup)
-target_link_libraries(navigation-lib async_mqtt5)
+target_link_libraries(navigation-lib 
+    ixblue_stdbin_decoder
+    GeographicLib
+    ${SQLite3_LIBRARIES}
+    Boost::log
+    Boost::log_setup
+    paho-mqttpp3-static
+)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 set_flags(navigation-exec)
