@@ -60,44 +60,56 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
     LOG(info) << "Received: " + msg;
     value jv = parse(msg);
 
-    if (jv.at("action").as_string() == "reset") {
-        nav_state_->reset();
-        std::string msg = nav_state_->history_message();
-        ws_state_->broadcast(msg);
-        LOG(info) << "Navigation state resetted";
+    try {
+        if (jv.at("action").as_string() == "reset") {
+            nav_state_->reset();
+            std::string msg = nav_state_->history_message();
+            ws_state_->broadcast(msg);
+            LOG(info) << "Navigation state resetted";
 
-        // } else if (jv.at("action").as_string() == "set_target") {
-        //     // Calculate new target state
-        //     nav_state_->target = IMUState(
-        //         nav_state_->start,
-        //         jv.at("distance").is_int64() ? jv.at("distance").as_int64()
-        //                                      : jv.at("distance").as_double(),
-        //         jv.at("heading_delta").is_int64()
-        //             ? jv.at("heading_delta").as_int64()
-        //             : jv.at("heading_delta").as_double(),
-        //         jv.at("alt_delta").is_int64() ? jv.at("alt_delta").as_int64()
-        //                                       :
-        //                                       jv.at("alt_delta").as_double());
+            // } else if (jv.at("action").as_string() == "set_target") {
+            //     // Calculate new target state
+            //     nav_state_->target = IMUState(
+            //         nav_state_->start,
+            //         jv.at("distance").is_int64() ?
+            //         jv.at("distance").as_int64()
+            //                                      :
+            //                                      jv.at("distance").as_double(),
+            //         jv.at("heading_delta").is_int64()
+            //             ? jv.at("heading_delta").as_int64()
+            //             : jv.at("heading_delta").as_double(),
+            //         jv.at("alt_delta").is_int64() ?
+            //         jv.at("alt_delta").as_int64()
+            //                                       :
+            //                                       jv.at("alt_delta").as_double());
 
-        //     // Log new target
-        //     std::string json_str = serialize(value_from(nav_state_->target));
-        //     LOG(info) << "Target set to: " + json_str;
+            //     // Log new target
+            //     std::string json_str =
+            //     serialize(value_from(nav_state_->target)); LOG(info) <<
+            //     "Target set to: " + json_str;
 
-    } else if (jv.at("action").as_string() == "set_odometer") {
-        nav_state_->odometer->diameter_in_mm =
-            jv.at("diameter_in_mm").is_int64()
-                ? jv.at("diameter_in_mm").as_int64()
-                : jv.at("diameter_in_mm").as_double();
-        nav_state_->odometer->pulses_per_revolution =
-            jv.at("pulses_per_revolution").as_int64();
-        LOG(info) << "Configured odometer: Diameter in mm: "
-                  << nav_state_->odometer->diameter_in_mm
-                  << ", Pulses per revolution: "
-                  << nav_state_->odometer->pulses_per_revolution;
+        } else if (jv.at("action").as_string() == "set_odometer") {
+            nav_state_->odometer->diameter_in_mm =
+                jv.at("diameter_in_mm").is_int64()
+                    ? jv.at("diameter_in_mm").as_int64()
+                    : jv.at("diameter_in_mm").as_double();
+            nav_state_->odometer->pulses_per_revolution =
+                jv.at("pulses_per_revolution").as_int64();
+            LOG(info) << "Configured odometer: Diameter in mm: "
+                      << nav_state_->odometer->diameter_in_mm
+                      << ", Pulses per revolution: "
+                      << nav_state_->odometer->pulses_per_revolution;
 
-    } else if (jv.at("action").as_string() == "flip_odometer_sign") {
-        nav_state_->odometer->flip_sign();
-        LOG(info) << "Flipped odometer sign";
+        } else if (jv.at("action").as_string() == "flip_odometer_sign") {
+            nav_state_->odometer->flip_sign();
+            LOG(info) << "Flipped odometer sign";
+
+        } else if (jv.at("action").as_string() == "set_mining") {
+            nav_state_->mining = jv.at("mining").as_bool();
+            LOG(info) << "Mining mode set to " << nav_state_->mining;
+        }
+    } catch (...) {
+        LOG(error) << "Error parsing received message: " + msg;
     }
 
     // Clear the buffer

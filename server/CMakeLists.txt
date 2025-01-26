@@ -9,8 +9,8 @@ project(
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-option(BUILD_TESTS "Build unit test related stuff" OFF)
+option(BUILD_SHARED_LIBS "Build using shared libraries" OFF)
+option(BUILD_TESTS "Build unit tests" OFF)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
@@ -37,6 +37,23 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GeographicLib)
 
+find_library(PAHO_MQTT_C_LIB paho-mqtt3a REQUIRED)
+
+FetchContent_Declare(
+    PahoMqttCpp
+    GIT_REPOSITORY https://github.com/eclipse/paho.mqtt.cpp.git
+    GIT_TAG        v1.5.0
+)
+set(PAHO_BUILD_SHARED ON)
+set(PAHO_BUILD_STATIC OFF)
+set(PAHO_WITH_SSL OFF)
+set(PAHO_BUILD_DOCUMENTATION OFF)
+set(PAHO_BUILD_TESTS OFF)
+set(PAHO_BUILD_EXAMPLES OFF)
+set(PAHO_BUILD_DEB_PACKAGE OFF)
+set(PAHO_WITH_MQTT_C OFF)
+FetchContent_MakeAvailable(PahoMqttCpp)
+
 if (BUILD_TESTS)
     FetchContent_Declare(
         googletest
@@ -46,16 +63,25 @@ if (BUILD_TESTS)
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release)
+    set(CMAKE_BUILD_TYPE Release)
 endif()
-set(CMAKE_CXX_FLAGS_DEBUG "-Wall -Wextra -Wpedantic -Werror -O0 -g")
-set(CMAKE_CXX_FLAGS_RELEASE "-Wall -Wextra -Wpedantic -Werror -O3")
 
-add_library(navigation-lib
+set(COMPILER_FLAGS_DEBUG -Wall -Wextra -Wpedantic -Werror -O0 -g)
+set(COMPILER_FLAGS_RELEASE -Wall -Wextra -Wpedantic -Werror -O3)
+
+function(set_flags target)
+    target_compile_options(${target} PRIVATE
+        $<$<CONFIG:Debug>:${COMPILER_FLAGS_DEBUG}>
+        $<$<CONFIG:Release>:${COMPILER_FLAGS_RELEASE}>
+    )
+endfunction()
+
+add_library(navigation-lib STATIC
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/serial.cpp
+    ${PROJECT_SOURCE_DIR}/src/clients/tbc_logger.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/tcp.cpp
     ${PROJECT_SOURCE_DIR}/src/nav/imu_state.cpp
     ${PROJECT_SOURCE_DIR}/src/nav/navigation_state.cpp
@@ -68,14 +94,19 @@ add_library(navigation-lib
     ${PROJECT_SOURCE_DIR}/src/log.cpp
     ${PROJECT_SOURCE_DIR}/src/utils.cpp
 )
-target_link_libraries(navigation-lib ixblue_stdbin_decoder)
-target_link_libraries(navigation-lib GeographicLib)
-target_link_libraries(navigation-lib ${SQLite3_LIBRARIES})
-target_link_libraries(navigation-lib Boost::log Boost::log_setup)
+set_flags(navigation-lib)
+target_link_libraries(navigation-lib 
+    ixblue_stdbin_decoder
+    GeographicLib
+    ${SQLite3_LIBRARIES}
+    Boost::log
+    Boost::log_setup
+    paho-mqttpp3-shared
+)
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
+set_flags(navigation-exec)
 target_link_libraries(navigation-exec navigation-lib)
-
 
 # Unit testing
 if (BUILD_TESTS)
@@ -88,6 +119,7 @@ if (BUILD_TESTS)
         ${PROJECT_SOURCE_DIR}/tests/test_point_3d.cpp
         ${PROJECT_SOURCE_DIR}/tests/test_utils.cpp
     )
+    set_flags(tests)
     target_link_libraries(tests GTest::gtest_main navigation-lib)
 
     include(GoogleTest)

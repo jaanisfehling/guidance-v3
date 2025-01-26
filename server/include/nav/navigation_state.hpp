@@ -29,6 +29,7 @@ class NavigationState {
     // Dead Reckoning
     int total_steps_on_previous_state = 0;
     std::chrono::steady_clock::time_point last_update;
+    bool mining = false;
 
     NavigationState(boost::shared_ptr<websocket_state> const &ws_state,
                     std::shared_ptr<Odometer> const &odometer);

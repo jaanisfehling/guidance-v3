@@ -19,6 +19,7 @@ export default function Setup() {
     const state = useContext(StateContext);
     const [resetModalIsOpen, setResetModalIsOpen] = useState(false);
     const [flipSignModalIsOpen, setFlipSignModalIsOpen] = useState(false);
+    const [miningModeModalIsOpen, setMiningModalIsOpen] = useState(false);
 
     // function handleSetTargetSubmit(e: any) {
     //     e.preventDefault();
@@ -70,7 +71,7 @@ export default function Setup() {
                     </div>
                 </Modal>
             </div>
-            <div className="flex flex-col items-center justify-center space-y-8">
+            <div className="flex flex-col items-center justify-center space-y-10">
                 <form onSubmit={handleSetOdometerSubmit} className="flex flex-col space-y-2">
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="diameter_in_mm" type="number" placeholder="Diameter in mm" step="0.01" required />
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="pulses_per_revolution" type="number" placeholder="Pulses per revolution" step="1" required />
@@ -84,7 +85,7 @@ export default function Setup() {
                 >
                     <div className="flex flex-col space-y-4">
                         <div className="flex justify-between">
-                            <h2 className="font-semibold">Flip Odometer Sign</h2>
+                            <h2 className="font-semibold">Reverse Odometer Sign</h2>
                             <button onClick={() => setFlipSignModalIsOpen(false)} className="">✖</button>
                         </div>
                         <p>Are you sure you want to reverse the Odometer sign?</p>
@@ -93,6 +94,37 @@ export default function Setup() {
                             setFlipSignModalIsOpen(false);
                             console.log("Odometer sign has been flipped.");
                         }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reverse Odometer Sign</button>
+                    </div>
+                </Modal>
+            </div>
+            <div className="flex flex-col items-center justify-center space-y-10">
+                <div className="flex flex-col items-center justify-center space-y-2">
+                    <button onClick={() => setMiningModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Mining Mode</button>
+                    <small>This is only relevant for TBC telemetry</small>
+                </div>
+                <Modal
+                    isOpen={miningModeModalIsOpen}
+                    onRequestClose={() => setMiningModalIsOpen(false)}
+                    style={modalStyles}
+                >
+                    <div className="flex flex-col space-y-4 min-w-80">
+                        <div className="flex justify-between">
+                            <h2 className="font-semibold">Mining Mode</h2>
+                            <button onClick={() => setMiningModalIsOpen(false)} className="">✖</button>
+                        </div>
+                        <p>Set mining mode:</p>
+                        <div className="flex items-center justify-center">
+                            <button onClick={() => {
+                                state?.sendJsonMessage({ action: "set_mining", mining: true });
+                                setMiningModalIsOpen(false);
+                                console.log("Entered mining mode.");
+                            }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">True</button>
+                            <button onClick={() => {
+                                state?.sendJsonMessage({ action: "set_mining", mining: false });
+                                setMiningModalIsOpen(false);
+                                console.log("Exited mining mode.");
+                            }} className="m-auto p-2 border-2 border-black rounded bg-red-300 hover:bg-red-400">False</button>
+                        </div>
                     </div>
                 </Modal>
             </div>
