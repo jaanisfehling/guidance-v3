@@ -23,7 +23,7 @@ jobs:
       - run:
           name: Install dependencies
           command: |
-            apk update && apk add g++ cmake make git boost-dev sqlite-dev
+            apk update && apk add g++ cmake make git boost-dev sqlite-dev paho-mqtt-c-dev
       - run:
           name: Build and run unit tests
           command: |

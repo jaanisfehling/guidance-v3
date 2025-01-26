@@ -76,7 +76,7 @@ function(set_flags target)
     )
 endfunction()
 
-add_library(navigation-lib
+add_library(navigation-lib STATIC
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp

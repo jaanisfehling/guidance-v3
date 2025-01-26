@@ -100,7 +100,9 @@ void TBCLogger::on_connection_lost(const std::string &cause) {
     }
 }
 
+// clang-format off
 void TBCLogger::on_connection_failure(
     [[maybe_unused]] const mqtt::token &token) {
+    // clang-format on
     LOG(error) << "Connection attempt failed";
 }
