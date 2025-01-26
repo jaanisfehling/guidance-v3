@@ -53,9 +53,6 @@ set(PAHO_BUILD_EXAMPLES OFF)
 set(PAHO_BUILD_DEB_PACKAGE OFF)
 set(PAHO_WITH_MQTT_C OFF)
 FetchContent_MakeAvailable(PahoMqttCpp)
-# Include for library and executable
-# Also use SYSTEM include since it does not compile with strict flags
-include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttcpp_SOURCE_DIR}/include)
 
 if (BUILD_TESTS)
     FetchContent_Declare(
@@ -79,7 +76,7 @@ function(set_flags target)
     )
 endfunction()
 
-add_library(navigation-lib STATIC
+add_library(navigation-lib
     ${PROJECT_SOURCE_DIR}/src/clients/database.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/imu.cpp
     ${PROJECT_SOURCE_DIR}/src/clients/odometer.cpp
@@ -104,7 +101,6 @@ target_link_libraries(navigation-lib
     ${SQLite3_LIBRARIES}
     Boost::log
     Boost::log_setup
-    paho-mqtt3a
     paho-mqttpp3-shared
 )
 
