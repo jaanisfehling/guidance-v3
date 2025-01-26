@@ -22,7 +22,7 @@ FROM alpine:3.20
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-log boost-log_setup boost-system boost-filesystem
+RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-log boost-log_setup boost-system boost-filesystem paho-mqtt-c
 
 COPY --from=vite-builder /app/dist www/
 COPY --from=cpp-builder /app/build/navigation-exec .
