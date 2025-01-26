@@ -8,7 +8,7 @@ std::string getenv_default(const std::string &key,
     std::string env_str;
     char *env_ptr = getenv(key.c_str());
     if (env_ptr == NULL) {
-        LOG(warning) << key + " not set, using default: " + default_value;
+        LOG(info) << key + " not set, using default: " + default_value;
         env_str = default_value;
     } else {
         env_str = env_ptr;

@@ -43,8 +43,9 @@ int main() {
     else
         imu->mock_run(mock_run_path);
 
-    std::string broker_address = getenv_default("TBC_MQTT_ADDRESS", "");
-    int broker_port = std::stoi(getenv_default("TBC_MQTT_PORT", "1883"));
+    std::string broker_address =
+        getenv_default("MQTT_BROKER_ADDRESS", "localhost");
+    int broker_port = std::stoi(getenv_default("MQTT_BROKER_PORT", "1883"));
     std::unique_ptr<TBCLogger> tbc_logger = std::make_unique<TBCLogger>(
         broker_address, broker_port, "nabc/tum_boring", nav_state);
     tbc_logger->run();

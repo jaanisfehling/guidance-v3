@@ -9,7 +9,7 @@ project(
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+option(BUILD_SHARED_LIBS "Build using shared libraries" OFF)
 option(BUILD_TESTS "Build unit tests" OFF)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
