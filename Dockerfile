@@ -25,7 +25,8 @@ WORKDIR /app
 RUN apk update && apk add --no-cache libstdc++ sqlite-libs boost-log boost-log_setup boost-system boost-filesystem paho-mqtt-c
 
 COPY --from=vite-builder /app/dist www/
-COPY --from=cpp-builder /app/build/navigation-exec /app/build/lib*.so $(find /app/build -name "libpaho-mqttpp3.so") ./
+COPY --from=cpp-builder /app/build/navigation-exec .
+COPY --from=cpp-builder /app/build/_deps/pahomqttcpp-build/src/libpaho-mqttpp3.so .
 COPY server/run-release.sh server/run-test.sh ./
 
 RUN mkdir -p /var/log/navigation && chmod 777 /var/log/navigation
