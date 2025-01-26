@@ -10,7 +10,7 @@ project(
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-option(BUILD_TESTS "Build unit test related stuff" OFF)
+option(BUILD_TESTS "Build unit tests" OFF)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
@@ -37,38 +37,25 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GeographicLib)
 
-# FetchContent_Declare(
-#     PahoMqttC
-#     GIT_REPOSITORY https://github.com/eclipse/paho.mqtt.c.git
-#     GIT_TAG        v1.3.14
-# )
-# set(PAHO_BUILD_STATIC ON)
-# set(PAHO_BUILD_SHARED ON)
-# set(PAHO_WITH_SSL OFF)
-# set(PAHO_BUILD_SAMPLES OFF)
-# set(PAHO_BUILD_DOCUMENTATION OFF)
-# set(PAHO_ENABLE_TESTING OFF)
-# FetchContent_MakeAvailable(PahoMqttC)
-# include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttc_SOURCE_DIR}/src)
-# set(CMAKE_PREFIX_PATH ${pahomqttc_BUILD_DIR}/cmake)
+find_library(PAHO_MQTT_C_LIB paho-mqtt3a REQUIRED)
 
 FetchContent_Declare(
     PahoMqttCpp
     GIT_REPOSITORY https://github.com/eclipse/paho.mqtt.cpp.git
     GIT_TAG        v1.5.0
 )
-set(PAHO_BUILD_SHARED OFF)
-set(PAHO_BUILD_STATIC ON)
+set(PAHO_BUILD_SHARED ON)
+set(PAHO_BUILD_STATIC OFF)
 set(PAHO_WITH_SSL OFF)
 set(PAHO_BUILD_DOCUMENTATION OFF)
 set(PAHO_BUILD_TESTS OFF)
 set(PAHO_BUILD_EXAMPLES OFF)
 set(PAHO_BUILD_DEB_PACKAGE OFF)
-set(PAHO_WITH_MQTT_C ON)
+set(PAHO_WITH_MQTT_C OFF)
 FetchContent_MakeAvailable(PahoMqttCpp)
 # Include for library and executable
 # Also use SYSTEM include since it does not compile with strict flags
-include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttcpp_SOURCE_DIR}/include ${pahomqttcpp_SOURCE_DIR}/externals/paho-mqtt-c/src)
+include_directories(navigation-lib SYSTEM PRIVATE ${pahomqttcpp_SOURCE_DIR}/include)
 
 if (BUILD_TESTS)
     FetchContent_Declare(
@@ -117,13 +104,13 @@ target_link_libraries(navigation-lib
     ${SQLite3_LIBRARIES}
     Boost::log
     Boost::log_setup
-    paho-mqttpp3-static
+    paho-mqtt3a
+    paho-mqttpp3-shared
 )
 
 add_executable(navigation-exec ${PROJECT_SOURCE_DIR}/src/main.cpp)
 set_flags(navigation-exec)
 target_link_libraries(navigation-exec navigation-lib)
-
 
 # Unit testing
 if (BUILD_TESTS)

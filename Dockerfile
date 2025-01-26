@@ -14,7 +14,7 @@ WORKDIR /app
 
 COPY ./server .
 
-RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev boost-log boost-log_setup boost-system boost-filesystem
+RUN apk update && apk add g++ cmake make git boost-dev sqlite-dev boost-log boost-log_setup boost-system boost-filesystem paho-mqtt-c-dev
 RUN rm -rf build && mkdir build && cd build && cmake -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release .. && make
 
 
