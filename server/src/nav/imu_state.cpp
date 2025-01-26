@@ -31,7 +31,7 @@ IMUState::IMUState(IMUState &start, double distance, double heading_delta,
     LOG(info) << "Target point heading: " + std::to_string(heading);
 
     dead_reckoning(start, distance);
-    offset_dead_reckoning(start, distance, *this);
+    offset_dead_reckoning(start, distance, start);
 }
 
 bool IMUState::is_null() {
@@ -89,8 +89,30 @@ void IMUState::set_ins_horizontal_deviation(IMUState &start, IMUState &target) {
         lat0 = lat1;
         lon0 = lon1;
     }
+
+    // Calculate distance
     double azi1, azi2;
     Geodesic::WGS84().Inverse(lat, lon, lat0, lon0, ins_h_dev, azi1, azi2);
+
+    // Check if left or right of line
+    double lat1 = to_radians(start.lat);
+    double lon1 = to_radians(start.lon);
+    double lat2 = to_radians(target.lat);
+    double lon2 = to_radians(target.lon);
+    double lat3 = to_radians(lat);
+    double lon3 = to_radians(lon);
+    Point3D p1 =
+        Point3D(cos(lat1) * cos(lon1), cos(lat1) * sin(lon1), sin(lat1));
+    Point3D p2 =
+        Point3D(cos(lat2) * cos(lon2), cos(lat2) * sin(lon2), sin(lat2));
+    Point3D p3 =
+        Point3D(cos(lat3) * cos(lon3), cos(lat3) * sin(lon3), sin(lat3));
+    Point3D cp = p1.cross(p2);
+    double dp = cp.dot(p3);
+
+    if (dp > 0) {
+        ins_h_dev *= -1;
+    }
 }
 
 void IMUState::dead_reckoning(IMUState &previous,
@@ -114,9 +136,8 @@ void IMUState::dead_reckoning(IMUState &previous,
 
 void IMUState::offset_dead_reckoning(IMUState &previous,
                                      double distance_since_previous_state,
-                                     IMUState &target) {
-    double offset_heading =
-        normalize_heading(previous.heading - target.heading);
+                                     IMUState &start) {
+    double offset_heading = normalize_heading(previous.heading - start.heading);
 
     double heading_rad = to_radians(offset_heading);
     double pitch_rad = to_radians(previous.pitch);

@@ -61,3 +61,10 @@ TEST(NavigationPoint3DTest, test_norm) {
     EXPECT_DOUBLE_EQ(point.y, 2);
     EXPECT_DOUBLE_EQ(point.z, 1);
 }
+
+TEST(NavigationPoint3DTest, test_dot) {
+    Point3D point(2, 4, 2);
+    Point3D point2(1, 1, 2);
+    double dot = point.dot(point2);
+    EXPECT_EQ(dot, 10);
+}

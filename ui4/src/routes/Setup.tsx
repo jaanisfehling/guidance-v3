@@ -21,16 +21,16 @@ export default function Setup() {
     const [flipSignModalIsOpen, setFlipSignModalIsOpen] = useState(false);
     const [miningModeModalIsOpen, setMiningModalIsOpen] = useState(false);
 
-    function handleSetTargetSubmit(e: any) {
-        e.preventDefault();
-        state?.sendJsonMessage({
-            action: "set_target",
-            distance: parseFloat(e.target.distance.value),
-            heading_delta: parseFloat(e.target.heading_delta.value),
-            alt_delta: parseFloat(e.target.alt_delta.value)
-        });
-        console.log("Set target", e.target.distance.value, e.target.heading_delta.value, e.target.alt_delta.value);
-    }
+    // function handleSetTargetSubmit(e: any) {
+    //     e.preventDefault();
+    //     state?.sendJsonMessage({
+    //         action: "set_target",
+    //         distance: parseFloat(e.target.distance.value),
+    //         heading_delta: parseFloat(e.target.heading_delta.value),
+    //         alt_delta: parseFloat(e.target.alt_delta.value)
+    //     });
+    //     console.log("Set target", e.target.distance.value, e.target.heading_delta.value, e.target.alt_delta.value);
+    // }
 
     function handleSetOdometerSubmit(e: any) {
         e.preventDefault();
@@ -45,12 +45,12 @@ export default function Setup() {
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
             <div className="flex flex-col items-center justify-center space-y-10">
-                <form onSubmit={handleSetTargetSubmit} className="flex flex-col space-y-2">
+                {/* <form onSubmit={handleSetTargetSubmit} className="flex flex-col space-y-2">
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="distance" type="number" placeholder="Distance in m" step="0.01" required />
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="heading_delta" type="number" placeholder="Heading delta in °" step="0.01" required />
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="alt_delta" type="number" placeholder="Altitude delta in m" step="0.01" required />
                     <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Target</button>
-                </form>
+                </form> */}
                 <button onClick={() => setResetModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-red-500 hover:bg-red-600">Reset navigation</button>
                 <Modal
                     isOpen={resetModalIsOpen}
