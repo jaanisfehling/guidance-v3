@@ -34,8 +34,11 @@ Database::Database() {
         sqlite3_free(err_msg);
     }
 
-    // Create table
-    query = "CREATE TABLE IF NOT EXISTS state (id INTEGER, data TEXT);";
+    query = "CREATE TABLE IF NOT EXISTS state ("
+            "id INTEGER, "
+            "timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f000', "
+            "'now')), "
+            "data TEXT);";
     rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         LOG(error) << "SQL error creating table: " << err_msg;
