@@ -1,12 +1,12 @@
 import socket
 import serial
 import base64
-
+import time
 
 # NTRIP Caster Details (Replace with your values)
 NTRIP_HOST = "rtk2go.com"
 NTRIP_PORT = 2101
-MOUNTPOINT = "AT_GPSBase"
+MOUNTPOINT = "DURHAM_UNI_CS_UK"#"DunmoeRTK"#"DunmoeDH"#"AT_GPSBase" #"AlabamaSylacauga"#"rtcm3" 
 USERNAME = "ZenabAhmadSadi@gmail.com"
 PASSWORD = ""
 
@@ -30,7 +30,6 @@ sock.send(request.encode())
 ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
 
 print("Connected to NTRIP caster, sending corrections to RTK receiver...")
-print ("correction data", )
 
 # Read response from NTRIP Caster
 response = sock.recv(1024).decode("utf-8", errors="ignore")
@@ -44,7 +43,15 @@ while True:
     data = sock.recv(1024)  # Read 1024 bytes from NTRIP server
     if data:
         ser.write(data)  # Forward RTCM data to GNSS receiver
-        print("Sent RTCM correction data to u-blox.")
+        time.sleep(1)
+        line2 = ser.readline().decode('utf-8', errors='ignore').strip()
+        
+        #for checking if RTK correction data are used:
+        #while True:
+        #    line2 = ser.readline().decode('utf-8', errors='ignore').strip()
+        #    if line:
+        #        print(line2)
+        # search for $GNGGA read the 6th field, if it equals 4 or 5 Then RTK corrections are being used!
     else:
         print("No RTCM data received. Reconnecting...")
         break 
