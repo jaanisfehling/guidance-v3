@@ -6,8 +6,8 @@ import base64
 # NTRIP Caster Details (Replace with your values)
 NTRIP_HOST = "rtk2go.com"
 NTRIP_PORT = 2101
-MOUNTPOINT = "rtcm3"
-USERNAME = ""
+MOUNTPOINT = "AT_GPSBase"
+USERNAME = "ZenabAhmadSadi@gmail.com"
 PASSWORD = ""
 
 # Serial Port for GNSS Receiver (Adjust as needed)
@@ -36,11 +36,9 @@ print ("correction data", )
 response = sock.recv(1024).decode("utf-8", errors="ignore")
 if "200 OK" not in response:
     print("NTRIP connection failed! Check credentials or mountpoint.")
-    print("Server Response:", response)
     sock.close()
     exit(1)
 print("Connecttion Successful")
-print("Server Response:", response)
 # Receive RTCM Data and Send to GNSS Receiver
 while True:
     data = sock.recv(1024)  # Read 1024 bytes from NTRIP server
