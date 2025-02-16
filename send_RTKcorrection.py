@@ -26,6 +26,10 @@ sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 sock.connect((NTRIP_HOST, NTRIP_PORT))
 sock.send(request.encode())
 
+# Connect to ImuHost 
+antenna_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+antenna_sock.connect('192.168.0.160','8113')
+
 # Open Serial Connection to GNSS Receiver
 ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
 
@@ -44,13 +48,14 @@ while True:
     if data:
         ser.write(data)  # Forward RTCM data to GNSS receiver
         time.sleep(1)
-        line2 = ser.readline().decode('utf-8', errors='ignore').strip()
-        
+        RTKdata = ser.readline().decode('ascii', errors='ignore').strip()
+        if (RTKdata.startswith("$GNGGA") or RTKdata.startswith("$GNRMC")):
+            antenna_sock.send(RTKdata)
         #for checking if RTK correction data are used:
         #while True:
-        #    line2 = ser.readline().decode('utf-8', errors='ignore').strip()
+        #    RTKdata = ser.readline().decode('ascii', errors='ignore').strip()
         #    if line:
-        #        print(line2)
+        #        print(RTKdata)
         # search for $GNGGA read the 6th field, if it equals 4 or 5 Then RTK corrections are being used!
     else:
         print("No RTCM data received. Reconnecting...")
