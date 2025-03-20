@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { StateContext } from "../state-provider";
 import Modal from "react-modal";
+import { useNavigate } from "react-router-dom";
 
 const modalStyles = {
     content: {
@@ -20,6 +21,8 @@ export default function Setup() {
     const [resetModalIsOpen, setResetModalIsOpen] = useState(false);
     const [flipSignModalIsOpen, setFlipSignModalIsOpen] = useState(false);
     const [miningModeModalIsOpen, setMiningModalIsOpen] = useState(false);
+    const [isAuth, setIsAuth] = useState(false);
+    const navigate = useNavigate();
 
     // function handleSetTargetSubmit(e: any) {
     //     e.preventDefault();
@@ -42,8 +45,33 @@ export default function Setup() {
         console.log("Set Odometer Prameters", e.target.diameter_in_mm.value, e.target.pulses_per_revolution.value);
     }
 
+    function handlePasswordSubmit(e: any) {
+        e.preventDefault();
+        if (e.target.password.value === "admin") {
+            setIsAuth(true);
+        } else {
+            alert("Incorrect password");
+        }
+    }
+
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
+            {!isAuth && <Modal
+                isOpen={!isAuth}
+                onRequestClose={() => navigate("/")}
+                style={modalStyles}
+            >
+                <div className="flex flex-col space-y-4">
+                    <div className="flex justify-between">
+                        <h2 className="font-semibold">Enter password</h2>
+                        <button onClick={() => navigate("/")} className="">✖</button>
+                    </div>
+                    <form onSubmit={handlePasswordSubmit} className="flex flex-col space-y-2">
+                        <input className="h-10 border-2 p-0.5 rounded-sm" id="password" type="password" placeholder="Password" required />
+                        <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Submit</button>
+                    </form>
+                </div>
+            </Modal>}
             <div className="flex flex-col items-center justify-center space-y-10">
                 {/* <form onSubmit={handleSetTargetSubmit} className="flex flex-col space-y-2">
                     <input className="h-10 border-2 p-0.5 rounded-sm" id="distance" type="number" placeholder="Distance in m" step="0.01" required />
