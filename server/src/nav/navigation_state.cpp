@@ -7,7 +7,8 @@ NavigationState::NavigationState(
     std::shared_ptr<Odometer> const &odometer)
     : ws_state(ws_state), odometer(odometer) {}
 
-void NavigationState::on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav) {
+void NavigationState::on_frame(
+    const ixblue_stdbin_decoder::Data::BinaryNav &nav) {
     std::lock_guard<std::mutex> l(nav_mutex);
     IMUState previous = current;
     current = IMUState(nav.position->latitude_deg, nav.position->longitude_deg,

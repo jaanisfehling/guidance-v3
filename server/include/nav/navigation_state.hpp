@@ -33,7 +33,7 @@ class NavigationState {
 
     NavigationState(boost::shared_ptr<websocket_state> const &ws_state,
                     std::shared_ptr<Odometer> const &odometer);
-    void on_frame(ixblue_stdbin_decoder::Data::BinaryNav nav);
+    void on_frame(const ixblue_stdbin_decoder::Data::BinaryNav &nav);
     void dead_reckoning(IMUState &previous);
     void ins();
     void set_imu_connection_status(int status);
