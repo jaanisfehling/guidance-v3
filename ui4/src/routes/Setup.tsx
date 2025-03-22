@@ -24,17 +24,6 @@ export default function Setup() {
     const [isAuth, setIsAuth] = useState(false);
     const navigate = useNavigate();
 
-    // function handleSetTargetSubmit(e: any) {
-    //     e.preventDefault();
-    //     state?.sendJsonMessage({
-    //         action: "set_target",
-    //         distance: parseFloat(e.target.distance.value),
-    //         heading_delta: parseFloat(e.target.heading_delta.value),
-    //         alt_delta: parseFloat(e.target.alt_delta.value)
-    //     });
-    //     console.log("Set target", e.target.distance.value, e.target.heading_delta.value, e.target.alt_delta.value);
-    // }
-
     function handleSetOdometerSubmit(e: any) {
         e.preventDefault();
         state?.sendJsonMessage({
@@ -73,12 +62,6 @@ export default function Setup() {
                 </div>
             </Modal>}
             <div className="flex flex-col items-center justify-center space-y-10">
-                {/* <form onSubmit={handleSetTargetSubmit} className="flex flex-col space-y-2">
-                    <input className="h-10 border-2 p-0.5 rounded-sm" id="distance" type="number" placeholder="Distance in m" step="0.01" required />
-                    <input className="h-10 border-2 p-0.5 rounded-sm" id="heading_delta" type="number" placeholder="Heading delta in °" step="0.01" required />
-                    <input className="h-10 border-2 p-0.5 rounded-sm" id="alt_delta" type="number" placeholder="Altitude delta in m" step="0.01" required />
-                    <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Set Target</button>
-                </form> */}
                 <button onClick={() => setResetModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-red-500 hover:bg-red-600">Reset navigation</button>
                 <Modal
                     isOpen={resetModalIsOpen}
@@ -127,6 +110,7 @@ export default function Setup() {
             </div>
             <div className="flex flex-col items-center justify-center space-y-10">
                 <div className="flex flex-col items-center justify-center space-y-2">
+                    <p className={state?.mining ? "text-green-500" : "text-red-500"}>Mining mode is {state?.mining ? "On" : "Off"}</p>
                     <button onClick={() => setMiningModalIsOpen(true)} className="p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Mining Mode</button>
                     <small>This is only relevant for TBC telemetry</small>
                 </div>

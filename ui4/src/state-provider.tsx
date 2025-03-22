@@ -47,6 +47,7 @@ export type StateContextType = {
     imuReadyState: ReadyState,
     navMode: NavMode,
     setNavMode: (mode: NavMode) => void,
+    mining: boolean
 } | null
 
 export const StateContext = createContext<StateContextType>(null);
@@ -71,6 +72,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
     const [navMode, setNavMode] = useState<NavMode>("ahrs");
+    const [mining, setMining] = useState<boolean>(false);
 
     useEffect(() => {
         if (lastJsonMessage) {
@@ -82,8 +84,9 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
                 setCurrentState(lastJsonMessage.history[lastJsonMessage.history.length - 1]);
             } else if (lastJsonMessage?.action === "imu_connection_status") {
                 setImuReadyState(lastJsonMessage.status);
+            } else if (lastJsonMessage?.action === "mining_status") {
+                setMining(lastJsonMessage.mining);
             }
-
         }
     }, [lastJsonMessage]);
 
@@ -93,7 +96,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     }, [readyState]);
 
     return (
-        <StateContext.Provider value={{ currentState, odometer, setOdometer, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode }}>
+        <StateContext.Provider value={{ currentState, odometer, setOdometer, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode, mining }}>
             {children}
         </StateContext.Provider>
     )

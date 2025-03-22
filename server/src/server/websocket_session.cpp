@@ -67,27 +67,6 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
             ws_state_->broadcast(msg);
             LOG(info) << "Navigation state resetted";
 
-            // } else if (jv.at("action").as_string() == "set_target") {
-            //     // Calculate new target state
-            //     nav_state_->target = IMUState(
-            //         nav_state_->start,
-            //         jv.at("distance").is_int64() ?
-            //         jv.at("distance").as_int64()
-            //                                      :
-            //                                      jv.at("distance").as_double(),
-            //         jv.at("heading_delta").is_int64()
-            //             ? jv.at("heading_delta").as_int64()
-            //             : jv.at("heading_delta").as_double(),
-            //         jv.at("alt_delta").is_int64() ?
-            //         jv.at("alt_delta").as_int64()
-            //                                       :
-            //                                       jv.at("alt_delta").as_double());
-
-            //     // Log new target
-            //     std::string json_str =
-            //     serialize(value_from(nav_state_->target)); LOG(info) <<
-            //     "Target set to: " + json_str;
-
         } else if (jv.at("action").as_string() == "set_odometer") {
             nav_state_->odometer->diameter_in_mm =
                 jv.at("diameter_in_mm").is_int64()
@@ -107,6 +86,20 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
         } else if (jv.at("action").as_string() == "set_mining") {
             nav_state_->mining = jv.at("mining").as_bool();
             LOG(info) << "Mining mode set to " << nav_state_->mining;
+            object obj;
+            obj["action"] = "mining_status";
+            obj["mining"] = nav_state_->mining;
+            std::string json_str = serialize(obj);
+            ws_state_->broadcast(json_str);
+
+        } else if (jv.at("action").as_string() == "get_mining_status") {
+            object obj;
+            obj["action"] = "mining_status";
+            obj["mining"] = nav_state_->mining;
+            std::string json_str = serialize(obj);
+            auto json_ptr =
+                boost::make_shared<std::string const>(std::move(json_str));
+            send(json_ptr);
         }
     } catch (...) {
         LOG(error) << "Error parsing received message: " + msg;
