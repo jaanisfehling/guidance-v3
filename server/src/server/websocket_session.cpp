@@ -49,6 +49,14 @@ void websocket_session::on_accept(beast::error_code ec) {
     auto history_ptr =
         boost::make_shared<std::string const>(std::move(history_msg));
     send(history_ptr);
+
+    // Send the mining status
+    object obj;
+    obj["action"] = "mining_status";
+    obj["mining"] = nav_state_->mining;
+    std::string json_str = serialize(obj);
+    auto json_ptr = boost::make_shared<std::string const>(std::move(json_str));
+    send(json_ptr);
 }
 
 void websocket_session::on_read(beast::error_code ec, std::size_t) {

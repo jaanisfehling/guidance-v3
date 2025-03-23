@@ -21,6 +21,7 @@ void IMU::on_frame() {
         nav_state->on_frame(nav);
     } else {
         LOG(error) << "Last nav frame received does not contain position";
+        return;
     }
 
     nav_frames_received_since_last_log_status++;
