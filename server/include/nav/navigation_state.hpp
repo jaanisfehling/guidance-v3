@@ -15,6 +15,7 @@
 class NavigationState {
   private:
     boost::shared_ptr<websocket_state> ws_state;
+    std::shared_ptr<Database> database;
     std::mutex nav_mutex;
 
   public:
@@ -22,16 +23,14 @@ class NavigationState {
     IMUState start;
     IMUState target;
     IMUState current;
-    Database database;
     // -1 = Uninstantiated, 0 = Connecting, 1 = Connected, 2 = Closing,
     // 3 = Closed, 4 = Mock
     int imu_connection_status = -1;
-    // Dead Reckoning
-    int total_steps_on_previous_state = 0;
     std::chrono::steady_clock::time_point last_update;
     bool mining = false;
 
     NavigationState(boost::shared_ptr<websocket_state> const &ws_state,
+                    std::shared_ptr<Database> const &database,
                     std::shared_ptr<Odometer> const &odometer);
     void on_frame(const ixblue_stdbin_decoder::Data::BinaryNav &nav);
     void dead_reckoning(IMUState &previous);

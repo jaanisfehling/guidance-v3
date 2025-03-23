@@ -4,14 +4,15 @@
 
 NavigationState::NavigationState(
     boost::shared_ptr<websocket_state> const &ws_state,
+    std::shared_ptr<Database> const &database,
     std::shared_ptr<Odometer> const &odometer)
-    : ws_state(ws_state), odometer(odometer) {
-    current = database.read_last();
-    start = database.read_start();
+    : ws_state(ws_state), database(database), odometer(odometer) {
+    current = database->read_last();
+    start = database->read_start();
     if (start.is_null()) {
         LOG(info) << "No start position found in database";
     }
-    target = database.read_target();
+    target = database->read_target();
     if (target.is_null()) {
         LOG(info) << "No target position found in database";
     }
@@ -32,13 +33,13 @@ void NavigationState::on_frame(
     if (start.is_null()) {
         LOG(info) << "Setting start position";
         start = current;
-        database.write_start(start);
+        database->write_start(start);
         return;
     }
     if (target.is_null()) {
         LOG(info) << "Setting target position to 100m ahead";
         target = IMUState(start, 100, 0, 0);
-        database.write_target(target);
+        database->write_target(target);
     }
 
     // INS
@@ -50,19 +51,19 @@ void NavigationState::on_frame(
     }
 
     ws_state->broadcast(state_update_message());
-    database.write_imu_state(current);
+    database->write_imu_state(current);
 }
 
 void NavigationState::dead_reckoning(IMUState &previous) {
     auto [distance_since_previous_state, total_distance, total_steps] =
-        odometer->distance_since(total_steps_on_previous_state);
-    total_steps_on_previous_state = total_steps;
+        odometer->distance_since(previous.odometer_steps);
     current.dead_reckoning(previous, distance_since_previous_state);
     current.set_ahrs_horizontal_deviation(start, target);
     current.offset_dead_reckoning(previous, distance_since_previous_state,
                                   start);
     current.set_ahrs_surface_distance_remaining(target);
     current.odometer_distance = total_distance;
+    current.odometer_steps = total_steps;
 
     // Speed
     auto now = std::chrono::steady_clock::now();
@@ -106,7 +107,7 @@ std::string NavigationState::imu_connection_status_message() {
 std::string NavigationState::history_message() {
     object obj;
     obj["action"] = "state_history";
-    std::vector<IMUState> history = database.read_all();
+    std::vector<IMUState> history = database->read_all();
     value jv = value_from(history);
     obj["history"] = jv;
     std::string json_str = serialize(obj);
@@ -118,7 +119,6 @@ void NavigationState::reset() {
     start = IMUState();
     current = IMUState();
     target = IMUState();
-    database.delete_all();
+    database->delete_all();
     odometer->reset();
-    total_steps_on_previous_state = 0;
 }

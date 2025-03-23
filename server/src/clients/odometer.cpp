@@ -8,9 +8,10 @@
 #include <thread>
 #include <unistd.h>
 
-Odometer::Odometer(double diameter_in_mm, int pulses_per_revolution)
+Odometer::Odometer(double diameter_in_mm, int pulses_per_revolution, int steps)
     : diameter_in_mm(diameter_in_mm),
-      pulses_per_revolution(pulses_per_revolution), sign(1), steps(0), fd(-1) {
+      pulses_per_revolution(pulses_per_revolution), sign(1), steps(steps),
+      fd(-1) {
     std::string device = find_device();
     if (device.empty()) {
         LOG(error) << "Failed to find odometer device";
