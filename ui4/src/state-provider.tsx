@@ -71,8 +71,13 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     });
     const [history, setHistory] = useState<State[]>([]);
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
-    const [navMode, setNavMode] = useState<NavMode>("ahrs");
+    const [navMode, setNavMode_] = useState<NavMode>(localStorage.getItem("nav_mode") as NavMode || "ahrs");
     const [mining, setMining] = useState<boolean>(false);
+
+    function setNavMode(mode: NavMode) {
+        setNavMode_(mode);
+        localStorage.setItem("nav_mode", mode);
+    }
 
     useEffect(() => {
         if (lastJsonMessage) {
