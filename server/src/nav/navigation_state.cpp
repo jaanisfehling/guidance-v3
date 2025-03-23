@@ -5,7 +5,17 @@
 NavigationState::NavigationState(
     boost::shared_ptr<websocket_state> const &ws_state,
     std::shared_ptr<Odometer> const &odometer)
-    : ws_state(ws_state), odometer(odometer) {}
+    : ws_state(ws_state), odometer(odometer) {
+    current = database.read_last();
+    start = database.read_start();
+    if (start.is_null()) {
+        LOG(info) << "No start position found in database";
+    }
+    target = database.read_target();
+    if (target.is_null()) {
+        LOG(info) << "No target position found in database";
+    }
+}
 
 void NavigationState::on_frame(
     const ixblue_stdbin_decoder::Data::BinaryNav &nav) {
@@ -22,11 +32,13 @@ void NavigationState::on_frame(
     if (start.is_null()) {
         LOG(info) << "Setting start position";
         start = current;
+        database.write_start(start);
         return;
     }
     if (target.is_null()) {
         LOG(info) << "Setting target position to 100m ahead";
         target = IMUState(start, 100, 0, 0);
+        database.write_target(target);
     }
 
     // INS

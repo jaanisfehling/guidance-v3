@@ -34,49 +34,77 @@ Database::Database() {
         sqlite3_free(err_msg);
     }
 
+    // Create state table
     query = "CREATE TABLE IF NOT EXISTS state ("
-            "id INTEGER, "
+            "id INTEGER PRIMARY KEY, "
             "timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f000', "
             "'now')), "
             "data TEXT);";
     rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
-        LOG(error) << "SQL error creating table: " << err_msg;
+        LOG(error) << "SQL error creating state table: " << err_msg;
         sqlite3_free(err_msg);
     }
 
-    // Read last id
-    query = "SELECT MAX(id) FROM state;";
-    auto callback = [](void *last_id_ptr, int argc, char **argv,
+    // Create start state table
+    query = "CREATE TABLE IF NOT EXISTS start ("
+            "timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f000', "
+            "'now')), "
+            "data TEXT);";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        LOG(error) << "SQL error creating start table: " << err_msg;
+        sqlite3_free(err_msg);
+    }
+
+    // Create target state table
+    query = "CREATE TABLE IF NOT EXISTS target ("
+            "timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f000', "
+            "'now')), "
+            "data TEXT);";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        LOG(error) << "SQL error creating start table: " << err_msg;
+        sqlite3_free(err_msg);
+    }
+}
+
+Database::~Database() { sqlite3_close(db); }
+
+IMUState Database::read_last() {
+    const char *query = "SELECT data FROM state WHERE id = (SELECT MAX(id) "
+                        "FROM state);";
+    return read_state(query);
+}
+
+IMUState Database::read_start() {
+    const char *query =
+        "SELECT data FROM start ORDER BY timestamp DESC LIMIT 1;";
+    return read_state(query);
+}
+
+IMUState Database::read_target() {
+    const char *query =
+        "SELECT data FROM target ORDER BY timestamp DESC LIMIT 1;";
+    return read_state(query);
+}
+
+IMUState Database::read_state(const char *query) {
+    IMUState state;
+    auto callback = [](void *state_ptr, int argc, char **argv,
                        __attribute__((unused)) char **az_col_name) {
-        if (argc > 0 && argv[0]) {
-            int *last_id = static_cast<int *>(last_id_ptr);
-            *last_id = std::stoi(argv[0]);
+        if (argc == 1 && argv[0]) {
+            IMUState *state = static_cast<IMUState *>(state_ptr);
+            *state = value_to<IMUState>(parse(argv[0]));
         }
         return 0;
     };
-    rc = sqlite3_exec(db, query, callback, &last_id, &err_msg);
+    int rc = sqlite3_exec(db, query, callback, &state, &err_msg);
     if (rc != SQLITE_OK) {
-        LOG(error) << "SQL error reading last_id: " << err_msg;
-        last_id = 0;
+        LOG(error) << "SQL error reading state: " << err_msg;
         sqlite3_free(err_msg);
     }
-    LOG(info) << "Last state ID: " << last_id;
-}
-
-void Database::write_imu_state(IMUState &state) {
-    last_id++;
-    std::string json_str = serialize(value_from(state));
-
-    // first create std::string and later convert to char* to avoid string
-    // getting destroyed before sqlite3_exec
-    std::string query = "INSERT INTO state (id, data) VALUES (" +
-                        std::to_string(last_id) + ", '" + json_str + "');";
-    int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);
-    if (rc != SQLITE_OK) {
-        LOG(error) << "SQL error writing IMU State: " << err_msg;
-        sqlite3_free(err_msg);
-    }
+    return state;
 }
 
 std::vector<IMUState> Database::read_all() {
@@ -99,11 +127,52 @@ std::vector<IMUState> Database::read_all() {
     return states;
 }
 
+void Database::write_imu_state(const IMUState &state) {
+    std::string json_str = serialize(value_from(state));
+    std::string query = "INSERT INTO state (data) VALUES ('" + json_str + "');";
+    write_state(query);
+}
+
+void Database::write_start(const IMUState &state) {
+    std::string json_str = serialize(value_from(state));
+    std::string query = "INSERT INTO start (data) VALUES ('" + json_str + "');";
+    write_state(query);
+}
+
+void Database::write_target(const IMUState &state) {
+    std::string json_str = serialize(value_from(state));
+    std::string query =
+        "INSERT INTO target (data) VALUES ('" + json_str + "');";
+    write_state(query);
+}
+
+void Database::write_state(const std::string &query) {
+    int rc = sqlite3_exec(db, query.c_str(), log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        LOG(error) << "SQL error writing IMU State: " << err_msg;
+        sqlite3_free(err_msg);
+    }
+}
+
 void Database::delete_all() {
     const char *query = "DELETE FROM state;";
     int rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         LOG(error) << "SQL error deleting all states: " << err_msg;
+        sqlite3_free(err_msg);
+    }
+
+    query = "DELETE FROM start;";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        LOG(error) << "SQL error deleting start state: " << err_msg;
+        sqlite3_free(err_msg);
+    }
+
+    query = "DELETE FROM target;";
+    rc = sqlite3_exec(db, query, log_result, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        LOG(error) << "SQL error deleting target state: " << err_msg;
         sqlite3_free(err_msg);
     }
 }
