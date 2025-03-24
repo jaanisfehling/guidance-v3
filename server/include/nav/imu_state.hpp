@@ -25,6 +25,7 @@ class IMUState {
     double ahrs_h_dev = 0.0;
     double ahrs_speed = 0.0;
     double odometer_distance = 0.0;
+    int odometer_steps = 0;
     double ahrs_surface_distance = 0.0;
     double ahrs_surface_distance_remaining = 0.0;
     double offset_ahrs_x = 0.0;
@@ -79,6 +80,7 @@ void tag_invoke(const value_from_tag &, value &jv, IMUState const &state) {
     json["ahrs_h_dev"] = state.ahrs_h_dev;
     json["ahrs_speed"] = state.ahrs_speed;
     json["odometer_distance"] = state.odometer_distance;
+    json["odometer_steps"] = state.odometer_steps;
     json["ahrs_surface_distance"] = state.ahrs_surface_distance;
     json["ahrs_surface_distance_remaining"] =
         state.ahrs_surface_distance_remaining;
@@ -127,6 +129,9 @@ IMUState tag_invoke(const value_to_tag<IMUState> &, value const &jv) {
     state.odometer_distance = obj.at("odometer_distance").is_null()
                                   ? 0.0
                                   : obj.at("odometer_distance").as_double();
+    state.odometer_steps = obj.at("odometer_steps").is_null()
+                               ? 0
+                               : obj.at("odometer_steps").as_int64();
     state.ahrs_surface_distance =
         obj.at("ahrs_surface_distance").is_null()
             ? 0.0

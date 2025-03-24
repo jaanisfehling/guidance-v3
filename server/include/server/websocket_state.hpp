@@ -1,7 +1,6 @@
 #ifndef WEBSOCKET_STATE_HPP
 #define WEBSOCKET_STATE_HPP
 
-#include "clients/database.hpp"
 #include "nav/imu_state.hpp"
 #include <boost/smart_ptr.hpp>
 #include <list>

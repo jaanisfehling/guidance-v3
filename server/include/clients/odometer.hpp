@@ -10,7 +10,7 @@ class Odometer {
     double diameter_in_mm;
     int pulses_per_revolution;
 
-    Odometer(double diameter_in_mm, int pulses_per_revolution);
+    Odometer(double diameter_in_mm, int pulses_per_revolution, int steps = 0);
     ~Odometer();
 
     void run();

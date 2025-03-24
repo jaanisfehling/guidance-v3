@@ -16,9 +16,13 @@ int main() {
     int odometer_pulses_per_revolution =
         std::stoi(getenv_default("ODOMETER_PULSES_PER_REVOLUTION", "10000"));
 
+    // Database
+    std::shared_ptr<Database> database = std::make_shared<Database>();
+
     // Capture the Odometer signals
+    int last_steps = database->read_last().odometer_steps;
     std::shared_ptr<Odometer> odometer = std::make_shared<Odometer>(
-        odometer_diameter, odometer_pulses_per_revolution);
+        odometer_diameter, odometer_pulses_per_revolution, last_steps);
     if (mock_run_path.empty())
         odometer->run();
     else
@@ -33,11 +37,11 @@ int main() {
     boost::shared_ptr<websocket_state> ws_state =
         boost::make_shared<websocket_state>(doc_root);
     boost::shared_ptr<NavigationState> nav_state =
-        boost::make_shared<NavigationState>(ws_state, odometer);
+        boost::make_shared<NavigationState>(ws_state, database, odometer);
 
     // Connect to the IMU
-    std::unique_ptr<IMU> imu =
-        std::make_unique<IMU>(nav_state, odometer, antenna);
+    std::shared_ptr<IMU> imu =
+        std::make_shared<IMU>(nav_state, odometer, antenna);
     if (mock_run_path.empty())
         imu->run();
     else
@@ -46,7 +50,7 @@ int main() {
     std::string broker_address =
         getenv_default("MQTT_BROKER_ADDRESS", "localhost");
     int broker_port = std::stoi(getenv_default("MQTT_BROKER_PORT", "1883"));
-    std::unique_ptr<TBCLogger> tbc_logger = std::make_unique<TBCLogger>(
+    std::shared_ptr<TBCLogger> tbc_logger = std::make_shared<TBCLogger>(
         broker_address, broker_port, "nabc/tum_boring", nav_state);
     tbc_logger->run();
 
