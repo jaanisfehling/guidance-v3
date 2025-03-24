@@ -47,7 +47,9 @@ export type StateContextType = {
     imuReadyState: ReadyState,
     navMode: NavMode,
     setNavMode: (mode: NavMode) => void,
-    mining: boolean
+    mining: boolean,
+    authToken: string | null,
+    login: (token: string) => void,
 } | null
 
 export const StateContext = createContext<StateContextType>(null);
@@ -73,10 +75,18 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     const [imuReadyState, setImuReadyState] = useState<ReadyState>(-1);
     const [navMode, setNavMode_] = useState<NavMode>(localStorage.getItem("nav_mode") as NavMode || "ahrs");
     const [mining, setMining] = useState<boolean>(false);
+    const [authToken, setAuthToken] = useState<string | null>(null);
 
     function setNavMode(mode: NavMode) {
         setNavMode_(mode);
         localStorage.setItem("nav_mode", mode);
+    }
+
+    function login(token: string) {
+        sendJsonMessage({
+            action: "login",
+            auth_token: token
+        });
     }
 
     useEffect(() => {
@@ -91,6 +101,12 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
                 setImuReadyState(lastJsonMessage.status);
             } else if (lastJsonMessage?.action === "mining_status") {
                 setMining(lastJsonMessage.mining);
+            } else if (lastJsonMessage?.action === "auth_status") {
+                if (lastJsonMessage.authenticated) {
+                    setAuthToken(lastJsonMessage.auth_token);
+                } else {
+                    alert("Wrong password");
+                }
             }
         }
     }, [lastJsonMessage]);
@@ -101,7 +117,7 @@ export default function StateProvider({ children }: { children?: ReactNode }) {
     }, [readyState]);
 
     return (
-        <StateContext.Provider value={{ currentState, odometer, setOdometer, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode, mining }}>
+        <StateContext.Provider value={{ currentState, odometer, setOdometer, history, sendJsonMessage, readyState, imuReadyState, navMode, setNavMode, mining, authToken, login }}>
             {children}
         </StateContext.Provider>
     )

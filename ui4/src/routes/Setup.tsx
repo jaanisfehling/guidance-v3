@@ -21,13 +21,13 @@ export default function Setup() {
     const [resetModalIsOpen, setResetModalIsOpen] = useState(false);
     const [flipSignModalIsOpen, setFlipSignModalIsOpen] = useState(false);
     const [miningModeModalIsOpen, setMiningModalIsOpen] = useState(false);
-    const [isAuth, setIsAuth] = useState(false);
     const navigate = useNavigate();
 
     function handleSetOdometerSubmit(e: any) {
         e.preventDefault();
         state?.sendJsonMessage({
             action: "set_odometer",
+            auth_token: state?.authToken,
             diameter_in_mm: parseFloat(e.target.diameter_in_mm.value),
             pulses_per_revolution: parseInt(e.target.pulses_per_revolution.value)
         });
@@ -36,17 +36,14 @@ export default function Setup() {
 
     function handlePasswordSubmit(e: any) {
         e.preventDefault();
-        if (e.target.password.value === "admin") {
-            setIsAuth(true);
-        } else {
-            alert("Incorrect password");
-        }
+        state?.login(e.target.password.value);
     }
 
     function handlePositionCorrectionSubmit(e: any) {
         e.preventDefault();
         state?.sendJsonMessage({
             action: "correct_ahrs_position",
+            auth_token: state?.authToken,
             x_diff: parseFloat(e.target.x_diff.value),
             y_diff: parseFloat(e.target.y_diff.value),
             z_diff: parseFloat(e.target.z_diff.value)
@@ -56,8 +53,8 @@ export default function Setup() {
 
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
-            {!isAuth && <Modal
-                isOpen={!isAuth}
+            {!state?.authToken && <Modal
+                isOpen={!state?.authToken}
                 onRequestClose={() => navigate("/")}
                 style={modalStyles}
             >
@@ -86,7 +83,7 @@ export default function Setup() {
                         </div>
                         <p>Are you sure you want to reset navigation? This will delete all current navigation data and set the starting position to the current position.</p>
                         <button onClick={() => {
-                            state?.sendJsonMessage({ action: "reset" });
+                            state?.sendJsonMessage({ action: "reset", auth_token: state?.authToken });
                             setResetModalIsOpen(false);
                             console.log("Navigation state has been reset.")
                         }} className="m-auto p-2 border-2 border-black rounded bg-red-500 hover:bg-red-600">Reset navigation</button>
@@ -112,7 +109,7 @@ export default function Setup() {
                         </div>
                         <p>Are you sure you want to reverse the Odometer sign?</p>
                         <button onClick={() => {
-                            state?.sendJsonMessage({ action: "flip_odometer_sign" });
+                            state?.sendJsonMessage({ action: "flip_odometer_sign", auth_token: state?.authToken });
                             setFlipSignModalIsOpen(false);
                             console.log("Odometer sign has been flipped.");
                         }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">Reverse Odometer Sign</button>
@@ -138,12 +135,12 @@ export default function Setup() {
                         <p>Set mining mode:</p>
                         <div className="flex items-center justify-center">
                             <button onClick={() => {
-                                state?.sendJsonMessage({ action: "set_mining", mining: true });
+                                state?.sendJsonMessage({ action: "set_mining", auth_token: state?.authToken, mining: true });
                                 setMiningModalIsOpen(false);
                                 console.log("Entered mining mode.");
                             }} className="m-auto p-2 border-2 border-black rounded bg-sky-200 hover:bg-sky-300">True</button>
                             <button onClick={() => {
-                                state?.sendJsonMessage({ action: "set_mining", mining: false });
+                                state?.sendJsonMessage({ action: "set_mining", auth_token: state?.authToken, mining: false });
                                 setMiningModalIsOpen(false);
                                 console.log("Exited mining mode.");
                             }} className="m-auto p-2 border-2 border-black rounded bg-red-300 hover:bg-red-400">False</button>

@@ -69,57 +69,75 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
     value jv = parse(msg);
 
     try {
-        if (jv.at("action").as_string() == "reset") {
-            nav_state_->reset();
-            std::string msg = nav_state_->history_message();
-            ws_state_->broadcast(msg);
-            LOG(info) << "Navigation state resetted";
-
-        } else if (jv.at("action").as_string() == "set_odometer") {
-            nav_state_->odometer->diameter_in_mm =
-                jv.at("diameter_in_mm").is_int64()
-                    ? jv.at("diameter_in_mm").as_int64()
-                    : jv.at("diameter_in_mm").as_double();
-            nav_state_->odometer->pulses_per_revolution =
-                jv.at("pulses_per_revolution").as_int64();
-            LOG(info) << "Configured odometer: Diameter in mm: "
-                      << nav_state_->odometer->diameter_in_mm
-                      << ", Pulses per revolution: "
-                      << nav_state_->odometer->pulses_per_revolution;
-
-        } else if (jv.at("action").as_string() == "flip_odometer_sign") {
-            nav_state_->odometer->flip_sign();
-            LOG(info) << "Flipped odometer sign";
-
-        } else if (jv.at("action").as_string() == "set_mining") {
-            nav_state_->mining = jv.at("mining").as_bool();
-            LOG(info) << "Mining mode set to " << nav_state_->mining;
+        if (jv.at("auth_token").as_string() != "jaanis") {
+            LOG(error) << "Unsuccessful authentication attempt";
             object obj;
-            obj["action"] = "mining_status";
-            obj["mining"] = nav_state_->mining;
-            std::string json_str = serialize(obj);
-            ws_state_->broadcast(json_str);
-
-        } else if (jv.at("action").as_string() == "get_mining_status") {
-            object obj;
-            obj["action"] = "mining_status";
-            obj["mining"] = nav_state_->mining;
+            obj["action"] = "auth_status";
+            obj["authenticated"] = false;
             std::string json_str = serialize(obj);
             auto json_ptr =
                 boost::make_shared<std::string const>(std::move(json_str));
             send(json_ptr);
-        } else if (jv.at("action").as_string() == "correct_ahrs_position") {
-            double x_diff = jv.at("x_diff").is_int64()
-                                ? jv.at("x_diff").as_int64()
-                                : jv.at("x_diff").as_double();
-            double y_diff = jv.at("y_diff").is_int64()
-                                ? jv.at("y_diff").as_int64()
-                                : jv.at("y_diff").as_double();
-            double z_diff = jv.at("z_diff").is_int64()
-                                ? jv.at("z_diff").as_int64()
-                                : jv.at("z_diff").as_double();
-            nav_state_->correct_offset_ahrs_position(x_diff, y_diff, z_diff);
-            LOG(info) << "Corrected AHRS position";
+        } else {
+            if (jv.at("action").as_string() == "login") {
+                LOG(info) << "Successful authentication";
+                object obj;
+                obj["action"] = "auth_status";
+                obj["authenticated"] = true;
+                obj["auth_token"] = "jaanis";
+                std::string json_str = serialize(obj);
+                auto json_ptr =
+                    boost::make_shared<std::string const>(std::move(json_str));
+                send(json_ptr);
+            } else if (jv.at("action").as_string() == "reset") {
+                nav_state_->reset();
+                std::string msg = nav_state_->history_message();
+                ws_state_->broadcast(msg);
+                LOG(info) << "Navigation state resetted";
+            } else if (jv.at("action").as_string() == "set_odometer") {
+                nav_state_->odometer->diameter_in_mm =
+                    jv.at("diameter_in_mm").is_int64()
+                        ? jv.at("diameter_in_mm").as_int64()
+                        : jv.at("diameter_in_mm").as_double();
+                nav_state_->odometer->pulses_per_revolution =
+                    jv.at("pulses_per_revolution").as_int64();
+                LOG(info) << "Configured odometer: Diameter in mm: "
+                          << nav_state_->odometer->diameter_in_mm
+                          << ", Pulses per revolution: "
+                          << nav_state_->odometer->pulses_per_revolution;
+            } else if (jv.at("action").as_string() == "flip_odometer_sign") {
+                nav_state_->odometer->flip_sign();
+                LOG(info) << "Flipped odometer sign";
+            } else if (jv.at("action").as_string() == "set_mining") {
+                nav_state_->mining = jv.at("mining").as_bool();
+                LOG(info) << "Mining mode set to " << nav_state_->mining;
+                object obj;
+                obj["action"] = "mining_status";
+                obj["mining"] = nav_state_->mining;
+                std::string json_str = serialize(obj);
+                ws_state_->broadcast(json_str);
+            } else if (jv.at("action").as_string() == "get_mining_status") {
+                object obj;
+                obj["action"] = "mining_status";
+                obj["mining"] = nav_state_->mining;
+                std::string json_str = serialize(obj);
+                auto json_ptr =
+                    boost::make_shared<std::string const>(std::move(json_str));
+                send(json_ptr);
+            } else if (jv.at("action").as_string() == "correct_ahrs_position") {
+                double x_diff = jv.at("x_diff").is_int64()
+                                    ? jv.at("x_diff").as_int64()
+                                    : jv.at("x_diff").as_double();
+                double y_diff = jv.at("y_diff").is_int64()
+                                    ? jv.at("y_diff").as_int64()
+                                    : jv.at("y_diff").as_double();
+                double z_diff = jv.at("z_diff").is_int64()
+                                    ? jv.at("z_diff").as_int64()
+                                    : jv.at("z_diff").as_double();
+                nav_state_->correct_offset_ahrs_position(x_diff, y_diff,
+                                                         z_diff);
+                LOG(info) << "Corrected AHRS position";
+            }
         }
     } catch (...) {
         LOG(error) << "Error parsing received message: " + msg;
