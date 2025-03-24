@@ -108,6 +108,18 @@ void websocket_session::on_read(beast::error_code ec, std::size_t) {
             auto json_ptr =
                 boost::make_shared<std::string const>(std::move(json_str));
             send(json_ptr);
+        } else if (jv.at("action").as_string() == "correct_ahrs_position") {
+            double x_diff = jv.at("x_diff").is_int64()
+                                ? jv.at("x_diff").as_int64()
+                                : jv.at("x_diff").as_double();
+            double y_diff = jv.at("y_diff").is_int64()
+                                ? jv.at("y_diff").as_int64()
+                                : jv.at("y_diff").as_double();
+            double z_diff = jv.at("z_diff").is_int64()
+                                ? jv.at("z_diff").as_int64()
+                                : jv.at("z_diff").as_double();
+            nav_state_->correct_offset_ahrs_position(x_diff, y_diff, z_diff);
+            LOG(info) << "Corrected AHRS position";
         }
     } catch (...) {
         LOG(error) << "Error parsing received message: " + msg;

@@ -40,6 +40,8 @@ class NavigationState {
     std::string imu_connection_status_message();
     std::string history_message();
     void reset();
+    void correct_offset_ahrs_position(double x_diff, double y_diff,
+                                      double z_diff);
 };
 
 #endif

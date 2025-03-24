@@ -43,6 +43,17 @@ export default function Setup() {
         }
     }
 
+    function handlePositionCorrectionSubmit(e: any) {
+        e.preventDefault();
+        state?.sendJsonMessage({
+            action: "correct_ahrs_position",
+            x_diff: parseFloat(e.target.x_diff.value),
+            y_diff: parseFloat(e.target.y_diff.value),
+            z_diff: parseFloat(e.target.z_diff.value)
+        });
+        console.log("AHRS Position correction: ", e.target.x_diff.value, e.target.y_diff.value, e.target.z_diff.value);
+    }
+
     return (
         <div className="h-full grid grid-cols-3 gap-4 p-6 items-center justify-center">
             {!isAuth && <Modal
@@ -139,6 +150,16 @@ export default function Setup() {
                         </div>
                     </div>
                 </Modal>
+            </div>
+            <div className="flex flex-col items-center justify-center space-y-5">
+                <h2 className="font-semibold">Position Correction</h2>
+                <p>Correct the AHRS position by entering x, y and z deltas. Only affects Offset Dead Reckoning mode.</p>
+                <form onSubmit={handlePositionCorrectionSubmit} className="flex flex-col space-y-2">
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="x_diff" type="number" placeholder="X difference in m" step="0.001" required />
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="y_diff" type="number" placeholder="Y difference in m" step="0.001" required />
+                    <input className="h-10 border-2 p-0.5 rounded-sm" id="z_diff" type="number" placeholder="Z difference in m" step="0.001" required />
+                    <button className="m-auto p-2 border-2 border-gray-400 rounded bg-gray-200 hover:bg-gray-300">Correct Position</button>
+                </form>
             </div>
         </div>
     )

@@ -122,3 +122,12 @@ void NavigationState::reset() {
     database->delete_all();
     odometer->reset();
 }
+
+void NavigationState::correct_offset_ahrs_position(double x_diff, double y_diff,
+                                                   double z_diff) {
+    std::lock_guard<std::mutex> l(nav_mutex);
+    current.offset_ahrs_x += x_diff;
+    current.offset_ahrs_y += y_diff;
+    current.offset_ahrs_z += z_diff;
+    current.set_ahrs_surface_distance_remaining(target);
+}
