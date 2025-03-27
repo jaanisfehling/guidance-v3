@@ -40,7 +40,7 @@ function getSpeed(state: StateContextType): string | undefined {
     if (state?.navMode == "ins") {
         speed_m_s = state.currentState?.ins_speed;
     } else {
-        speed_m_s = state.currentState?.ahrs_speed;
+        speed_m_s = state?.currentState?.ahrs_speed;
     }
     if (speed_m_s == undefined) {
         return undefined;
