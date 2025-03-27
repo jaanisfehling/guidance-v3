@@ -58,13 +58,13 @@ def connect_imu():
     while True:
         try:
             imu_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            imu_sock.settimeout(5)
-            imu_sock.connect(("192.168.0.160", 8113))
+            imu_sock.connect(("192.168.119.41", 8114))
             print("Connected to IMU")
             return imu_sock
         except Exception as e:
             print(f"Failed to connect to IMU: {e}")
-            time.sleep(5)
+            imu_sock.close()
+            return
 
 # Thread for sending RTK corrections
 def send_rtk_corrections(ntrip_sock, antenna_ser):
@@ -86,19 +86,20 @@ def send_rtk_corrections(ntrip_sock, antenna_ser):
 def receive_gnss_data(antenna_ser, imu_sock):
     while True:
         try:
-            rtk_data = antenna_ser.readline().decode("ascii", errors="ignore").strip()
-            if rtk_data:
+            raw = antenna_ser.readline()
+            if raw:
+                rtk_data = raw.decode("ascii", errors="ignore")
                 if rtk_data.startswith("$GNGGA"):
                     fix_type = rtk_data.split(",")[6]
                     if fix_type == "4" or fix_type == "5":
-                        print("RTK Corrections are being used!")
+                        print("RTK Corrections are being used.")
                     else:
                         print("RTK Corrections are not being used!")
-                    print(rtk_data)
 
                 # Forward RTK output to IMU
-                # if rtk_data.startswith("$GNGGA") or rtk_data.startswith("$GNGST"):
-                #     imu_sock.send(rtk_data.encode("ascii"))
+                if rtk_data.startswith("$GNGGA") or rtk_data.startswith("$GNGST"):
+                    imu_sock.send(raw)
+                    print("Forwarding GNSS data to IMU", rtk_data.rstrip())
         except Exception as e:
             print(f"Error in receiving GNSS data: {e}")
             break
@@ -106,7 +107,9 @@ def receive_gnss_data(antenna_ser, imu_sock):
 if __name__ == "__main__":
     ntrip_sock = connect_ntrip()
     antenna_ser = connect_gnss()
-    imu_sock = None
+    imu_sock = connect_imu()
+    if imu_sock is None:
+        exit(1)
 
     # Create and start threads
     thread1 = threading.Thread(target=send_rtk_corrections, args=(ntrip_sock, antenna_ser))
@@ -120,6 +123,6 @@ if __name__ == "__main__":
 
     # Cleanup on exit
     ntrip_sock.close()
-    # imu_sock.close()
+    imu_sock.close()
     antenna_ser.close()
 
