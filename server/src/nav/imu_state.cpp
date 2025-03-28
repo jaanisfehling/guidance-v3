@@ -110,7 +110,7 @@ void IMUState::set_ins_horizontal_deviation(IMUState &start, IMUState &target) {
     Point3D cp = p1.cross(p2);
     double dp = cp.dot(p3);
 
-    if (dp > 0) {
+    if (dp < 0) {
         ins_h_dev *= -1;
     }
 }
@@ -123,7 +123,7 @@ void IMUState::dead_reckoning(IMUState &previous,
     double delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
     double delta_y =
-        distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
+        -distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
     double delta_z = -distance_since_previous_state * sin(pitch_rad);
 
     ahrs_x = previous.ahrs_x + delta_x;
@@ -145,7 +145,7 @@ void IMUState::offset_dead_reckoning(IMUState &previous,
     double delta_x =
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
     double delta_y =
-        distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
+        -distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
     double delta_z = -distance_since_previous_state * sin(pitch_rad);
 
     offset_ahrs_x = previous.offset_ahrs_x + delta_x;
