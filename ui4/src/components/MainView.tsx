@@ -62,8 +62,8 @@ function draw(canvas: HTMLCanvasElement, state: StateContextType) {
                 x = - state.currentState.offset_ahrs_y;
                 y = - state.currentState.offset_ahrs_z;
             }
-            x = - x * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
-            y = - y * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
+            x = x * canvas_width / (max_width_in_m * 2) + canvas_width / 2;
+            y = y * canvas_height / (max_height_in_m * 2) + canvas_height / 2;
 
             // Circle
             ctx.strokeStyle = "red";

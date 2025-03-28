@@ -42,7 +42,7 @@ function getSpeed(state: StateContextType): string | undefined {
     } else {
         speed_m_s = state?.currentState?.ahrs_speed;
     }
-    if (speed_m_s == undefined) {
+    if (speed_m_s == null || speed_m_s == undefined || isNaN(speed_m_s) || !isFinite(speed_m_s)) {
         return undefined;
     }
     return (speed_m_s * 60).toFixed(3);
