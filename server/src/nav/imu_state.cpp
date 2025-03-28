@@ -124,7 +124,7 @@ void IMUState::dead_reckoning(IMUState &previous,
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
     double delta_y =
         distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
-    double delta_z = distance_since_previous_state * sin(pitch_rad);
+    double delta_z = -distance_since_previous_state * sin(pitch_rad);
 
     ahrs_x = previous.ahrs_x + delta_x;
     ahrs_y = previous.ahrs_y + delta_y;
@@ -146,7 +146,7 @@ void IMUState::offset_dead_reckoning(IMUState &previous,
         distance_since_previous_state * cos(heading_rad) * cos(pitch_rad);
     double delta_y =
         distance_since_previous_state * sin(heading_rad) * cos(pitch_rad);
-    double delta_z = distance_since_previous_state * sin(pitch_rad);
+    double delta_z = -distance_since_previous_state * sin(pitch_rad);
 
     offset_ahrs_x = previous.offset_ahrs_x + delta_x;
     offset_ahrs_y = previous.offset_ahrs_y + delta_y;
