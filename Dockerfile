@@ -31,6 +31,7 @@ COPY server/run-release.sh server/run-test.sh ./
 
 RUN mkdir -p /var/log/navigation && chmod 777 /var/log/navigation
 ENV DOC_ROOT=/app/www
+ENV DB_PATH="navigation.sqlite3"
 EXPOSE 9000
 
 ENTRYPOINT ["./run-release.sh"]

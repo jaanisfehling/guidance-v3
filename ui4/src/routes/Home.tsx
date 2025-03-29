@@ -45,7 +45,7 @@ function getSpeed(state: StateContextType): string | undefined {
     if (speed_m_s == null || speed_m_s == undefined || isNaN(speed_m_s) || !isFinite(speed_m_s)) {
         return undefined;
     }
-    return (speed_m_s * 60).toFixed(3);
+    return (speed_m_s * 60000).toFixed(3);
 }
 
 export default function Home() {
