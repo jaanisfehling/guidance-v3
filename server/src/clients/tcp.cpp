@@ -12,30 +12,35 @@ void TCP::connect() { doConnect(); }
 void TCP::doConnect() {
     LOG(info) << "(" + host_ + ", " + port_ + ") " + "Connecting to server";
     auto endpoints = resolver_.resolve(host_, port_);
-    boost::asio::async_connect(socket_, endpoints,
-                               [this](boost::system::error_code ec,
-                                      const boost::asio::ip::tcp::endpoint &) {
-                                   if (!ec) {
-                                       LOG(info) << "(" + host_ + ", " + port_ +
-                                                        ") " +
-                                                        "Connected to server ";
-                                       connected_ = true;
-                                       if (on_connect_callback_) {
-                                           on_connect_callback_();
-                                       }
-                                       doRead();
-                                   } else {
-                                       LOG(error)
-                                           << "(" + host_ + ", " + port_ +
-                                                  ") " + "Connect failed: "
-                                           << ec.message();
-                                       connected_ = false;
-                                       if (on_disconnect_callback_) {
-                                           on_disconnect_callback_();
-                                       }
-                                       scheduleReconnect();
-                                   }
-                               });
+    boost::asio::async_connect(
+        socket_, endpoints,
+        [this](boost::system::error_code ec,
+               const boost::asio::ip::tcp::endpoint &) {
+            if (!ec) {
+                LOG(info) << "(" + host_ + ", " + port_ + ") " +
+                                 "Connected to server ";
+                connected_ = true;
+                setOnDisconnectCallback([this]() {
+                    LOG(error)
+                        << "(" + host_ + ", " + port_ + ") " + "Disconnected";
+                    connected_ = false;
+                    scheduleReconnect();
+                });
+                if (on_connect_callback_) {
+                    on_connect_callback_();
+                }
+                doRead();
+            } else {
+                LOG(error) << "(" + host_ + ", " + port_ + ") " +
+                                  "Connect failed: "
+                           << ec.message();
+                connected_ = false;
+                if (on_disconnect_callback_) {
+                    on_disconnect_callback_();
+                }
+                scheduleReconnect();
+            }
+        });
 }
 
 void TCP::send(const std::string &message) {
